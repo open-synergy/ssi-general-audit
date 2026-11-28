@@ -766,7 +766,7 @@ scenarios:
   # ------------------------------------------------------------------
   # permanent_ids - complete_ok toggled independently of detail_ids
   # ------------------------------------------------------------------
-  - name: "Worksheet f5a3cee - Permanent File (complete_ok independent)"
+  - name: "Worksheet f5a3cee - Current File (complete_ok independent)"
     steps:
       - step: "Create worksheet for independence check"
         action: "create"
@@ -807,26 +807,26 @@ scenarios:
           name: "Manual data"
           complete_ok: false
 
-      - step: "Create a Permanent File row, not completed"
+      - step: "Create a Current File row, not completed"
         action: "create"
-        model: "general_audit_ws_f5a3cee.permanent"
-        save_as: "permanent_line"
+        model: "general_audit_ws_f5a3cee.current"
+        save_as: "current_line"
         as_user: "base.user_admin"
         values:
           worksheet_id: "REC: worksheet.id"
           description: "Draft laporan keuangan"
           complete_ok: false
 
-      - step: "Toggle complete_ok only on the Permanent File row"
+      - step: "Toggle complete_ok only on the Current File row"
         action: "write"
-        target: "permanent_line"
+        target: "current_line"
         as_user: "base.user_admin"
         values:
           complete_ok: true
 
-      - step: "Assert the Permanent File row is now completed"
+      - step: "Assert the Current File row is now completed"
         action: "assert"
-        target: "permanent_line"
+        target: "current_line"
         asserts:
           complete_ok:
             type: "value"
@@ -835,6 +835,50 @@ scenarios:
       - step: "Assert the unrelated detail line stayed uncompleted"
         action: "assert"
         target: "detail_line"
+        asserts:
+          complete_ok:
+            type: "value"
+            expected: false
+
+      - step: "Get a seeded category"
+        action: "ref"
+        xml_id: "ssi_general_audit_worksheet_client_package.general_audit_data_collection_category_1_ffbc1f1d"
+        save_as: "category"
+
+      - step: "Create a Permanent File master item"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master"
+        as_user: "base.user_admin"
+        values:
+          name: "Master without manual completion"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+
+      - step: "Create a Permanent File row"
+        action: "create"
+        model: "general_audit_ws_f5a3cee.permanent"
+        save_as: "permanent_line"
+        as_user: "base.user_admin"
+        values:
+          worksheet_id: "REC: worksheet.id"
+          data_collection_id: "REC: master.id"
+          description: "Master without manual completion"
+
+      - step: "The Permanent File row cannot be completed by hand"
+        action: "write"
+        target: "permanent_line"
+        as_user: "base.user_admin"
+        values:
+          complete_ok: true
+        expect_error:
+          type: "UserError"
+          message_contains: "from the repository"
+
+      - step: "Assert the Permanent File row stayed uncompleted"
+        action: "assert"
+        target: "permanent_line"
         asserts:
           complete_ok:
             type: "value"
@@ -985,9 +1029,9 @@ scenarios:
             expected: "EVAL: registry['worksheet'].id"
 
   # ------------------------------------------------------------------
-  # Attachment link (Permanent File, write)
+  # Attachment link (Current File, write)
   # ------------------------------------------------------------------
-  - name: "Worksheet f5a3cee - Attachment link (Permanent File, write)"
+  - name: "Worksheet f5a3cee - Attachment link (Current File, write)"
     steps:
       - step: "Create worksheet"
         action: "create"
@@ -1007,17 +1051,17 @@ scenarios:
           name: "Evidence att_c"
           type: "url"
           url: "https://example.com/att_c"
-      - step: "Create a Permanent File line"
+      - step: "Create a Current File line"
         action: "create"
-        model: "general_audit_ws_f5a3cee.permanent"
-        save_as: "permanent_line"
+        model: "general_audit_ws_f5a3cee.current"
+        save_as: "current_line"
         as_user: "base.user_admin"
         values:
           worksheet_id: "REC: worksheet.id"
           description: "Draft report"
-      - step: "Add the orphan attachment to the Permanent File row"
+      - step: "Add the orphan attachment to the Current File row"
         action: "write"
-        target: "permanent_line"
+        target: "current_line"
         as_user: "base.user_admin"
         values:
           attachment_ids: [[6, 0, ["REC: att_c.id"]]]
@@ -1034,9 +1078,9 @@ scenarios:
             expected: "EVAL: registry['worksheet'].id"
 
   # ------------------------------------------------------------------
-  # Attachment link (Permanent File, create)
+  # Attachment link (Current File, create)
   # ------------------------------------------------------------------
-  - name: "Worksheet f5a3cee - Attachment link (Permanent File, create)"
+  - name: "Worksheet f5a3cee - Attachment link (Current File, create)"
     steps:
       - step: "Create worksheet"
         action: "create"
@@ -1056,10 +1100,10 @@ scenarios:
           name: "Evidence att_d"
           type: "url"
           url: "https://example.com/att_d"
-      - step: "Create a Permanent File line"
+      - step: "Create a Current File line"
         action: "create"
-        model: "general_audit_ws_f5a3cee.permanent"
-        save_as: "permanent_line"
+        model: "general_audit_ws_f5a3cee.current"
+        save_as: "current_line"
         as_user: "base.user_admin"
         values:
           worksheet_id: "REC: worksheet.id"
@@ -1127,10 +1171,10 @@ scenarios:
           detail_id: "REC: detail.id"
           name: "Manual data"
           attachment_ids: [[6, 0, ["REC: att_owned.id"]]]
-      - step: "Create a Permanent File line"
+      - step: "Create a Current File line"
         action: "create"
-        model: "general_audit_ws_f5a3cee.permanent"
-        save_as: "permanent_line"
+        model: "general_audit_ws_f5a3cee.current"
+        save_as: "current_line"
         as_user: "base.user_admin"
         values:
           worksheet_id: "REC: worksheet.id"
@@ -1812,9 +1856,9 @@ scenarios:
           message_contains: "is already used in this worksheet"
 
   # ------------------------------------------------------------------
-  # Upload attachment wizard - opened from a Permanent File line
+  # Upload attachment wizard - opened from a Current File line
   # ------------------------------------------------------------------
-  - name: "Worksheet f5a3cee - Upload attachment wizard (Permanent File line)"
+  - name: "Worksheet f5a3cee - Upload attachment wizard (Current File line)"
     steps:
       - step: "Create worksheet"
         action: "create"
@@ -1825,47 +1869,47 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
-      - step: "Create a Permanent File line"
+      - step: "Create a Current File line"
         action: "create"
-        model: "general_audit_ws_f5a3cee.permanent"
-        save_as: "permanent_line"
+        model: "general_audit_ws_f5a3cee.current"
+        save_as: "current_line"
         as_user: "base.user_admin"
         values:
           worksheet_id: "REC: worksheet.id"
-          description: "Permanent File line with upload"
+          description: "Current File line with upload"
 
       - step: "Create an uploaded file, not yet bound to any record"
         action: "create"
         model: "ir.attachment"
-        save_as: "att_permanent"
+        save_as: "att_current"
         as_user: "base.user_admin"
         values:
-          name: "Uploaded file for Permanent File"
+          name: "Uploaded file for Current File"
           type: "url"
-          url: "https://example.com/uploaded-permanent"
+          url: "https://example.com/uploaded-current"
 
-      - step: "Submit the upload wizard from the Permanent File line"
+      - step: "Submit the upload wizard from the Current File line"
         action: "wizard"
         model: "general_audit_ws_f5a3cee_attachment_upload"
-        target: "permanent_line"
+        target: "current_line"
         as_user: "base.user_admin"
         values:
-          attachment_ids: [[6, 0, ["REC: att_permanent.id"]]]
+          attachment_ids: [[6, 0, ["REC: att_current.id"]]]
         method: "action_submit"
 
-      - step: "Assert the file is attached to the Permanent File line"
+      - step: "Assert the file is attached to the Current File line"
         action: "assert"
-        target: "permanent_line"
+        target: "current_line"
         asserts:
           attachment_ids:
             type: "m2m"
             check: "exact"
             expected_records:
-              - "REC: att_permanent"
+              - "REC: att_current"
 
       - step: "Assert the file is bound to the worksheet record"
         action: "assert"
-        target: "att_permanent"
+        target: "att_current"
         asserts:
           res_model:
             type: "value"

@@ -13,9 +13,9 @@ class GeneralAuditWSf5a3ceeAttachmentUpload(models.TransientModel):
     a Current File line or a Primary line.  Uploaded files are linked to the
     line and, through the attachment mixin, to the worksheet record itself.
 
-    On a Permanent File line with a master item each file becomes a draft
-    document of the repository of the client instead, valid from the first
-    day of the audit period.
+    On a Permanent File line each file becomes a draft document of the
+    repository of the client instead, valid from the first day of the audit
+    period.
     """
 
     _name = "general_audit_ws_f5a3cee_attachment_upload"
@@ -56,9 +56,9 @@ class GeneralAuditWSf5a3ceeAttachmentUpload(models.TransientModel):
     def action_submit(self):
         """Add the uploaded files to the line.
 
-        On a line with a repository the files are added to it as drafts.  On
-        any other line they are linked to the line, and the attachment mixin
-        binds them to the worksheet record.
+        On a Permanent File line the files are added to its repository as
+        drafts.  On any other line they are linked to the line, and the
+        attachment mixin binds them to the worksheet record.
 
         :return: action closing the wizard
         :rtype: dict
@@ -67,10 +67,7 @@ class GeneralAuditWSf5a3ceeAttachmentUpload(models.TransientModel):
         line = self._get_line()
         if not self.attachment_ids:
             return {"type": "ir.actions.act_window_close"}
-        if (
-            line._name == "general_audit_ws_f5a3cee.permanent"
-            and line.sudo().permanent_file_id
-        ):
+        if line._name == "general_audit_ws_f5a3cee.permanent":
             self._upload_to_repository(line)
         else:
             line.write({"attachment_ids": [(4, att.id) for att in self.attachment_ids]})
@@ -82,12 +79,19 @@ class GeneralAuditWSf5a3ceeAttachmentUpload(models.TransientModel):
         The documents are created as the current user, so only a user who
         may access the repository can add them.
 
-        :param line: Permanent File line with a repository
-        :raises UserError: if the worksheet is not On Progress
+        :param line: Permanent File line
+        :raises UserError: if the worksheet is not On Progress or the line
+            has no repository
         """
         self.ensure_one()
         line.check_access_rights("write")
         line.check_access_rule("write")
+        if not line.sudo().permanent_file_id:
+            line._raise_user_error(
+                _("Upload a Permanent File document"),
+                _("The line has no repository"),
+                _("Choose a Data Collection item of type Permanent File"),
+            )
         worksheet = line.worksheet_id
         if worksheet.state != "open":
             raise UserError(

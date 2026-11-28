@@ -153,7 +153,11 @@ class TestMigration14019(YamlTransactionCase):
         self.assertEqual(self.attachment.res_id, self.worksheet.id)
 
         values = {"worksheet_id": self.worksheet.id, "description": "After migration"}
-        self.assertGreater(permanent.create(values).id, self.master_line_id)
+        other_master = self.master.copy({"name": "After migration", "code": "/"})
+        permanent_line = permanent.create(
+            dict(values, data_collection_id=other_master.id)
+        )
+        self.assertGreater(permanent_line.id, self.master_line_id)
         self.assertGreater(current.create(values).id, self.manual_line_id)
 
     def test_migration_keeps_lines_of_the_new_timetable(self):

@@ -168,6 +168,8 @@
                                         name="data_collection_id"
                                         string="Code"
                                         width="80px"
+                                        required="1"
+                                        domain="[('type', '=', 'permanent_file')]"
                                         options="{'no_create': True, 'no_open': True}"
                                         context="{'data_collection_code_only': True}"
                                     />
@@ -185,14 +187,8 @@
                                     />
                                     <field name="date" width="80px" />
                                     <field
-                                        name="attachment_ids"
-                                        width="100px"
-                                        widget="many2many_tags"
-                                        attrs="{'invisible': [('permanent_file_id', '!=', False)]}"
-                                    />
-                                    <field
                                         name="item_ids"
-                                        width="140px"
+                                        width="240px"
                                         widget="many2many_tags"
                                         readonly="1"
                                     />
@@ -219,8 +215,7 @@
                                     <field
                                         name="complete_ok"
                                         width="60px"
-                                        widget="boolean_toggle"
-                                        attrs="{'readonly': [('permanent_file_id', '!=', False)]}"
+                                        readonly="1"
                                     />
                                     <field name="state" invisible="1" />
                                 </tree>
@@ -229,6 +224,8 @@
                                         <field name="worksheet_id" invisible="1" />
                                         <field
                                             name="data_collection_id"
+                                            required="1"
+                                            domain="[('type', '=', 'permanent_file')]"
                                             options="{'no_create': True, 'no_open': True}"
                                             context="{'data_collection_code_only': True}"
                                         />
@@ -239,16 +236,7 @@
                                         />
                                         <field name="date" />
                                         <field name="permanent_file_id" invisible="1" />
-                                        <field
-                                            name="attachment_ids"
-                                            widget="many2many_tags"
-                                            attrs="{'invisible': [('permanent_file_id', '!=', False)]}"
-                                        />
-                                        <field
-                                            name="complete_ok"
-                                            widget="boolean_toggle"
-                                            attrs="{'readonly': [('permanent_file_id', '!=', False)]}"
-                                        />
+                                        <field name="complete_ok" readonly="1" />
                                         <field name="state" invisible="1" />
                                     </group>
                                     <group

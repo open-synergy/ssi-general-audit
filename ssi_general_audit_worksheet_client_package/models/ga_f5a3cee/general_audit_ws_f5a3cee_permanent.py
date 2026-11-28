@@ -3,7 +3,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 from ..client_permanent_file_item import SYSTEM_CONTEXT_KEY, SYSTEM_TOKEN
 
@@ -16,22 +16,25 @@ _SYSTEM_FIELDS = (
 )
 # Fields that can no longer change once the files of a line are kept.
 _SNAPSHOT_LOCKED_FIELDS = ("worksheet_id", "data_collection_id")
+# Context defaults that would fill the files or the completion of a new line.
+_REPOSITORY_DEFAULTS = ("default_attachment_ids", "default_complete_ok")
 
 
 class GeneralAuditWsF5a3ceePermanent(models.Model):
     """Permanent File line of the Data Collection worksheet (f5a3cee).
 
     Tracks one requested item of type Permanent File.  Rows are populated from
-    the Data Collection master items of that type, or added by the user
-    without a master item.
+    the Data Collection master items of that type, or added by the user.
+    Every row requires such a master item.
 
-    A line with a master item of type Permanent File is linked to the
-    repository of the client (``permanent_file_id``).  It does not hold files
-    itself: it shows the files of the repository that apply over the audit
-    period (``item_ids``), and ``complete_ok`` follows their verification.
-    When the worksheet is confirmed the list and the completion are kept as a
-    snapshot, so the archive does not change afterwards.  A line without a
-    master item keeps its own attachments and its manual completion.
+    A line is linked to the repository of the client for its master item
+    (``permanent_file_id``).  It does not hold files itself: it shows the
+    files of the repository that apply over the audit period (``item_ids``),
+    and ``complete_ok`` follows their verification.  When the worksheet is
+    confirmed the list and the completion are kept as a snapshot, so the
+    archive does not change afterwards.  Files and completion cannot be
+    changed on the line.  ``attachment_ids`` only keeps the files attached
+    before the repository existed.
 
     Populate never deletes a line that is completed, has attachments or has
     files.
@@ -43,8 +46,9 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
     _worksheet_field = "permanent_ids"
 
     data_collection_id = fields.Many2one(
+        required=True,
         domain="[('type', '=', 'permanent_file')]",
-        help="Data Collection master item (type Permanent File) of this line, if any.",
+        help="Data Collection master item (type Permanent File) of this line.",
     )
     attachment_ids = fields.Many2many(
         string="Attachments",
@@ -55,9 +59,8 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
         domain="[('res_model', '=', 'general_audit_ws_f5a3cee'), "
         "('res_id', '=', worksheet_id)]",
         help=(
-            "Files attached as supporting evidence of a line without a "
-            "master item. Only attachments linked to this worksheet can be "
-            "selected."
+            "Files attached to the line before the Permanent File repository "
+            "existed. New files are uploaded to the repository."
         ),
     )
     permanent_file_id = fields.Many2one(
@@ -139,10 +142,11 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
         "worksheet_id.date_end",
     )
     def _compute_complete_ok(self):
-        """Complete a repository line when all its files are verified.
+        """Complete a line when all its repository files are verified.
 
         A line with a snapshot keeps the archived value.  A line without a
-        repository keeps the value set by the user.
+        repository, whose master item changed type before it was linked,
+        keeps its stored value.
         """
         for record in self:
             if record.snapshot_taken:
@@ -156,13 +160,11 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
     complete_ok = fields.Boolean(
         compute="_compute_complete_ok",
         store=True,
-        readonly=False,
+        readonly=True,
         default=None,
         help=(
-            "Line with a master item: set automatically when it has at least "
-            "one applicable file and all of them are verified. Line without a "
-            "master item: mark it once the item has been received and "
-            "reviewed."
+            "Set automatically when the line has at least one applicable file "
+            "and all of them are verified."
         ),
     )
 
@@ -191,22 +193,29 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
         :param list vals_list: values of the lines to create
         :return: the created lines
         :rtype: recordset
-        :raises UserError: if a field managed by the system is given, or
-            files or completion are given for a line with a master item
+        :raises UserError: if the master item is missing, or a field managed
+            by the system, files or completion are given
         """
         if not self._is_system_write():
+            context = {
+                key: value
+                for key, value in self.env.context.items()
+                if key not in _REPOSITORY_DEFAULTS
+            }
+            self = self.with_context(context)
             vals_list = [self._check_create_values(vals) for vals in vals_list]
         records = super().create(vals_list)
         records._sync_permanent_file()
         return records
 
     def write(self, vals):
-        """Refuse direct changes of the files of a line with a master item.
+        """Refuse direct changes of the files and completion of the lines.
 
         :param dict vals: values to write
         :return: result of the parent ``write``
         :rtype: bool
-        :raises UserError: if a field managed by the system would change
+        :raises UserError: if a field managed by the system, the files or the
+            completion would change, or the master item would be emptied
         """
         if not self._is_system_write():
             vals = self._check_write_values(vals)
@@ -214,6 +223,27 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
         if "data_collection_id" in vals or "worksheet_id" in vals:
             self._sync_permanent_file()
         return result
+
+    @api.constrains("data_collection_id")
+    def _check_data_collection_type(self):
+        """Require a master item of type Permanent File.
+
+        :raises ValidationError: if the master item has another type
+        """
+        for record in self.sudo():
+            if record.data_collection_id.type != "permanent_file":
+                error_message = (
+                    _(
+                        """
+Context: Save a Permanent File line
+Database ID: %s
+Problem: The Data Collection item is not of type Permanent File
+Solution: Choose a Data Collection item of type Permanent File
+"""
+                    )
+                    % (record.id,)
+                )
+                raise ValidationError(error_message)
 
     def action_open_permanent_file(self):
         """Open the repository of the client for this line.
@@ -302,9 +332,9 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
     def _sync_permanent_file(self):
         """Link every line to the repository of its client and master item.
 
-        Lines with a snapshot are not touched.  A line without a master item
-        has no repository.  A line whose master item is no longer of type
-        Permanent File keeps the repository of that item, if it has one.
+        Lines with a snapshot are not touched.  A line whose master item is no
+        longer of type Permanent File keeps the repository of that item, if it
+        has one.
         """
         Repository = self.env["client_permanent_file"].sudo()
         for record in self.sudo():
@@ -318,8 +348,7 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
                     audit.partner_id, master, audit.company_id
                 )
             elif (
-                master
-                and record.permanent_file_id.data_collection_id == master
+                record.permanent_file_id.data_collection_id == master
                 and record.permanent_file_id.partner_id == audit.partner_id
             ):
                 repository = record.permanent_file_id
@@ -366,7 +395,8 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
         :param dict vals: values of the new line
         :return: the values to create the line with
         :rtype: dict
-        :raises UserError: if a field managed by the system has a value
+        :raises UserError: if the master item is missing, or a field managed
+            by the system, files or completion have a value
         """
         vals = dict(vals)
         context = _("Create a Permanent File line")
@@ -375,11 +405,9 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
                 self._raise_system_field_error(context, name)
             vals[name] = False
         vals["snapshot_item_ids"] = [(5, 0, 0)]
-        master = self.env["general_audit_data_collection"].browse(
-            vals.get("data_collection_id")
-        )
-        if master.sudo().type != "permanent_file":
-            return vals
+        default_master = self.env.context.get("default_data_collection_id")
+        if not vals.get("data_collection_id", default_master):
+            self._raise_master_required_error(context)
         if "attachment_ids" in vals:
             if self._is_x2many_change(vals.pop("attachment_ids"), []):
                 self._raise_repository_field_error(context, "attachment_ids")
@@ -393,7 +421,8 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
         :param dict vals: values the user wants to write
         :return: the values without the ones that change nothing
         :rtype: dict
-        :raises UserError: if a field managed by the system would change
+        :raises UserError: if a field managed by the system, the files or the
+            completion would change, or the master item would be emptied
         """
         context = _("Edit a Permanent File line")
         for name in _SYSTEM_FIELDS:
@@ -401,26 +430,24 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
                 self._raise_system_field_error(context, name)
         if any(name in vals for name in _SNAPSHOT_LOCKED_FIELDS):
             self._check_snapshot_locked(vals)
+        if "data_collection_id" in vals and not vals["data_collection_id"]:
+            self._raise_master_required_error(context)
         if "attachment_ids" not in vals and "complete_ok" not in vals:
-            return vals
-        repository_lines = self.filtered(lambda line: line._uses_repository(vals))
-        if not repository_lines:
             return vals
         vals = dict(vals)
         master_changes = "data_collection_id" in vals
         if "attachment_ids" in vals:
-            for line in repository_lines:
+            value = vals.pop("attachment_ids")
+            for line in self:
                 current_ids = line.sudo().attachment_ids.ids
-                if self._is_x2many_change(vals["attachment_ids"], current_ids):
+                if self._is_x2many_change(value, current_ids):
                     self._raise_repository_field_error(context, "attachment_ids")
         if "complete_ok" in vals:
-            for line in repository_lines:
+            value = bool(vals.pop("complete_ok"))
+            for line in self:
                 old = False if master_changes else line.complete_ok
-                if bool(vals["complete_ok"]) != old:
+                if value != old:
                     self._raise_repository_field_error(context, "complete_ok")
-        if repository_lines == self:
-            vals.pop("attachment_ids", None)
-            vals.pop("complete_ok", None)
         return vals
 
     def _check_snapshot_locked(self, vals):
@@ -438,25 +465,6 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
                         _("The files of this line are archived"),
                         _("Restart the worksheet before changing the line"),
                     )
-
-    def _uses_repository(self, vals):
-        """Tell whether the line is a repository line after a change.
-
-        :param dict vals: values the user wants to write
-        :return: ``True`` if its files and completion come from the
-            repository
-        :rtype: bool
-        """
-        self.ensure_one()
-        record = self.sudo()
-        if record.snapshot_taken:
-            return True
-        if "data_collection_id" not in vals:
-            return bool(record.permanent_file_id)
-        master = self.env["general_audit_data_collection"].browse(
-            vals["data_collection_id"]
-        )
-        return master.sudo().type == "permanent_file"
 
     def _is_x2many_change(self, value, current_ids):
         """Tell whether a value would change a list of linked records.
@@ -496,6 +504,18 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
             _("Leave the field unchanged"),
         )
 
+    def _raise_master_required_error(self, context):
+        """Refuse a line without Data Collection item.
+
+        :param str context: operation the user was doing
+        :raises UserError: always
+        """
+        self._raise_user_error(
+            context,
+            _("A Data Collection item is required"),
+            _("Choose a Data Collection item of type Permanent File"),
+        )
+
     def _raise_repository_field_error(self, context, name):
         """Refuse a change of a value that comes from the repository.
 
@@ -505,7 +525,7 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
         """
         self._raise_user_error(
             context,
-            _("A line with a master item takes %s from the repository") % name,
+            _("A Permanent File line takes %s from the repository") % name,
             _("Upload and verify the files in the Permanent File repository"),
         )
 

@@ -3501,12 +3501,6 @@ msgid "Data Collection master item (type Current File) of this line, if any."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__data_collection_id
-msgid ""
-"Data Collection master item (type Permanent File) of this line, if any."
-msgstr ""
-
-#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__data_collection_id
 msgid "Data Collection master item (type Primary) of this line, if any."
 msgstr ""
@@ -7133,13 +7127,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__general_audit_data_collection__type__permanent_file
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
 msgid "Permanent File"
-msgstr ""
-
-#. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee__permanent_ids
-msgid ""
-"Permanent File lines. Lines linked to a Data Collection master item of type "
-"Permanent File are populated; the others are entered manually by the user."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -10909,12 +10896,6 @@ msgid "%s (Void)"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
-#, python-format
-msgid "A line with a master item takes %s from the repository"
-msgstr ""
-
-#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item_action__action
 msgid "Action"
 msgstr ""
@@ -10962,6 +10943,8 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/wizards/general_audit_ws_f5a3cee_attachment_upload.py:0
 #, python-format
 msgid "Choose a Data Collection item of type Permanent File"
 msgstr ""
@@ -11021,13 +11004,6 @@ msgid "Files Archived"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__attachment_ids
-msgid ""
-"Files attached as supporting evidence of a line without a master item. Only "
-"attachments linked to this worksheet can be selected."
-msgstr ""
-
-#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__snapshot_item_ids
 msgid "Files kept when the worksheet was confirmed."
 msgstr ""
@@ -11063,14 +11039,6 @@ msgstr ""
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
 #, python-format
 msgid "Leave the field unchanged"
-msgstr ""
-
-#. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__complete_ok
-msgid ""
-"Line with a master item: set automatically when it has at least one "
-"applicable file and all of them are verified. Line without a master item: "
-"mark it once the item has been received and reviewed."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -11216,6 +11184,7 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/wizards/general_audit_ws_f5a3cee_attachment_upload.py:0
 #, python-format
 msgid "The line has no repository"
 msgstr ""
@@ -11283,4 +11252,59 @@ msgstr ""
 msgid ""
 "<i class=\"fa fa-refresh fa-fw\" role=\"img\" title=\"Replace\"/>\n"
 "                                <strong>Replace</strong>: add a newer version of a verified document from a chosen day. The old version ends the day before. The new version is a draft until you verify it."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Save a Permanent File line\n"
+"Database ID: %s\n"
+"Problem: The Data Collection item is not of type Permanent File\n"
+"Solution: Choose a Data Collection item of type Permanent File\n"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#, python-format
+msgid "A Data Collection item is required"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#, python-format
+msgid "A Permanent File line takes %s from the repository"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__data_collection_id
+msgid "Data Collection master item (type Permanent File) of this line."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__attachment_ids
+msgid ""
+"Files attached to the line before the Permanent File repository existed. New"
+" files are uploaded to the repository."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee__permanent_ids
+msgid ""
+"Permanent File lines. Every line has a Data Collection master item of type "
+"Permanent File. Lines are populated, and the user can add more."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__complete_ok
+msgid ""
+"Set automatically when the line has at least one applicable file and all of "
+"them are verified."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/wizards/general_audit_ws_f5a3cee_attachment_upload.py:0
+#, python-format
+msgid "Upload a Permanent File document"
 msgstr ""

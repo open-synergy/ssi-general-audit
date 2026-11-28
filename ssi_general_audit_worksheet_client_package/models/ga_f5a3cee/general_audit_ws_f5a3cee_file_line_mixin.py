@@ -11,7 +11,8 @@ class GeneralAuditWsF5a3ceeFileLineMixin(models.AbstractModel):
 
     Common part of the Permanent File and Current File lines.  Rows are
     populated from the Data Collection master items of the type of the
-    concrete model, or added by the user without a master item.
+    concrete model, or added by the user.  A concrete model may require the
+    master item.
 
     A concrete model sets ``_worksheet_field`` to the worksheet one2many
     that holds its lines, and declares what differs per table: the domain

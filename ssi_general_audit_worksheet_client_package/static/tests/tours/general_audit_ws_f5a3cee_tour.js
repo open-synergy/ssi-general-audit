@@ -270,8 +270,29 @@ odoo.define(
                         // Assertion only; do not trigger the default click action.
                     },
                 },
-                // Flow 7 - a line with a Data Collection item gives access to
-                // the repository of the client.
+                // Post-Condition - Permanent File shows the documents in Files
+                // and has no Attachments column.
+                {
+                    content: "Permanent File has no Attachments column",
+                    trigger:
+                        ".tab-pane.active .o_field_widget[name='permanent_ids'] " +
+                        "thead:contains(Files):not(:contains(Attachments))",
+                    run: function () {
+                        // Assertion only; do not trigger the default click action.
+                    },
+                },
+                // Flow 7 - a Permanent File line can be added with Add a line.
+                {
+                    content: "A Permanent File line can be added",
+                    trigger:
+                        ".tab-pane.active .o_field_widget[name='permanent_ids'] " +
+                        ".o_field_x2many_list_row_add a",
+                    run: function () {
+                        // Assertion only; no line is added to the worksheet.
+                    },
+                },
+                // Flow 8 - a line gives access to the repository of the
+                // client.
                 {
                     content: "The repository of the line can be opened",
                     trigger:
@@ -301,7 +322,7 @@ odoo.define(
                     },
                 },
 
-                // Flow 8 - Open the Primary tab.
+                // Flow 9 - Open the Primary tab.
                 {
                     content: "Open the Primary tab",
                     trigger: ".o_notebook .nav-tabs a:contains(Primary)",

@@ -31,7 +31,11 @@
    status is **On Progress**.
 7. Open the **Permanent/Current** tab to review the data that is not tied to an account
    type, listed under **Permanent File** and **Current File**. A **Permanent File** line
-   with a Data Collection item shows the documents of the client in **Files**:
+   shows the documents of the client in **Files**. To add a **Permanent File** line
+   yourself, click **Add a line** and fill in:
+   - **Code** _(required)_: a Data Collection item of type **Permanent File**.
+     **Description** and **Category** are taken from it.
+8. On each **Permanent File** line:
    - Click **Upload Attachment** at the end of the line, choose the files and click
      **Submit**. Each file is added to the Permanent File repository of the client as a
      draft document valid from the first day of the audit period.
@@ -40,7 +44,7 @@
      below the list explains **Retire**, **Replace** and **Void**. The button is shown
      to users who may access the repository of the client.
    - Open the line to see its documents with their validity period and download them.
-8. Open the **Primary** tab to review **Client Assistance Package**. For each line, fill
+9. Open the **Primary** tab to review **Client Assistance Package**. For each line, fill
    in **Date**, attach files with the **Upload Attachment** button and switch
    **Completed** on once the item has been received.
 
@@ -65,19 +69,19 @@
   and **Date** that you fill in yourself while the status is **On Progress**. Populate
   does not change it.
 - The **Permanent/Current** tab holds the **Permanent File** list above the **Current
-  File** list. Both have the same columns as the data lines; **Permanent File** also has
-  the column **Files**. **Current File** has one line for every active master item of
-  its own type. **Permanent File** has one line for every active master item of its own
-  type whose validity period (**Valid From** to **Valid Until**, limits included, empty
-  meaning unlimited) overlaps the audit period. Items of type **Primary** are not added
-  to them. Lines you added yourself are kept.
-- A **Permanent File** line with a Data Collection item has no attachments of its own.
-  **Files** lists the documents of the client that are not void and whose validity
-  period overlaps the audit period, so documents received in earlier engagements are
-  shown without uploading them again.
-- Such a line is **Completed** automatically when it has at least one document and all
-  of them are verified; the switch cannot be changed. A line added without a Data
-  Collection item keeps its own attachments and a manual **Completed** switch.
+  File** list. **Current File** has the same columns as the data lines. **Permanent
+  File** has the column **Files** instead of **Attachments**. **Current File** has one
+  line for every active master item of its own type. **Permanent File** has one line for
+  every active master item of its own type whose validity period (**Valid From** to
+  **Valid Until**, limits included, empty meaning unlimited) overlaps the audit period.
+  Items of type **Primary** are not added to them. **Current File** lines you added
+  without a Data Collection item are kept.
+- Every **Permanent File** line requires a Data Collection item of type **Permanent
+  File** and has no attachments of its own. **Files** lists the documents of the client
+  that are not void and whose validity period overlaps the audit period, so documents
+  received in earlier engagements are shown without uploading them again.
+- A **Permanent File** line is **Completed** automatically when it has at least one
+  document and all of them are verified; **Completed** cannot be changed by hand.
 - Confirming the worksheet is refused while one of the shown documents is a draft. When
   the worksheet is confirmed, the documents and the completion of these lines are kept
   as an archive that later changes of the repository do not affect. Rejecting or

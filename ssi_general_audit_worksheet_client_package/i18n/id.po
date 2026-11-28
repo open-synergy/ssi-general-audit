@@ -2736,13 +2736,6 @@ msgstr ""
 " menghapus baris ini."
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__data_collection_id
-msgid ""
-"Data Collection master item (type Permanent File) of this line, if any."
-msgstr ""
-"Item master Data Collection (tipe Permanent File) untuk baris ini, bila ada."
-
-#. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_file_line_mixin.py:0
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_primary.py:0
 #, python-format
@@ -2785,15 +2778,6 @@ msgstr "Kode item Data Collection, dipakai untuk mengurutkan baris."
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_reporting_timetable__description
 msgid "Description"
 msgstr "Uraian"
-
-#. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee__permanent_ids
-msgid ""
-"Permanent File lines. Lines linked to a Data Collection master item of type "
-"Permanent File are populated; the others are entered manually by the user."
-msgstr ""
-"Baris Permanent File. Baris yang terhubung ke item master Data Collection "
-"bertipe Permanent File diisi otomatis; yang lain diisi manual oleh pengguna."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__data_collection_code_sort
@@ -3122,7 +3106,7 @@ msgstr "Tanggal dan waktu dokumen diakhiri."
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__voided_date
 msgid "Date and time the file was voided."
-msgstr "Tanggal dan waktu berkas dibatalkan."
+msgstr "Tanggal dan waktu berkas dianulir."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
@@ -3141,7 +3125,7 @@ msgid ""
 "Draft: waiting for verification. Verified: the document has been checked. "
 "Void: the file was entered by mistake and is ignored."
 msgstr ""
-"Draf: menunggu verifikasi. Terverifikasi: dokumen sudah diperiksa. Batal: "
+"Draf: menunggu verifikasi. Terverifikasi: dokumen sudah diperiksa. Anulir: "
 "berkas salah masuk dan diabaikan."
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -3208,7 +3192,7 @@ msgid ""
 "restored when this file is voided."
 msgstr ""
 "Hari berlaku terakhir berkas yang diganti sebelum penggantian. Dikembalikan "
-"bila berkas ini dibatalkan."
+"bila berkas ini dianulir."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__name
@@ -3266,7 +3250,7 @@ msgstr "Mengganti dokumen Permanent File"
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid "Replace or void the file"
-msgstr "Ganti atau batalkan berkas"
+msgstr "Ganti atau anulir berkas"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
@@ -3315,7 +3299,7 @@ msgstr "Pilih berkas draf"
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid "Select a file that is not void"
-msgstr "Pilih berkas yang belum dibatalkan"
+msgstr "Pilih berkas yang belum dianulir"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
@@ -3353,7 +3337,7 @@ msgstr "Lampiran sudah milik record lain"
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid "The file is already void"
-msgstr "Berkas sudah dibatalkan"
+msgstr "Berkas sudah dianulir"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
@@ -3420,7 +3404,7 @@ msgstr "Gunakan aksi Akhiri atau Ganti"
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid "Use the Verify, Retire, Replace or Void action"
-msgstr "Gunakan aksi Verifikasi, Akhiri, Ganti, atau Batalkan"
+msgstr "Gunakan aksi Verifikasi, Akhiri, Ganti, atau Anulir"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__retired_by_id
@@ -3435,7 +3419,7 @@ msgstr "Pengguna yang memverifikasi dokumen."
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__voided_by_id
 msgid "User who voided the file."
-msgstr "Pengguna yang membatalkan berkas."
+msgstr "Pengguna yang menganulir berkas."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__date_start
@@ -3495,53 +3479,53 @@ msgstr "Memverifikasi dokumen Permanent File"
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid "Verify the file first, or void it"
-msgstr "Verifikasi berkas lebih dulu, atau batalkan"
+msgstr "Verifikasi berkas lebih dulu, atau anulir"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__client_permanent_file_item__state__void
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__client_permanent_file_item_action__action__void
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_form
 msgid "Void"
-msgstr "Batal"
+msgstr "Anulir"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__void_reason
 msgid "Void Reason"
-msgstr "Alasan Pembatalan"
+msgstr "Alasan Anulir"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid "Void a Permanent File document"
-msgstr "Membatalkan dokumen Permanent File"
+msgstr "Menganulir dokumen Permanent File"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid "Void the file instead"
-msgstr "Batalkan berkas"
+msgstr "Anulir berkas"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid "Void the newer version first"
-msgstr "Batalkan versi yang lebih baru lebih dulu"
+msgstr "Anulir versi yang lebih baru lebih dulu"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid "Void the replacement and replace the file again"
-msgstr "Batalkan pengganti lalu ganti berkas lagi"
+msgstr "Anulir pengganti lalu ganti berkas lagi"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__voided_by_id
 msgid "Voided By"
-msgstr "Dibatalkan Oleh"
+msgstr "Dianulir Oleh"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__voided_date
 msgid "Voided On"
-msgstr "Dibatalkan Pada"
+msgstr "Dianulir Pada"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__retire_reason
@@ -3551,7 +3535,7 @@ msgstr "Alasan dokumen berhenti berlaku."
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__void_reason
 msgid "Why the file is void."
-msgstr "Alasan berkas dibatalkan."
+msgstr "Alasan berkas dianulir."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
@@ -3573,7 +3557,7 @@ msgstr ""
 "Konteks: Mengubah atau menghapus lampiran\n"
 "ID Database: %s\n"
 "Masalah: %s\n"
-"Solusi: Ganti atau batalkan dokumen, jangan ubah berkasnya\n"
+"Solusi: Ganti atau anulir dokumen, jangan ubah berkasnya\n"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee.py:0
@@ -3591,7 +3575,7 @@ msgstr ""
 "ID Database: %s\n"
 "Masalah: Dokumen Permanent File berikut belum diverifikasi:\n"
 "%s\n"
-"Solusi: Verifikasi atau batalkan dokumennya, lalu Confirm worksheet\n"
+"Solusi: Verifikasi atau anulir dokumennya, lalu Confirm worksheet\n"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/wizards/client_permanent_file_item_action.py:0
@@ -3629,13 +3613,7 @@ msgstr ""
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid "%s (Void)"
-msgstr "%s (Void)"
-
-#. module: ssi_general_audit_worksheet_client_package
-#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
-#, python-format
-msgid "A line with a master item takes %s from the repository"
-msgstr "Baris dengan item master mengambil %s dari repositori"
+msgstr "%s (Anulir)"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item_action__action
@@ -3685,6 +3663,7 @@ msgstr "Batalkan pensiun dokumen ini?"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/wizards/general_audit_ws_f5a3cee_attachment_upload.py:0
 #, python-format
 msgid "Choose a Data Collection item of type Permanent File"
 msgstr "Pilih item Data Collection bertipe Permanent File"
@@ -3739,15 +3718,6 @@ msgid "Files Archived"
 msgstr "Berkas Diarsipkan"
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__attachment_ids
-msgid ""
-"Files attached as supporting evidence of a line without a master item. Only "
-"attachments linked to this worksheet can be selected."
-msgstr ""
-"Berkas bukti pendukung baris tanpa item master. Hanya lampiran milik "
-"worksheet ini yang dapat dipilih."
-
-#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__snapshot_item_ids
 msgid "Files kept when the worksheet was confirmed."
 msgstr "Berkas yang disimpan saat worksheet di-Confirm."
@@ -3776,17 +3746,6 @@ msgstr "Hari terakhir dokumen yang dipensiunkan berlaku."
 #, python-format
 msgid "Leave the field unchanged"
 msgstr "Biarkan field tidak berubah"
-
-#. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__complete_ok
-msgid ""
-"Line with a master item: set automatically when it has at least one "
-"applicable file and all of them are verified. Line without a master item: "
-"mark it once the item has been received and reviewed."
-msgstr ""
-"Baris dengan item master: terisi otomatis bila ada minimal satu berkas yang "
-"berlaku dan semuanya terverifikasi. Baris tanpa item master: tandai setelah "
-"item diterima dan ditinjau."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item_action__name
@@ -3879,7 +3838,7 @@ msgid ""
 "Retire: the document stops applying. Replace: a newer version takes over. "
 "Void: the file was entered by mistake."
 msgstr ""
-"Retire: dokumen tidak berlaku lagi. Replace: digantikan versi baru. Void: "
+"Retire: dokumen tidak berlaku lagi. Replace: digantikan versi baru. Anulir: "
 "berkas salah input."
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -3929,6 +3888,7 @@ msgstr "Berkas baris ini sudah diarsipkan"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/wizards/general_audit_ws_f5a3cee_attachment_upload.py:0
 #, python-format
 msgid "The line has no repository"
 msgstr "Baris tidak punya repositori"
@@ -3959,18 +3919,18 @@ msgstr "Verifikasi"
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid "Void Document"
-msgstr "Batalkan Dokumen"
+msgstr "Anulir Dokumen"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid "Void the document and upload the new file"
-msgstr "Batalkan dokumen dan unggah berkas baru"
+msgstr "Anulir dokumen dan unggah berkas baru"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item_action__reason
 msgid "Why the document is retired or void."
-msgstr "Alasan dokumen dipensiunkan atau dibatalkan."
+msgstr "Alasan dokumen dipensiunkan atau dianulir."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__snapshot_line_ids
@@ -4001,8 +3961,8 @@ msgid ""
 "<i class=\"fa fa-ban fa-fw\" role=\"img\" title=\"Void\"/>\n"
 "                                <strong>Void</strong>: for a document uploaded by mistake, with a reason. Running worksheets no longer show it, confirmed worksheets still list it. Voiding a newer version restores the validity of the previous one. Void cannot be undone."
 msgstr ""
-"<i class=\"fa fa-ban fa-fw\" role=\"img\" title=\"Batal\"/>\n"
-"                                <strong>Batal</strong>: untuk dokumen yang salah unggah, wajib diisi alasannya. Worksheet yang masih berjalan tidak menampilkannya lagi, worksheet yang sudah di-Confirm tetap mencantumkannya. Membatalkan versi baru memulihkan masa berlaku versi sebelumnya. Batal tidak dapat diurungkan."
+"<i class=\"fa fa-ban fa-fw\" role=\"img\" title=\"Anulir\"/>\n"
+"                                <strong>Anulir</strong>: untuk dokumen yang salah unggah, wajib diisi alasannya. Worksheet yang masih berjalan tidak menampilkannya lagi, worksheet yang sudah di-Confirm tetap mencantumkannya. Menganulir versi baru memulihkan masa berlaku versi sebelumnya. Anulir tidak dapat diurungkan."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_form
@@ -4021,3 +3981,70 @@ msgid ""
 msgstr ""
 "<i class=\"fa fa-refresh fa-fw\" role=\"img\" title=\"Ganti\"/>\n"
 "                                <strong>Ganti</strong>: tambahkan versi baru dari dokumen terverifikasi mulai hari yang dipilih. Versi lama berakhir sehari sebelumnya. Versi baru berstatus draft sampai Anda memverifikasinya."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Save a Permanent File line\n"
+"Database ID: %s\n"
+"Problem: The Data Collection item is not of type Permanent File\n"
+"Solution: Choose a Data Collection item of type Permanent File\n"
+msgstr ""
+"\n"
+"Konteks: Menyimpan baris Permanent File\n"
+"ID Database: %s\n"
+"Masalah: Item Data Collection bukan bertipe Permanent File\n"
+"Solusi: Pilih item Data Collection bertipe Permanent File\n"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#, python-format
+msgid "A Data Collection item is required"
+msgstr "Item Data Collection wajib diisi"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#, python-format
+msgid "A Permanent File line takes %s from the repository"
+msgstr "Baris Permanent File mengambil %s dari repositori"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__data_collection_id
+msgid "Data Collection master item (type Permanent File) of this line."
+msgstr "Item master Data Collection (tipe Permanent File) untuk baris ini."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__attachment_ids
+msgid ""
+"Files attached to the line before the Permanent File repository existed. New"
+" files are uploaded to the repository."
+msgstr ""
+"Berkas yang dilampirkan pada baris sebelum repositori Permanent File ada. "
+"Berkas baru diunggah ke repositori."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__complete_ok
+msgid ""
+"Set automatically when the line has at least one applicable file and all of "
+"them are verified."
+msgstr ""
+"Terisi otomatis bila baris punya minimal satu berkas yang berlaku dan "
+"semuanya terverifikasi."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/wizards/general_audit_ws_f5a3cee_attachment_upload.py:0
+#, python-format
+msgid "Upload a Permanent File document"
+msgstr "Mengunggah dokumen Permanent File"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee__permanent_ids
+msgid ""
+"Permanent File lines. Every line has a Data Collection master item of type "
+"Permanent File. Lines are populated, and the user can add more."
+msgstr ""
+"Baris Permanent File. Setiap baris punya item master Data Collection bertipe"
+" Permanent File. Baris diisi otomatis, dan pengguna dapat menambah baris "
+"lain."

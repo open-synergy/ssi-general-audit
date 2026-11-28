@@ -1260,40 +1260,86 @@ scenarios:
       - step: Create a line without master
         action: create
         model: general_audit_ws_f5a3cee.permanent
-        save_as: manual
         as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: item is required
         values:
           worksheet_id: "REC: ws_25.id"
           description: Manual
-          complete_ok: true
-      - step: Manual line keeps its completion
-        action: assert
-        target: manual
-        asserts:
-          complete_ok:
-            type: value
-            expected: true
-      - step: Upload to the line without master
-        action: wizard
-        model: general_audit_ws_f5a3cee_attachment_upload
-        target: manual
+      - step: Master item cannot be emptied
+        action: write
+        target: line_25
+        values:
+          data_collection_id: false
+        as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: item is required
+      - step: Create a Current File master item
+        action: create
+        model: general_audit_data_collection
+        save_as: current_master
         as_user: base.user_admin
         values:
+          name: PF756 current master
+          code: /
+          type: current_file
+          category_id: "REC: category.id"
+      - step: Create a line with a Current File item
+        action: create
+        model: general_audit_ws_f5a3cee.permanent
+        as_user: base.user_admin
+        expect_error:
+          type: ValidationError
+          message_contains: not of type Permanent File
+        values:
+          worksheet_id: "REC: ws_25.id"
+          data_collection_id: "REC: current_master.id"
+          description: Wrong type
+      - step: Line cannot take a Current File item
+        action: write
+        target: line_25
+        values:
+          data_collection_id: "REC: current_master.id"
+        as_user: base.user_admin
+        expect_error:
+          type: ValidationError
+          message_contains: not of type Permanent File
+      - step: Create another Permanent File master item
+        action: create
+        model: general_audit_data_collection
+        save_as: other_master
+        as_user: base.user_admin
+        values:
+          name: PF756 other master
+          code: /
+          type: permanent_file
+          category_id: "REC: category.id"
+      - step: Create a completed line
+        action: create
+        model: general_audit_ws_f5a3cee.permanent
+        as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: from the repository
+        values:
+          worksheet_id: "REC: ws_25.id"
+          data_collection_id: "REC: other_master.id"
+          description: Completed by hand
+          complete_ok: true
+      - step: Create a line with attachments
+        action: create
+        model: general_audit_ws_f5a3cee.permanent
+        as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: from the repository
+        values:
+          worksheet_id: "REC: ws_25.id"
+          data_collection_id: "REC: other_master.id"
+          description: Attached by hand
           attachment_ids:
             - - 6
               - 0
               - - "REC: att_x.id"
-        method: action_submit
-      - step: Manual line keeps its own attachment
-        action: assert
-        target: manual
-        asserts:
-          attachment_ids:
-            type: m2m
-            check: exact
-            expected_records:
-              - "REC: att_x"
-          item_ids:
-            type: m2m
-            check: exact
-            expected_records: []

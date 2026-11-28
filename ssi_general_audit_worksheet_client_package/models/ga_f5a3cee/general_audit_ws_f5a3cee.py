@@ -78,9 +78,9 @@ class GeneralAuditWSf5a3cee(models.Model):
         comodel_name="general_audit_ws_f5a3cee.permanent",
         inverse_name="worksheet_id",
         help=(
-            "Permanent File lines. Lines linked to a Data Collection master "
-            "item of type Permanent File are populated; the others are entered "
-            "manually by the user."
+            "Permanent File lines. Every line has a Data Collection master "
+            "item of type Permanent File. Lines are populated, and the user can "
+            "add more."
         ),
     )
     current_ids = fields.One2many(

@@ -25,10 +25,10 @@ class TestMigration140114(YamlTransactionCase):
         """Build Permanent File lines in the layout before the repository.
 
         Five worksheets of one client, from 2023 to 2026, hold files on the
-        same master item.  The lines are created without a master item, then
-        the master item, completion and worksheet state are set through SQL,
-        so that no repository exists yet.  The test transaction rolls
-        everything back.
+        same master item.  Each line is created with its master item, then the
+        attachments, completion and worksheet state are set through SQL and
+        the repository is removed, as before the repository existed.  The
+        test transaction rolls everything back.
         """
         super().setUp()
         self.master = self.env["general_audit_data_collection"].create(
@@ -99,18 +99,31 @@ class TestMigration140114(YamlTransactionCase):
         line = self.env["general_audit_ws_f5a3cee.permanent"].create(
             {
                 "worksheet_id": worksheet.id,
+                "data_collection_id": self.master.id,
                 "description": "Old line %s" % key,
-                "attachment_ids": [(6, 0, attachments.ids)],
             }
         )
         self.env["base"].flush()
+        for attachment in attachments:
+            self.env.cr.execute(
+                """
+                INSERT INTO rel_ga_f5a3cee_permanent_2_attachment
+                    (f5a3cee_permanent_id, attachment_id)
+                VALUES (%s, %s)
+                """,
+                (line.id, attachment.id),
+            )
         self.env.cr.execute(
             """
             UPDATE general_audit_ws_f5a3cee_permanent
-            SET data_collection_id = %s, complete_ok = %s
+            SET permanent_file_id = NULL, complete_ok = %s
             WHERE id = %s
             """,
-            (self.master.id, completed, line.id),
+            (completed, line.id),
+        )
+        self.env.cr.execute(
+            "DELETE FROM client_permanent_file WHERE data_collection_id = %s",
+            (self.master.id,),
         )
         self.env.cr.execute(
             "UPDATE general_audit_ws_f5a3cee SET state = %s WHERE id = %s",
@@ -123,19 +136,44 @@ class TestMigration140114(YamlTransactionCase):
         self.env.clear()
         return line
 
-    def _migrate(self):
-        """Run the post-migration script and forget the cached values."""
+    def _migrate(self, stage="post"):
+        """Run one migration script and forget the cached values.
+
+        :param str stage: ``pre`` or ``post``
+        """
         path = os.path.join(
             get_module_path(MODULE),
             "migrations",
             "14.0.1.14.0",
-            "post-migrate.py",
+            "%s-migrate.py" % stage,
         )
-        spec = importlib.util.spec_from_file_location("post_migrate_1_14_0", path)
+        spec = importlib.util.spec_from_file_location("%s_migrate_1_14_0" % stage, path)
         script = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(script)
+        self.env["base"].flush()
         script.migrate(self.env.cr, "14.0.1.11.0")
         self.env.clear()
+
+    def _create_unmastered_line(self, worksheet, description, date=None, done=False):
+        """Insert a Permanent File line without master item.
+
+        :param worksheet: worksheet of the line
+        :param str description: description of the line
+        :param date date: date of the line, or ``None``
+        :param bool done: completion of the line
+        :return: id of the new line
+        :rtype: int
+        """
+        self.env.cr.execute(
+            """
+            INSERT INTO general_audit_ws_f5a3cee_permanent
+                (worksheet_id, category_id, description, date, complete_ok)
+            VALUES (%s, %s, %s, %s, %s)
+            RETURNING id
+            """,
+            (worksheet.id, self.master.category_id.id, description, date, done),
+        )
+        return self.env.cr.fetchone()[0]
 
     def _get_files(self):
         """Return the files of the client by the content of their document.
@@ -231,3 +269,97 @@ class TestMigration140114(YamlTransactionCase):
         count = self.env["client_permanent_file.item"].search_count([])
         self._migrate()
         self.assertEqual(self.env["client_permanent_file.item"].search_count([]), count)
+
+    def test_pre_migration_moves_or_removes_unmastered_lines(self):
+        """Move filled lines to Current File, remove empty ones, run twice.
+
+        Python-only test, trigger P10 (limitation L-11): lines without a
+        master item can only be written through SQL, after dropping the
+        constraint, and the migration script must be imported from its file.
+        The test transaction restores the constraint.
+        """
+        worksheet = self.lines["2026"].worksheet_id
+        mastered_ids = sorted(line.id for line in self.lines.values())
+        orphan = self.env["ir.attachment"].create(
+            {"name": "mig14_orphan.txt", "datas": base64.b64encode(b"orphan")}
+        )
+        self.env["base"].flush()
+        self.env.cr.execute(
+            """
+            ALTER TABLE general_audit_ws_f5a3cee_permanent
+                ALTER COLUMN data_collection_id DROP NOT NULL
+            """
+        )
+        dated_id = self._create_unmastered_line(
+            worksheet, "Unmastered dated", date=date(2026, 3, 31)
+        )
+        done_id = self._create_unmastered_line(worksheet, "Unmastered done", done=True)
+        attached_id = self._create_unmastered_line(worksheet, "Unmastered attached")
+        empty_id = self._create_unmastered_line(worksheet, "Unmastered empty")
+        self.env.cr.execute(
+            """
+            INSERT INTO rel_ga_f5a3cee_permanent_2_attachment
+                (f5a3cee_permanent_id, attachment_id)
+            VALUES (%s, %s)
+            """,
+            (attached_id, orphan.id),
+        )
+        before = worksheet.current_ids
+
+        self._migrate("pre")
+        self._migrate("pre")
+
+        permanent = self.env["general_audit_ws_f5a3cee.permanent"]
+        removed = permanent.browse([dated_id, done_id, attached_id, empty_id])
+        self.assertFalse(removed.exists())
+        self.assertEqual(
+            sorted(permanent.browse(mastered_ids).exists().ids), mastered_ids
+        )
+        moved = {
+            line.description: line
+            for line in worksheet.browse(worksheet.id).current_ids - before
+        }
+        self.assertEqual(
+            sorted(moved),
+            ["Unmastered attached", "Unmastered dated", "Unmastered done"],
+        )
+        self.assertEqual(moved["Unmastered dated"].date, date(2026, 3, 31))
+        self.assertFalse(moved["Unmastered dated"].complete_ok)
+        self.assertTrue(moved["Unmastered done"].complete_ok)
+        for line in moved.values():
+            self.assertEqual(line.category_id, self.master.category_id)
+            self.assertFalse(line.data_collection_id)
+        attachment = orphan.browse(orphan.id)
+        self.assertEqual(moved["Unmastered attached"].attachment_ids, attachment)
+        self.assertEqual(attachment.res_model, "general_audit_ws_f5a3cee")
+        self.assertEqual(attachment.res_id, worksheet.id)
+        values = {"worksheet_id": worksheet.id, "description": "After migration"}
+        self.assertGreater(
+            before.create(values).id, max(line.id for line in moved.values())
+        )
+
+    def test_pre_migration_without_permanent_table(self):
+        """Do nothing on a database that never had the Permanent File table.
+
+        Python-only test, trigger P10 (limitation L-11): the table is
+        renamed through SQL and the migration script must be imported from
+        its file.  The test transaction restores the name.
+        """
+        self.env["base"].flush()
+        self.env.cr.execute(
+            """
+            ALTER TABLE general_audit_ws_f5a3cee_permanent
+                RENAME TO general_audit_ws_f5a3cee_permanent_absent
+            """
+        )
+        count = self.env["general_audit_ws_f5a3cee.current"].search_count([])
+        self._migrate("pre")
+        self.assertEqual(
+            self.env["general_audit_ws_f5a3cee.current"].search_count([]), count
+        )
+        self.env.cr.execute(
+            """
+            ALTER TABLE general_audit_ws_f5a3cee_permanent_absent
+                RENAME TO general_audit_ws_f5a3cee_permanent
+            """
+        )
