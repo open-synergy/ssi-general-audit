@@ -187,7 +187,9 @@ class ClientPermanentFileItem(models.Model):
         readonly=True,
         copy=False,
         help=(
-            "Last validity day the replaced file had before the replacement. "
+            "Last validity day of the replaced file before the replacement, or "
+            "the one set by retiring it afterwards. Voiding this file never "
+            "extends the replaced file beyond this day. "
             "It is restored when this file is voided."
         ),
     )
@@ -582,6 +584,9 @@ Solution: Set Valid Until on or after Valid From
     def _retire(self, reason, date_end):
         """Set the end date of a verified file and record why.
 
+        When a newer version replaces the file, the day is also kept on that
+        version, so that voiding it never extends the file beyond it.
+
         :param str reason: why the document stops applying
         :param date_end: last day the document applies
         :raises UserError: if the file is not verified, the reason or date is
@@ -617,6 +622,9 @@ Solution: Set Valid Until on or after Valid From
                 "retired_date": fields.Datetime.now(),
             }
         )
+        successor = self._get_successor()
+        if successor:
+            successor._system_write({"end_before_replace": date_end})
 
     def _unretire(self):
         """Clear the end date and the retirement data of a retired file.
@@ -650,8 +658,10 @@ Solution: Set Valid Until on or after Valid From
     def _replace(self, attachment, date_start, name):
         """End a verified file and create the draft of its newer version.
 
-        The replaced file ends the day before the new version starts.  Its
-        former end date is kept on the new version.
+        The replaced file ends the day before the new version starts, or
+        keeps its end date when that one is earlier.  Replacing never extends
+        a file and never changes its retirement data.  Its former end date
+        is kept on the new version.
 
         :param attachment: ``ir.attachment`` record of the new version
         :param date_start: first day the new version applies
@@ -689,7 +699,11 @@ Solution: Set Valid Until on or after Valid From
                 _("Choose a later Valid From"),
             )
         end_before_replace = self.date_end
-        self._system_write({"date_end": date_start - timedelta(days=1)})
+        last_day = self._get_earliest_end(
+            end_before_replace, date_start - timedelta(days=1)
+        )
+        if last_day != end_before_replace:
+            self._system_write({"date_end": last_day})
         return self.with_context(**{SYSTEM_CONTEXT_KEY: SYSTEM_TOKEN}).create(
             {
                 "file_id": self.file_id.id,
@@ -706,9 +720,12 @@ Solution: Set Valid Until on or after Valid From
 
         When the voided file replaces another one, the next version, if any,
         is connected to the replaced file, which then ends the day before
-        it; an earlier end date set by hand is kept.  Without a next version
-        the replaced file gets its former end date back, but only if its end
-        date is still the one set by the replacement.
+        it, or on its former end date when that one is earlier; an earlier
+        end date set by hand is kept.  Without a next version the replaced
+        file gets its former end date back, but only if its end date is
+        still the one set by the replacement.  The former end date follows a
+        retirement made after the replacement, so a retired file is never
+        extended beyond the day set by Retire.
 
         :param str reason: why the file is void
         :raises UserError: if the file is already void or the reason is
@@ -749,10 +766,31 @@ Solution: Set Valid Until on or after Valid From
                 }
             )
             ended_earlier = previous.date_end and previous.date_end < last_day
-            if paired or not ended_earlier:
+            if paired:
+                previous._system_write(
+                    {
+                        "date_end": self._get_earliest_end(
+                            self.end_before_replace, last_day
+                        )
+                    }
+                )
+            elif not ended_earlier:
                 previous._system_write({"date_end": last_day})
         elif paired:
             previous._system_write({"date_end": self.end_before_replace})
+
+    @api.model
+    def _get_earliest_end(self, date_end, last_day):
+        """Return the earlier of an end date and a last validity day.
+
+        :param date_end: end date of a file, empty for no upper limit
+        :param last_day: last validity day required by a newer version
+        :return: ``date_end`` when it is set and earlier, else ``last_day``
+        :rtype: datetime.date
+        """
+        if date_end and date_end < last_day:
+            return date_end
+        return last_day
 
     def _get_successor(self):
         """Return the version that currently replaces this file.

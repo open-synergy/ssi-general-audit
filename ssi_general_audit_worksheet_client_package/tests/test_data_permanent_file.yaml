@@ -666,6 +666,378 @@ scenarios:
           retire_reason:
             type: value
             expected: No longer used
+  - name: File - replace never extends an earlier retirement
+    steps:
+      - step: Create file file_a
+        action: create
+        model: client_permanent_file.item
+        save_as: file_a
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_a.id"
+          date_start: 2025-01-01
+      - step: Verify file_a
+        action: call
+        target: file_a
+        method: action_verify
+      - step: Retire file_a
+        action: call
+        target: file_a
+        method: action_retire
+        args:
+          - No longer used
+          - 2025-06-30
+      - step: Replace file_a by file_b
+        action: call
+        target: file_a
+        method: action_replace
+        args:
+          - "REC: att_b.id"
+          - 2027-01-01
+      - step: Find file_b
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - replaces_id
+            - "="
+            - "REC: file_a.id"
+          - - state
+            - "!="
+            - void
+        save_as: file_b
+        expect_count: 1
+      - step: Assert retirement kept by Replace
+        action: assert
+        target: file_a
+        asserts:
+          date_end:
+            type: value
+            expected: 2025-06-30
+          retire_reason:
+            type: value
+            expected: No longer used
+          retired_by_id:
+            type: m2o
+            expected: "REC: user"
+          retired_date:
+            type: value
+            operator: is_truthy
+      - step: Assert former end is the retirement
+        action: assert
+        target: file_b
+        asserts:
+          end_before_replace:
+            type: value
+            expected: 2025-06-30
+      - step: Void file_b
+        action: call
+        target: file_b
+        method: action_void
+        args:
+          - Wrong file
+      - step: Assert retirement kept by Void
+        action: assert
+        target: file_a
+        asserts:
+          date_end:
+            type: value
+            expected: 2025-06-30
+          retire_reason:
+            type: value
+            expected: No longer used
+          retired_by_id:
+            type: m2o
+            expected: "REC: user"
+          retired_date:
+            type: value
+            operator: is_truthy
+  - name: File - replace shortens a later retirement until the new version is void
+    steps:
+      - step: Create file file_a
+        action: create
+        model: client_permanent_file.item
+        save_as: file_a
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_a.id"
+          date_start: 2025-01-01
+      - step: Verify file_a
+        action: call
+        target: file_a
+        method: action_verify
+      - step: Retire file_a
+        action: call
+        target: file_a
+        method: action_retire
+        args:
+          - No longer used
+          - 2027-12-31
+      - step: Replace file_a by file_b
+        action: call
+        target: file_a
+        method: action_replace
+        args:
+          - "REC: att_b.id"
+          - 2027-01-01
+      - step: Find file_b
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - replaces_id
+            - "="
+            - "REC: file_a.id"
+          - - state
+            - "!="
+            - void
+        save_as: file_b
+        expect_count: 1
+      - step: Assert ended before the new version
+        action: assert
+        target: file_a
+        asserts:
+          date_end:
+            type: value
+            expected: 2026-12-31
+          retire_reason:
+            type: value
+            expected: No longer used
+          retired_by_id:
+            type: m2o
+            expected: "REC: user"
+          retired_date:
+            type: value
+            operator: is_truthy
+      - step: Assert former end kept
+        action: assert
+        target: file_b
+        asserts:
+          end_before_replace:
+            type: value
+            expected: 2027-12-31
+      - step: Void file_b
+        action: call
+        target: file_b
+        method: action_void
+        args:
+          - Wrong file
+      - step: Assert retirement restored
+        action: assert
+        target: file_a
+        asserts:
+          date_end:
+            type: value
+            expected: 2027-12-31
+          retire_reason:
+            type: value
+            expected: No longer used
+          retired_by_id:
+            type: m2o
+            expected: "REC: user"
+          retired_date:
+            type: value
+            operator: is_truthy
+  - name: File - voiding never extends a retirement set the day before the new version
+    steps:
+      - step: Create file file_a
+        action: create
+        model: client_permanent_file.item
+        save_as: file_a
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_a.id"
+          date_start: 2025-01-01
+      - step: Verify file_a
+        action: call
+        target: file_a
+        method: action_verify
+      - step: Replace file_a by file_b
+        action: call
+        target: file_a
+        method: action_replace
+        args:
+          - "REC: att_b.id"
+          - 2027-01-01
+      - step: Find file_b
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - replaces_id
+            - "="
+            - "REC: file_a.id"
+          - - state
+            - "!="
+            - void
+        save_as: file_b
+        expect_count: 1
+      - step: Retire file_a
+        action: call
+        target: file_a
+        method: action_retire
+        args:
+          - No longer used
+          - 2026-12-31
+      - step: Assert former end follows the retirement
+        action: assert
+        target: file_b
+        asserts:
+          end_before_replace:
+            type: value
+            expected: 2026-12-31
+      - step: Void file_b
+        action: call
+        target: file_b
+        method: action_void
+        args:
+          - Wrong file
+      - step: Assert not extended
+        action: assert
+        target: file_a
+        asserts:
+          date_end:
+            type: value
+            expected: 2026-12-31
+          retire_reason:
+            type: value
+            expected: No longer used
+          retired_by_id:
+            type: m2o
+            expected: "REC: user"
+          retired_date:
+            type: value
+            operator: is_truthy
+  - name: File - voiding the middle of a chain never passes an earlier retirement
+    steps:
+      - step: Create file file_a
+        action: create
+        model: client_permanent_file.item
+        save_as: file_a
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_a.id"
+          date_start: 2025-01-01
+      - step: Verify file_a
+        action: call
+        target: file_a
+        method: action_verify
+      - step: Retire file_a
+        action: call
+        target: file_a
+        method: action_retire
+        args:
+          - No longer used
+          - 2026-06-30
+      - step: Replace file_a by file_b
+        action: call
+        target: file_a
+        method: action_replace
+        args:
+          - "REC: att_b.id"
+          - 2026-01-01
+      - step: Find file_b
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - replaces_id
+            - "="
+            - "REC: file_a.id"
+          - - state
+            - "!="
+            - void
+        save_as: file_b
+        expect_count: 1
+      - step: Assert ended before file_b
+        action: assert
+        target: file_a
+        asserts:
+          date_end:
+            type: value
+            expected: 2025-12-31
+          retire_reason:
+            type: value
+            expected: No longer used
+          retired_by_id:
+            type: m2o
+            expected: "REC: user"
+          retired_date:
+            type: value
+            operator: is_truthy
+      - step: Verify file_b
+        action: call
+        target: file_b
+        method: action_verify
+      - step: Replace file_b by file_c
+        action: call
+        target: file_b
+        method: action_replace
+        args:
+          - "REC: att_c.id"
+          - 2027-01-01
+      - step: Find file_c
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - replaces_id
+            - "="
+            - "REC: file_b.id"
+          - - state
+            - "!="
+            - void
+        save_as: file_c
+        expect_count: 1
+      - step: Void file_b
+        action: call
+        target: file_b
+        method: action_void
+        args:
+          - Wrong file
+      - step: Assert connected up to the retirement
+        action: assert
+        target: file_a
+        asserts:
+          date_end:
+            type: value
+            expected: 2026-06-30
+          retire_reason:
+            type: value
+            expected: No longer used
+          retired_by_id:
+            type: m2o
+            expected: "REC: user"
+          retired_date:
+            type: value
+            operator: is_truthy
+      - step: Assert next version connected
+        action: assert
+        target: file_c
+        asserts:
+          end_before_replace:
+            type: value
+            expected: 2026-06-30
+          replaces_id:
+            type: m2o
+            expected: "REC: file_a"
+      - step: Void file_c
+        action: call
+        target: file_c
+        method: action_void
+        args:
+          - Wrong file
+      - step: Assert retirement still applies
+        action: assert
+        target: file_a
+        asserts:
+          date_end:
+            type: value
+            expected: 2026-06-30
+          retire_reason:
+            type: value
+            expected: No longer used
+          retired_by_id:
+            type: m2o
+            expected: "REC: user"
+          retired_date:
+            type: value
+            operator: is_truthy
   - name: File - same content is refused over overlapping periods only
     steps:
       - step: Create attachment att_copy

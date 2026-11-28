@@ -33,8 +33,9 @@
 
 - A new **Draft** document is added, valid from the chosen day. The line lists it when
   that day falls inside the audit period.
-- The replaced document ends the day before it. Worksheets whose audit period covers
-  both days show both versions.
+- The replaced document ends the day before it. A document that already ends earlier,
+  for instance a retired one, keeps its **Valid Until** and its retirement data.
+- Worksheets whose audit period covers both days of the change show both versions.
 - The archive of confirmed worksheets does not change.
 - **Date** of running worksheets follows the verified documents that apply to their
   period; uploading the new version, which is a draft, adds no verification day.

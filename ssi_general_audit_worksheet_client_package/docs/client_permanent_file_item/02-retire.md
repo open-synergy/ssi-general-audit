@@ -34,6 +34,8 @@
 - After step 7 the document stays **Verified** and has the chosen **Valid Until**.
   Worksheets whose audit period starts after that day no longer show it.
 - After step 8 the document applies again without **Valid Until**.
+- Voiding a newer version of a retired document never extends it beyond this **Valid
+  Until**.
 - The archive of confirmed worksheets does not change.
 - **Date** of running worksheets follows the verified documents that still apply to
   their period, and is empty when none applies. Confirmed worksheets keep their

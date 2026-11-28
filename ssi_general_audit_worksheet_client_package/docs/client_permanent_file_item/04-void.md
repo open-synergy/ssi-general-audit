@@ -33,7 +33,8 @@
 
 - The document is **Void**, leaves **Files** of the line and is no longer shown by
   running worksheets.
-- Voiding a newer version gives the validity back to the document it replaced.
+- Voiding a newer version gives the validity back to the document it replaced. That
+  document is never extended beyond the **Valid Until** set with **Retire**.
 - Confirmed worksheets that archived the document still list it with the mark
   **(Void)**. The document is never deleted.
 - **Date** of running worksheets follows the verified documents that still apply, and is
