@@ -168,24 +168,6 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
         ),
     )
 
-    @api.depends_context("uid")
-    @api.depends("permanent_file_id")
-    def _compute_permanent_file_access_ok(self):
-        """Tell whether the current user may open the repository."""
-        Repository = self.env["client_permanent_file"]
-        for record in self:
-            repository = record.sudo().permanent_file_id
-            result = False
-            if repository:
-                result = bool(Repository.search_count([("id", "=", repository.id)]))
-            record.permanent_file_access_ok = result
-
-    permanent_file_access_ok = fields.Boolean(
-        string="Can Open Repository",
-        compute="_compute_permanent_file_access_ok",
-        help="The current user may open the repository of this line.",
-    )
-
     @api.model_create_multi
     def create(self, vals_list):
         """Create lines and link them to the repository of the client.
@@ -244,31 +226,6 @@ Solution: Choose a Data Collection item of type Permanent File
                     % (record.id,)
                 )
                 raise ValidationError(error_message)
-
-    def action_open_permanent_file(self):
-        """Open the repository of the client for this line.
-
-        :return: window action showing the repository
-        :rtype: dict
-        :raises UserError: if the line has no repository
-        """
-        self.ensure_one()
-        repository = self.sudo().permanent_file_id
-        if not repository:
-            self._raise_user_error(
-                _("Open the Permanent File repository"),
-                _("The line has no repository"),
-                _("Choose a Data Collection item of type Permanent File"),
-            )
-        return {
-            "name": _("Permanent File"),
-            "type": "ir.actions.act_window",
-            "res_model": "client_permanent_file",
-            "res_id": repository.id,
-            "view_mode": "form",
-            "views": [(False, "form")],
-            "target": "current",
-        }
 
     def _filter_removable(self):
         """Keep the lines that already hold work of the user.

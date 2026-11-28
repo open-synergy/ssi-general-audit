@@ -30,6 +30,7 @@
         "security/res_group/general_audit_ws_b5e3d9f.xml",
         "security/res_group/general_audit_data_collection_category.xml",
         "security/res_group/general_audit_data_collection.xml",
+        "security/res_group/client_permanent_file.xml",
         # ir.model.access
         "security/ir.model.access.csv",
         "security/ir_model_access/general_audit_ws_d209914.xml",

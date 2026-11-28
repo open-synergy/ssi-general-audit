@@ -227,10 +227,6 @@
                                         <field name="permanent_file_id" invisible="1" />
                                         <field name="complete_ok" readonly="1" />
                                         <field name="state" invisible="1" />
-                                        <field
-                                            name="permanent_file_access_ok"
-                                            invisible="1"
-                                        />
                                     </group>
                                     <group
                                         name="group_files"
@@ -353,19 +349,6 @@
                                             </form>
                                         </field>
                                     </group>
-                                    <div
-                                        name="repository_button"
-                                        class="mb-2"
-                                        attrs="{'invisible': [('permanent_file_access_ok', '=', False)]}"
-                                    >
-                                        <button
-                                            name="action_open_permanent_file"
-                                            type="object"
-                                            string="Show All Versions"
-                                            class="btn-secondary"
-                                            icon="fa-folder-open-o"
-                                        />
-                                    </div>
                                     <div
                                         name="action_legend"
                                         class="alert alert-info mt-3 mb-0"

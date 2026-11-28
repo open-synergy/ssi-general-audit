@@ -310,7 +310,7 @@ odoo.define(
                     trigger: ".o_form_button_cancel",
                     extra_trigger: "body:not(.modal-open)",
                 },
-                // Flow 8 - open a line to reach its documents and repository.
+                // Flow 8 - open a line to reach its documents.
                 {
                     content: "Open the Permanent File line",
                     trigger:
@@ -323,8 +323,8 @@ odoo.define(
                         ":not(:has(.o_field_x2many_list_row_add))",
                 },
                 {
-                    content: "The repository of the line can be opened",
-                    trigger: "button[name='action_open_permanent_file']",
+                    content: "The documents of the line are listed",
+                    trigger: ".o_field_widget[name='item_ids']",
                     run: function () {
                         // Assertion only; do not trigger the default click action.
                     },

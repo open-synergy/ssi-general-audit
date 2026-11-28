@@ -2068,6 +2068,7 @@ msgstr ""
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_ws_d209914_company_group
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_ws_e301171_company_group
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_company_group
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_search
 msgid "Company"
 msgstr ""
 
@@ -3368,6 +3369,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail__line_ids
 #: model:ir.ui.menu,name:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_menu
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_data_collection_group
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_search
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
 msgid "Data Collection"
 msgstr ""
@@ -5087,6 +5089,7 @@ msgid ""
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_search
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_data_collection_view_search
 msgid "Group By"
 msgstr ""
@@ -7121,7 +7124,6 @@ msgid "Payroll registers / payroll summary reports (monthly and annual)."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__file_id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee__permanent_ids
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__general_audit_data_collection__type__permanent_file
@@ -10323,11 +10325,13 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file__partner_id
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_search
 msgid "Client"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model,name:ssi_general_audit_worksheet_client_package.model_client_permanent_file
+#: model:res.groups,name:ssi_general_audit_worksheet_client_package.client_permanent_file_group
 msgid "Client Permanent File"
 msgstr ""
 
@@ -10928,11 +10932,6 @@ msgid "Archived Permanent Files removed from the worksheet:"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__permanent_file_access_ok
-msgid "Can Open Repository"
-msgstr ""
-
-#. module: ssi_general_audit_worksheet_client_package
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_form
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
 msgid "Cancel Retirement"
@@ -10945,7 +10944,6 @@ msgid "Cancel the retirement of this document?"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
 #: code:addons/ssi_general_audit_worksheet_client_package/wizards/general_audit_ws_f5a3cee_attachment_upload.py:0
 #, python-format
@@ -11070,19 +11068,15 @@ msgid "New File Name"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
-#, python-format
-msgid "Open the Permanent File repository"
-msgstr ""
-
-#. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid "Operator %s is not supported"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.actions.act_window,name:ssi_general_audit_worksheet_client_package.client_permanent_file_action
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__permanent_file_id
+#: model:ir.ui.menu,name:ssi_general_audit_worksheet_client_package.client_permanent_file_menu
 msgid "Permanent File Repository"
 msgstr ""
 
@@ -11149,11 +11143,6 @@ msgid "Technical field used to grant read access to archived files."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__permanent_file_access_ok
-msgid "The current user may open the repository of this line."
-msgstr ""
-
-#. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ir_attachment.py:0
 #, python-format
 msgid "The file %s belongs to a verified Permanent File item"
@@ -11183,7 +11172,6 @@ msgid "The files of this line are archived"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
 #: code:addons/ssi_general_audit_worksheet_client_package/wizards/general_audit_ws_f5a3cee_attachment_upload.py:0
 #, python-format
 msgid "The line has no repository"
@@ -11337,11 +11325,21 @@ msgid "Can Run Actions"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
-msgid "Show All Versions"
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__action_access_ok
+msgid "The current user may verify, retire, replace and void this document."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__action_access_ok
-msgid "The current user may verify, retire, replace and void this document."
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_search
+msgid "With Draft Files"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_search
+msgid "With Verified Files"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_search
+msgid "Without Files"
 msgstr ""

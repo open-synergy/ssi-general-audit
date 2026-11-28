@@ -44,9 +44,9 @@
    - Use **Download** on a document. Users who may verify the documents of the client
      also get **Verify**, **Retire**, **Cancel Retirement**, **Replace** and **Void**.
      The text below the list explains **Retire**, **Replace** and **Void**.
-   - Click **Show All Versions** to open the repository of the client, with the
-     documents of every period. The button is shown to users who may access that
-     repository.
+   - Documents of other periods are listed in \*\*Configuration > Standard & Regulation
+     > Data Collections > Permanent File Repository\*\*, for users of the group _Client
+     > Permanent File_.
 9. Open the **Primary** tab to review **Client Assistance Package**. For each line, fill
    in **Date**, attach files with the **Upload Attachment** button and switch
    **Completed** on once the item has been received.

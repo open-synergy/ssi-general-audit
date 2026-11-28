@@ -3,6 +3,63 @@
      Copyright 2026 PT. Simetri Sinergi Indonesia
      License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html). -->
 <odoo>
+    <record id="client_permanent_file_view_search" model="ir.ui.view">
+        <field name="name">client_permanent_file search</field>
+        <field name="model">client_permanent_file</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id" />
+                <field name="data_collection_id" />
+                <field name="company_id" groups="base.group_multi_company" />
+                <filter
+                    name="filter_draft_file"
+                    string="With Draft Files"
+                    domain="[('item_ids.state', '=', 'draft')]"
+                />
+                <filter
+                    name="filter_verified_file"
+                    string="With Verified Files"
+                    domain="[('item_ids.state', '=', 'verified')]"
+                />
+                <filter
+                    name="filter_without_file"
+                    string="Without Files"
+                    domain="[('item_ids', '=', False)]"
+                />
+                <group expand="0" string="Group By">
+                    <filter
+                        name="group_partner"
+                        string="Client"
+                        context="{'group_by': 'partner_id'}"
+                    />
+                    <filter
+                        name="group_data_collection"
+                        string="Data Collection"
+                        context="{'group_by': 'data_collection_id'}"
+                    />
+                    <filter
+                        name="group_company"
+                        string="Company"
+                        context="{'group_by': 'company_id'}"
+                        groups="base.group_multi_company"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="client_permanent_file_view_tree" model="ir.ui.view">
+        <field name="name">client_permanent_file tree</field>
+        <field name="model">client_permanent_file</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false" duplicate="false">
+                <field name="partner_id" />
+                <field name="data_collection_id" />
+                <field name="company_id" groups="base.group_multi_company" />
+            </tree>
+        </field>
+    </record>
+
     <record id="client_permanent_file_view_form" model="ir.ui.view">
         <field name="name">client_permanent_file form</field>
         <field name="model">client_permanent_file</field>
@@ -128,4 +185,20 @@
             </form>
         </field>
     </record>
+
+    <record id="client_permanent_file_action" model="ir.actions.act_window">
+        <field name="name">Permanent File Repository</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">client_permanent_file</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem
+        id="client_permanent_file_menu"
+        name="Permanent File Repository"
+        parent="general_audit_data_collection_menu_root"
+        action="client_permanent_file_action"
+        sequence="3"
+        groups="client_permanent_file_group"
+    />
 </odoo>

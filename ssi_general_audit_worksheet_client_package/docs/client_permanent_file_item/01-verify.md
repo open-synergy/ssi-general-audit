@@ -4,7 +4,7 @@
 > **Model:** `client_permanent_file_item`\
 > **Menu:** Risk Assessment > Client Assistance Package > Data Collection\
 > **Actor:** validator, or reviewer of a current engagement of the client\
-> **Inline Actions:** `action_open_permanent_file`, `action_download`
+> **Inline Actions:** `action_download`
 
 ## Pre-Condition
 
@@ -12,15 +12,17 @@
 - **Access:** User may access the Permanent File repository of the client (team of a
   current engagement, or a data ownership group of Data Collection) and is a member of
   group _Data Collection (f5a3cee) — Validator_ or the reviewer of a current engagement
-  or worksheet of the client.
+  or worksheet of the client. The **Permanent File Repository** menu also needs the
+  group _Client Permanent File_.
 
 ## Flow
 
 1. Open the **Risk Assessment > Client Assistance Package > Data Collection** menu.
 2. Open a worksheet of the client and open the **Permanent/Current** tab.
 3. Click the **Permanent File** line to open it. **Files** lists the documents that
-   apply over the audit period. For a document outside that period, click **Show All
-   Versions**; the repository has the same buttons.
+   apply over the audit period. A document outside that period is reached through
+   **Configuration > Standard & Regulation > Data Collections > Permanent File
+   Repository**, which has the same buttons on every document of a client.
 4. Download the document with the **Download** button and check it.
 5. Click the **Verify** button of the document.
 

@@ -257,10 +257,80 @@ odoo.define(
                     extra_trigger: wizardClosed,
                     run: noop,
                 },
-                // Flow 7 - Show All Versions.
+                // Flow 7 - Close the line and open the Repository Menu.
                 {
-                    content: "Click Show All Versions",
-                    trigger: "button[name='action_open_permanent_file']",
+                    content: "Close the line",
+                    trigger: ".modal-footer button:contains(Close)",
+                    in_modal: false,
+                },
+                tour.stepUtils.showAppsMenuItem(),
+                {
+                    content: "Open the Configuration app",
+                    trigger:
+                        '.o_app[data-menu-xmlid="ssi_general_audit.menu_general_audit_configuration"]',
+                    extra_trigger: "body:not(.modal-open)",
+                },
+                {
+                    // Standard & Regulation may be folded into the "+"
+                    // overflow dropdown. Open it only when the section is not
+                    // directly visible.
+                    content:
+                        "Open the overflow menu if Standard & Regulation is folded",
+                    // The first screen of the app replaces the worksheet. Its
+                    // loading would close a dropdown opened too early.
+                    extra_trigger:
+                        ".o_action_manager" +
+                        ":not(:has(.o_field_widget[name='permanent_ids']))",
+                    trigger:
+                        ".o_menu_sections > li > " +
+                        '[data-menu-xmlid="ssi_general_audit.menu_configuration_std_regulation"], ' +
+                        ".o_menu_sections li.o_extra_menu_items > a",
+                    run: function () {
+                        if (this.$anchor.closest("li").hasClass("o_extra_menu_items")) {
+                            this.$anchor[0].click();
+                        }
+                    },
+                },
+                {
+                    content:
+                        "Open the Standard & Regulation section if it is not folded",
+                    trigger:
+                        ".o_menu_sections > li > " +
+                        '[data-menu-xmlid="ssi_general_audit.menu_configuration_std_regulation"]' +
+                        ":not(.dropdown-item), " +
+                        ".o_menu_sections li.o_extra_menu_items.show > ul",
+                    run: function () {
+                        if (this.$anchor.is("[data-menu-xmlid]")) {
+                            this.$anchor[0].click();
+                        }
+                    },
+                },
+                {
+                    content: "Open the Permanent File Repository menu",
+                    trigger:
+                        ".o_menu_sections " +
+                        "[data-menu-xmlid='ssi_general_audit_worksheet_client_package" +
+                        ".client_permanent_file_menu']",
+                },
+                // Flow 8 - Search the client and open its repository.
+                {
+                    content: "Search the client",
+                    trigger: ".o_searchview_input",
+                    extra_trigger:
+                        ".o_control_panel .breadcrumb-item.active" +
+                        ":contains(Permanent File Repository)",
+                    run: "text TOUR-PF-DOCUMENT",
+                },
+                {
+                    content: "Search by Client",
+                    trigger: ".o_searchview_autocomplete li:contains(Client):first",
+                },
+                {
+                    content: "Open the repository of the item",
+                    trigger:
+                        ".o_list_view .o_data_row:contains(Tour permanent item) " +
+                        ".o_data_cell:first",
+                    extra_trigger: ".o_searchview_facet:contains(TOUR-PF-DOCUMENT)",
                 },
                 // Post-Condition - the document is Void.
                 {
