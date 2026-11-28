@@ -334,6 +334,26 @@ odoo.define(
                     trigger: ".modal-footer button:contains(Close)",
                     in_modal: false,
                 },
+                // Flow 8 - Upload Attachment asks for Valid From.
+                {
+                    content: "Click Upload Attachment on the Permanent File line",
+                    extra_trigger: "body:not(.modal-open)",
+                    trigger:
+                        ".tab-pane.active .o_field_widget[name='permanent_ids'] " +
+                        ".o_data_row:contains(Tour permanent item) " +
+                        "button[title='Upload Attachment']",
+                },
+                {
+                    content: "Valid From is filled with the start of the period",
+                    trigger: "input[name='date_start']:propValueContains(2026)",
+                    run: function () {
+                        // Assertion only; do not trigger the default click action.
+                    },
+                },
+                {
+                    content: "Close the upload wizard",
+                    trigger: ".modal-footer button:contains(Cancel)",
+                },
                 {
                     content: "The expired Permanent File item is not listed",
                     extra_trigger: "body:not(.modal-open)",

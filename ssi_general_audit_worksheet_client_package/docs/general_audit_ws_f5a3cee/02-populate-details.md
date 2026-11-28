@@ -39,17 +39,20 @@
    - **Code** _(required)_: a Data Collection item of type **Permanent File**.
      **Description** and **Category** are taken from it.
 8. On each **Permanent File** line:
-   - Click **Upload Attachment** at the end of the line, choose the files and click
-     **Submit**. Each file is added to the Permanent File repository of the client as a
-     draft document valid from the first day of the audit period.
+   - Click **Upload Attachment** at the end of the line.
+   - Fill in **Valid From** _(required)_, the first day the documents apply. It is
+     filled with the first day of the audit period; an earlier day is allowed, a day
+     after the last day of the period is refused.
+   - Choose the files and click **Submit**. Each file is added to the Permanent File
+     repository of the client as a draft document valid from **Valid From**.
    - Click the line to open it. **Files** lists its documents with their validity
      period. Click a document to read its details, such as the verifier and the reasons.
    - Use **Download** on a document. Users who may verify the documents of the client
      also get **Verify**, **Retire**, **Cancel Retirement**, **Replace** and **Void**.
      The text below the list explains **Retire**, **Replace** and **Void**.
-   - Documents of other periods are listed in \*\*Configuration > Standard & Regulation
-     > Data Collections > Permanent File Repositories\*\*, for users of the group
-     > _Permanent File Repository_.
+   - Documents of other periods are listed in the **Permanent File Repositories** menu
+     (Configuration, Standard & Regulation, Data Collections), for users of the group
+     _Permanent File Repository_.
 9. Open the **Primary** tab to review **Client Assistance Package**. For each line,
    click it and add files with the **Upload Attachment** button. **Current File** lines
    work the same way. A line with files is completed and dated by verifying them; fill

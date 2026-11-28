@@ -347,6 +347,170 @@ scenarios:
             - "REC: item_a.id"
         save_as: found_item
         expect_count: 1
+  - name: Repository line - upload with a chosen Valid From
+    steps:
+      - step: Create file default
+        action: create
+        model: ir.attachment
+        save_as: att_default
+        as_user: base.user_admin
+        values:
+          name: pf756_default.txt
+          datas: UEY3NTYtZGVm
+      - step: Upload file default
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_default.id"
+        method: action_submit
+      - step: Find repository file default
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - attachment_id
+            - "="
+            - "REC: att_default.id"
+        save_as: item_default
+        expect_count: 1
+      - step: Assert Valid From of file default
+        action: assert
+        target: item_default
+        asserts:
+          date_start:
+            type: value
+            expected: 2025-01-01
+      - step: Create file early
+        action: create
+        model: ir.attachment
+        save_as: att_early
+        as_user: base.user_admin
+        values:
+          name: pf756_early.txt
+          datas: UEY3NTYtZWFybHk=
+      - step: Upload file early
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_early.id"
+          date_start: 2024-03-01
+        method: action_submit
+      - step: Find repository file early
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - attachment_id
+            - "="
+            - "REC: att_early.id"
+        save_as: item_early
+        expect_count: 1
+      - step: Assert Valid From of file early
+        action: assert
+        target: item_early
+        asserts:
+          date_start:
+            type: value
+            expected: 2024-03-01
+      - step: Create file last
+        action: create
+        model: ir.attachment
+        save_as: att_last
+        as_user: base.user_admin
+        values:
+          name: pf756_last.txt
+          datas: UEY3NTYtbGFzdA==
+      - step: Upload file last
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_last.id"
+          date_start: 2025-12-31
+        method: action_submit
+      - step: Find repository file last
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - attachment_id
+            - "="
+            - "REC: att_last.id"
+        save_as: item_last
+        expect_count: 1
+      - step: Assert Valid From of file last
+        action: assert
+        target: item_last
+        asserts:
+          date_start:
+            type: value
+            expected: 2025-12-31
+      - step: Create file late
+        action: create
+        model: ir.attachment
+        save_as: att_late
+        as_user: base.user_admin
+        values:
+          name: pf756_late.txt
+          datas: UEY3NTYtbGF0ZQ==
+      - step: Valid From after the period is refused
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_late.id"
+          date_start: 2026-01-01
+        method: action_submit
+        expect_error:
+          type: UserError
+          message_contains: after the end of the audit period
+      - step: The refused file is not added
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - attachment_id
+            - "="
+            - "REC: att_late.id"
+        save_as: refused
+        expect_count: 0
+      - step: Create file copy
+        action: create
+        model: ir.attachment
+        save_as: att_copy
+        as_user: base.user_admin
+        values:
+          name: pf756_copy.txt
+          datas: UEY3NTYtZGVm
+      - step: The same content over an overlapping period is refused
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_copy.id"
+          date_start: 2024-01-01
+        method: action_submit
+        expect_error:
+          type: ValidationError
+          message_contains: already applies over this period
   - name: Repository line - retire, replace and void
     steps:
       - step: Create file a

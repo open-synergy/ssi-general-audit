@@ -3867,6 +3867,7 @@ msgstr "Pengguna yang menganulir berkas."
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__date_start
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_data_collection__date_start
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item_action__date_start
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_attachment_upload__date_start
 msgid "Valid From"
 msgstr "Berlaku Mulai"
 
@@ -4551,3 +4552,38 @@ msgstr ""
 "yang ditetapkan dengan memensiunkannya sesudah itu. Menganulir berkas ini "
 "tidak pernah memperpanjang berkas yang diganti melewati hari tersebut. "
 "Dikembalikan bila berkas ini dianulir."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/wizards/general_audit_ws_f5a3cee_attachment_upload.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Upload a Permanent File document\n"
+"Database ID: %s\n"
+"Problem: Valid From is after the end of the audit period (%s), so the file would not appear on this line\n"
+"Solution: Choose a Valid From on or before that day\n"
+msgstr ""
+"\n"
+"Konteks: Mengunggah dokumen Permanent File\n"
+"ID Database: %s\n"
+"Masalah: Valid From melewati akhir periode audit (%s), sehingga berkas tidak akan tampil pada baris ini\n"
+"Solusi: Pilih Valid From pada atau sebelum hari tersebut\n"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_attachment_upload__date_start
+msgid ""
+"First day the uploaded documents apply. It cannot be after the last day of "
+"the audit period."
+msgstr ""
+"Hari pertama dokumen yang diunggah berlaku. Tidak boleh melewati hari "
+"terakhir periode audit."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_attachment_upload__is_permanent
+msgid "Permanent File Line"
+msgstr "Baris Permanent File"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_attachment_upload__is_permanent
+msgid "The wizard is opened from a Permanent File line."
+msgstr "Wizard dibuka dari baris Permanent File."
