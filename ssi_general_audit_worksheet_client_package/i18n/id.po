@@ -33,6 +33,22 @@ msgstr ""
 "Solusi: Batalkan verifikasi berkas terlebih dahulu\n"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_file_owner_mixin.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Change the date of a Data Collection line\n"
+"Database ID: %s\n"
+"Problem: The date of a line with files follows their verification\n"
+"Solution: Verify the files of the line, or cancel their verification\n"
+msgstr ""
+"\n"
+"Konteks: Mengubah tanggal baris Data Collection\n"
+"ID Database: %s\n"
+"Masalah: Tanggal baris yang memiliki berkas mengikuti verifikasinya\n"
+"Solusi: Verifikasi berkas baris, atau batalkan verifikasinya\n"
+
+#. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee.py:0
 #, python-format
 msgid ""
@@ -1144,9 +1160,9 @@ msgid "Date"
 msgstr "Tanggal"
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__date
-msgid "Date associated with the collected data or supporting documents."
-msgstr "Tanggal terkait dengan data yang dikumpulkan atau dokumen pendukung."
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__date_follows_files
+msgid "Date Follows Files"
+msgstr "Tanggal Mengikuti Berkas"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__preparation_date
@@ -1165,6 +1181,27 @@ msgstr "Tanggal saat lembar kerja disiapkan."
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee__review_date
 msgid "Date when the worksheet was reviewed."
 msgstr "Tanggal saat lembar kerja ditinjau."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__date
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__date
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_line_mixin__date
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__date
+msgid ""
+"Day of the latest verification of the files of the line, locked while the "
+"line has files. Entered by hand otherwise."
+msgstr ""
+"Tanggal verifikasi terakhir berkas baris, terkunci selama baris memiliki "
+"berkas. Selain itu diisi manual."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__date
+msgid ""
+"Day of the latest verification of the files that apply, locked while the "
+"line has files. Entered by hand otherwise."
+msgstr ""
+"Tanggal verifikasi terakhir berkas yang berlaku, terkunci selama baris "
+"memiliki berkas. Selain itu diisi manual."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_d209914__debit
@@ -1520,6 +1557,7 @@ msgstr "No. Audit Umum"
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__has_file
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin__has_file
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__has_file
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__has_file
 msgid "Has Files"
 msgstr "Memiliki Berkas"
 
@@ -2704,12 +2742,28 @@ msgstr ""
 "verifikasinya."
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__date_follows_files
+msgid "The date comes from a verified file of the repository."
+msgstr "Tanggal berasal dari berkas terverifikasi di repositori."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#, python-format
+msgid "The date of a line with files follows their verification"
+msgstr "Tanggal baris yang memiliki berkas mengikuti verifikasinya"
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__has_file
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__has_file
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin__has_file
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__has_file
 msgid "The line has files, so Completed follows their verification."
 msgstr "Baris memiliki berkas, sehingga Selesai mengikuti verifikasinya."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__has_file
+msgid "The line has files, so Date follows their verification."
+msgstr "Baris memiliki berkas, sehingga Tanggal mengikuti verifikasinya."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
@@ -2991,14 +3045,6 @@ msgstr "Kelompokkan Berdasarkan"
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__description
 msgid "Free-text description of the requested item."
 msgstr "Uraian bebas atas item yang diminta."
-
-#. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__date
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_line_mixin__date
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__date
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__date
-msgid "Date associated with the item or its supporting documents."
-msgstr "Tanggal yang terkait dengan item atau dokumen pendukungnya."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form

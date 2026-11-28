@@ -86,7 +86,11 @@
                                         string="Type"
                                         optional="hide"
                                     />
-                                    <field name="date" width="110px" />
+                                    <field
+                                        name="date"
+                                        width="110px"
+                                        attrs="{'readonly': [('has_file', '=', True)]}"
+                                    />
                                     <field
                                         name="file_ids"
                                         width="160px"
@@ -119,7 +123,10 @@
                                             context="{'data_collection_code_only': True}"
                                         />
                                         <field name="description" />
-                                        <field name="date" />
+                                        <field
+                                            name="date"
+                                            attrs="{'readonly': [('has_file', '=', True)]}"
+                                        />
                                         <field name="id" invisible="1" />
                                         <field name="has_file" invisible="1" />
                                         <field
@@ -285,7 +292,12 @@
                                         style="white-space: normal; word-wrap: break-word; overflow-wrap: break-word;"
                                         options="{'no_create': True, 'no_open': True}"
                                     />
-                                    <field name="date" width="110px" />
+                                    <field
+                                        name="date"
+                                        width="110px"
+                                        attrs="{'readonly': [('has_file', '=', True)]}"
+                                    />
+                                    <field name="has_file" invisible="1" />
                                     <field
                                         name="item_ids"
                                         width="240px"
@@ -323,7 +335,11 @@
                                             name="category_id"
                                             options="{'no_create': True, 'no_open': True}"
                                         />
-                                        <field name="date" />
+                                        <field
+                                            name="date"
+                                            attrs="{'readonly': [('has_file', '=', True)]}"
+                                        />
+                                        <field name="has_file" invisible="1" />
                                         <field name="permanent_file_id" invisible="1" />
                                         <field name="complete_ok" readonly="1" />
                                         <field name="state" invisible="1" />
@@ -518,7 +534,11 @@
                                         style="white-space: normal; word-wrap: break-word; overflow-wrap: break-word;"
                                         options="{'no_create': True, 'no_open': True}"
                                     />
-                                    <field name="date" width="110px" />
+                                    <field
+                                        name="date"
+                                        width="110px"
+                                        attrs="{'readonly': [('has_file', '=', True)]}"
+                                    />
                                     <field
                                         name="file_ids"
                                         width="160px"
@@ -555,7 +575,10 @@
                                             name="category_id"
                                             options="{'no_create': True, 'no_open': True}"
                                         />
-                                        <field name="date" />
+                                        <field
+                                            name="date"
+                                            attrs="{'readonly': [('has_file', '=', True)]}"
+                                        />
                                         <field name="id" invisible="1" />
                                         <field name="has_file" invisible="1" />
                                         <field
@@ -734,7 +757,11 @@
                                                     style="white-space: normal; word-wrap: break-word; overflow-wrap: break-word;"
                                                     options="{'no_create': True, 'no_open': True}"
                                                 />
-                                                <field name="date" width="110px" />
+                                                <field
+                                                    name="date"
+                                                    width="110px"
+                                                    attrs="{'readonly': [('has_file', '=', True)]}"
+                                                />
                                                 <field
                                                     name="file_ids"
                                                     width="160px"
@@ -774,7 +801,10 @@
                                                         name="category_id"
                                                         options="{'no_create': True, 'no_open': True}"
                                                     />
-                                                    <field name="date" />
+                                                    <field
+                                                        name="date"
+                                                        attrs="{'readonly': [('has_file', '=', True)]}"
+                                                    />
                                                     <field name="id" invisible="1" />
                                         <field name="has_file" invisible="1" />
                                         <field

@@ -36,3 +36,5 @@
 - Voiding a newer version gives the validity back to the document it replaced.
 - Confirmed worksheets that archived the document still list it with the mark
   **(Void)**. The document is never deleted.
+- **Date** of running worksheets follows the verified documents that still apply, and is
+  empty when none is left. Confirmed worksheets keep their **Date**.

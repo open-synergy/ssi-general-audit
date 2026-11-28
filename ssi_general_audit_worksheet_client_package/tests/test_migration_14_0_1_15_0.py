@@ -4,6 +4,7 @@
 
 import importlib.util
 import os
+from datetime import date, datetime
 
 from odoo_yaml_test import YamlTransactionCase
 
@@ -160,3 +161,75 @@ class TestMigration140115(YamlTransactionCase):
             self.assertFalse(line.file_ids.mapped("verified_by_id"), key)
             for item in line.file_ids:
                 self.assertEqual(item.worksheet_id, self.worksheet, key)
+
+    def _add_verified_file(self, line, attachment, moment):
+        """Add a verified file to a line, keeping the date of the line.
+
+        :param line: Primary, Current File or data line
+        :param attachment: attachment of the file
+        :param moment: time of the verification, may be ``None``
+        """
+        item = self.env["general_audit_ws_f5a3cee.line_file"].create(
+            {line._file_inverse_name: line.id, "attachment_id": attachment.id}
+        )
+        item._system_write({"state": "verified", "verified_date": moment})
+
+    def _set_date_by_sql(self, line, value):
+        """Set the date of a line through SQL.
+
+        :param line: line of any kind
+        :param value: date, or ``None`` to empty it
+        """
+        # The table name comes from the model, never from data.
+        self.env.cr.execute(
+            "UPDATE %s SET date = %%s WHERE id = %%s" % line._table,
+            (value, line.id),
+        )
+
+    def test_migration_fills_empty_dates_only(self):
+        """Fill empty dates from dated verifications, keep the others.
+
+        Python-only test, trigger P10 (limitation L-11): the old data is
+        written through SQL and the migration script must be imported from
+        its file, which a YAML scenario cannot do.
+        """
+        moment = datetime(2026, 5, 20, 3, 0, 0)
+        empty = self.lines["current_empty"]
+        filled = self.lines["current_manual"]
+        undated = self.lines["primary_open"]
+        self._add_verified_file(empty, self.first, moment)
+        self._add_verified_file(filled, self.first, moment)
+        self._add_verified_file(undated, self.second, None)
+
+        permanent = self.worksheet.permanent_ids.filtered(
+            lambda line: line.data_collection_id.code == "0-TOUR-PF"
+        )[:1]
+        item = self.env["client_permanent_file.item"].create(
+            {
+                "file_id": permanent.permanent_file_id.id,
+                "attachment_id": self._create_attachment("permanent").id,
+                "date_start": "2026-01-01",
+            }
+        )
+        item._system_write({"state": "verified", "verified_date": moment})
+        self.env["base"].flush()
+        self._set_date_by_sql(empty, None)
+        self._set_date_by_sql(filled, date(2026, 1, 15))
+        self._set_date_by_sql(permanent, None)
+        self.env.cr.execute(
+            "UPDATE general_audit_ws_f5a3cee_permanent "
+            "SET date_follows_files = NULL WHERE id = %s",
+            (permanent.id,),
+        )
+        self.env["base"].invalidate_cache()
+
+        script = self._load_script()
+        script.migrate(self.env.cr, "14.0.1.14.0")
+        script.migrate(self.env.cr, "14.0.1.14.0")
+        self.env["base"].invalidate_cache()
+
+        self.assertEqual(empty.date, date(2026, 5, 20))
+        self.assertEqual(filled.date, date(2026, 1, 15))
+        self.assertFalse(undated.date)
+        self.assertEqual(permanent.date, date(2026, 5, 20))
+        self.assertTrue(permanent.date_follows_files)

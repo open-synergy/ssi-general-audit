@@ -345,6 +345,16 @@ Solution: Use the existing file
             "target": "self",
         }
 
+    def _get_line(self):
+        """Return the line that holds the file.
+
+        :return: the Primary, Current File or data line
+        :rtype: recordset
+        """
+        self.ensure_one()
+        record = self.sudo()
+        return record.primary_id or record.current_id or record.detail_line_id
+
     def _verify(self, user):
         """Set a draft file to verified and record who did it.
 
@@ -375,6 +385,7 @@ Solution: Use the existing file
                 "self_verified": self_verified,
             }
         )
+        self._get_line()._refresh_date_from_files()
 
     def _unverify(self):
         """Set a verified file back to draft and clear the verification.
@@ -396,6 +407,7 @@ Solution: Use the existing file
                 "self_verified": False,
             }
         )
+        self._get_line()._refresh_date_from_files()
 
     def _is_verifier(self, user):
         """Tell whether a user has the role of verifier of the file.

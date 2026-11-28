@@ -34,3 +34,6 @@
   **Completed** once all of its data lines are completed.
 - The state belongs to the file of that line: another line that holds the same
   attachment keeps its own state.
+- **Date** of the line shows the day of the latest verification among its files, in the
+  time zone of the user who verified that file. It cannot be changed by hand while the
+  line has files.

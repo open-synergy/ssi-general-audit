@@ -51,9 +51,10 @@
      > Data Collections > Permanent File Repositories\*\*, for users of the group
      > _Permanent File Repository_.
 9. Open the **Primary** tab to review **Client Assistance Package**. For each line,
-   click it and fill in **Date**, and add files with the **Upload Attachment** button.
-   **Current File** lines work the same way. A line with files is completed by verifying
-   them; switch **Completed** on by hand only for an item received without a file.
+   click it and add files with the **Upload Attachment** button. **Current File** lines
+   work the same way. A line with files is completed and dated by verifying them; fill
+   in **Date** and switch **Completed** on by hand only for an item received without a
+   file.
 
 ## Post-Condition
 
@@ -70,6 +71,12 @@
   files is **Completed** automatically once all of its files are verified, and
   **Completed** cannot be changed by hand. A line without files is marked by hand.
   Deleting the last file of a line switches **Completed** off.
+- **Date** of a data line, a **Current File** line, a **Client Assistance Package** line
+  and a **Permanent File** line with files is the day of the latest verification among
+  its verified files (for **Permanent File**: the verified documents that apply), in the
+  time zone of the verifier. It is empty when no file is verified any more, and cannot
+  be changed by hand. Uploading a draft file does not change it. A line without files is
+  dated by hand. A confirmed worksheet keeps its **Date**.
 - Confirming the worksheet is refused while a file of one of these lines is a **Draft**;
   the message names the files. A line with a verified file cannot be deleted.
 - The **Primary** tab holds **Client Assistance Package** above **Reporting Timetable to

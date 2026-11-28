@@ -36,3 +36,5 @@
 - The replaced document ends the day before it. Worksheets whose audit period covers
   both days show both versions.
 - The archive of confirmed worksheets does not change.
+- **Date** of running worksheets follows the verified documents that apply to their
+  period; uploading the new version, which is a draft, adds no verification day.

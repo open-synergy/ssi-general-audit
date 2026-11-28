@@ -124,6 +124,13 @@ odoo.define(
                     run: noop,
                 },
                 {
+                    content: "Date is filled and locked",
+                    trigger:
+                        ".o_field_widget.o_readonly_modifier[name='date']" +
+                        ":not(.o_field_empty)",
+                    run: noop,
+                },
+                {
                     content: "Close the line",
                     trigger: ".modal-footer button:contains(Close)",
                     in_modal: false,
@@ -179,6 +186,13 @@ odoo.define(
                     trigger: row("TOUR-LF-CANCEL") + ":contains(Draft)",
                     extra_trigger:
                         "body:not(:contains(Cancel the verification of this file))",
+                    run: noop,
+                },
+                {
+                    content: "Date is empty without verified file",
+                    trigger:
+                        ".o_form_view:has(.o_field_widget[name='date'].o_field_empty) " +
+                        ".o_field_widget[name='file_ids']",
                     run: noop,
                 },
             ])

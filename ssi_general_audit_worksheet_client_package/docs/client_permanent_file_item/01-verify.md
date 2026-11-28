@@ -34,3 +34,6 @@
 - The file, its name and **Valid From** of the document can no longer be changed.
 - Running worksheets whose line shows only verified documents mark the line
   **Completed**.
+- **Date** of those lines shows the day of the latest verification among the verified
+  documents that apply, in the time zone of the verifier. Worksheets of later periods
+  show the same original day. Confirmed worksheets keep their **Date**.

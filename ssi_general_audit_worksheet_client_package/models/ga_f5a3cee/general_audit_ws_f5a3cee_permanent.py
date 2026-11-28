@@ -6,6 +6,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from ..client_permanent_file_item import SYSTEM_CONTEXT_KEY, SYSTEM_TOKEN
+from .general_audit_ws_f5a3cee_file_owner_mixin import get_verification_date
 
 # Fields only the module itself may set on a line.
 _SYSTEM_FIELDS = (
@@ -13,6 +14,7 @@ _SYSTEM_FIELDS = (
     "snapshot_item_ids",
     "snapshot_taken",
     "snapshot_complete_ok",
+    "date_follows_files",
 )
 # Fields that can no longer change once the files of a line are kept.
 _SNAPSHOT_LOCKED_FIELDS = ("worksheet_id", "data_collection_id")
@@ -35,6 +37,11 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
     archive does not change afterwards.  Files and completion cannot be
     changed on the line.  ``attachment_ids`` only keeps the files attached
     before the repository existed.
+
+    ``date`` is the day of the latest verification among the verified files
+    that apply, also on lines created after the verification.  It follows the
+    repository until the worksheet is confirmed, and can only be changed by
+    hand while the line has no file.
 
     Populate never deletes a line that is completed, has attachments or has
     files.
@@ -128,6 +135,81 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
         readonly=True,
         copy=False,
         help="Value of Completed kept when the worksheet was confirmed.",
+    )
+
+    @api.depends(
+        "permanent_file_id",
+        "snapshot_taken",
+        "snapshot_item_ids",
+        "permanent_file_id.item_ids",
+        "permanent_file_id.item_ids.state",
+        "permanent_file_id.item_ids.date_start",
+        "permanent_file_id.item_ids.date_end",
+        "worksheet_id.date_start",
+        "worksheet_id.date_end",
+    )
+    def _compute_has_file(self):
+        """Tell whether the line shows at least one file."""
+        for record in self:
+            result = bool(record._get_line_items())
+            record.has_file = result
+
+    has_file = fields.Boolean(
+        string="Has Files",
+        compute="_compute_has_file",
+        help="The line has files, so Date follows their verification.",
+    )
+
+    @api.depends(
+        "permanent_file_id",
+        "snapshot_taken",
+        "permanent_file_id.item_ids",
+        "permanent_file_id.item_ids.state",
+        "permanent_file_id.item_ids.date_start",
+        "permanent_file_id.item_ids.date_end",
+        "permanent_file_id.item_ids.verified_date",
+        "permanent_file_id.item_ids.verified_by_id",
+        "worksheet_id.date_start",
+        "worksheet_id.date_end",
+    )
+    def _compute_date(self):
+        """Date a line with the latest verification of its applicable files.
+
+        The date is emptied when the line loses its last verified file.  It
+        is kept when the line has a snapshot, has no repository, never had a
+        verified file, or its verified files carry no verification date.
+        """
+        # Read every stored value before the first one is assigned.
+        stored = [(line, line.date, line.date_follows_files) for line in self]
+        for record, value, follows in stored:
+            if record.permanent_file_id and not record.snapshot_taken:
+                verified = record._get_applicable_items().filtered(
+                    lambda item: item.state == "verified"
+                )
+                dated = verified.filtered("verified_date")
+                if dated:
+                    value = get_verification_date(dated)
+                elif follows and not verified:
+                    value = False
+                follows = bool(verified)
+            record.date = value
+            record.date_follows_files = follows
+
+    date = fields.Date(
+        compute="_compute_date",
+        store=True,
+        readonly=False,
+        help=(
+            "Day of the latest verification of the files that apply, locked "
+            "while the line has files. Entered by hand otherwise."
+        ),
+    )
+    date_follows_files = fields.Boolean(
+        string="Date Follows Files",
+        compute="_compute_date",
+        store=True,
+        copy=False,
+        help="The date comes from a verified file of the repository.",
     )
 
     @api.depends(
@@ -314,6 +396,9 @@ Solution: Choose a Data Collection item of type Permanent File
 
     def _take_snapshot(self):
         """Keep the applicable files and the completion of repository lines."""
+        # A date still to be computed must follow the files before the
+        # snapshot freezes it.
+        self.sudo().mapped("date")
         for record in self.sudo().filtered("permanent_file_id"):
             items = record._get_applicable_items()
             record._system_write(
@@ -378,8 +463,9 @@ Solution: Choose a Data Collection item of type Permanent File
         :param dict vals: values the user wants to write
         :return: the values without the ones that change nothing
         :rtype: dict
-        :raises UserError: if a field managed by the system, the files or the
-            completion would change, or the master item would be emptied
+        :raises UserError: if a field managed by the system, the files, the
+            completion or the date of a line with files would change, or the
+            master item would be emptied
         """
         context = _("Edit a Permanent File line")
         for name in _SYSTEM_FIELDS:
@@ -389,6 +475,18 @@ Solution: Choose a Data Collection item of type Permanent File
             self._check_snapshot_locked(vals)
         if "data_collection_id" in vals and not vals["data_collection_id"]:
             self._raise_master_required_error(context)
+        if "date" in vals:
+            value = fields.Date.to_date(vals["date"]) or False
+            for line in self:
+                if line.sudo()._get_line_items() and value != line.date:
+                    line._raise_user_error(
+                        context,
+                        _("The date of a line with files follows their verification"),
+                        _(
+                            "Upload and verify the files in the Permanent File "
+                            "repository"
+                        ),
+                    )
         if "attachment_ids" not in vals and "complete_ok" not in vals:
             return vals
         vals = dict(vals)

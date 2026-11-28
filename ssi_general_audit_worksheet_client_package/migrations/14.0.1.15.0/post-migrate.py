@@ -10,6 +10,9 @@ from odoo.addons.ssi_general_audit_worksheet_client_package.models.client_perman
     SYSTEM_CONTEXT_KEY,
     SYSTEM_TOKEN,
 )
+from odoo.addons.ssi_general_audit_worksheet_client_package.models.ga_f5a3cee.general_audit_ws_f5a3cee_file_owner_mixin import (  # noqa: E501
+    get_verification_date,
+)
 
 _logger = logging.getLogger(__name__)
 
@@ -35,17 +38,24 @@ _SOURCES = (
     ),
 )
 _BATCH_SIZE = 1000
+# Worksheet states whose lines keep their date.
+_CONFIRMED_STATES = ("confirm", "done")
 
 
 @openupgrade.migrate()
 def migrate(env, version):
-    """Create one file per attachment link of the Data Collection lines.
+    """Create the line files and fill the dates that are still empty.
 
     Applies to the Primary, Current File and data lines.  A file of a
     completed line is verified, without verifier; the others are drafts.  The
     completion of every line is therefore unchanged, and lines without
     attachment are not touched.  The old links are kept.  Links that already
     have a file are skipped, so running the script again changes nothing.
+
+    Dates that are filled are never changed.  On worksheets that are not
+    confirmed, an empty date is filled when the line has a verified file with
+    a verification date; Permanent File lines with a verified file are marked
+    so that their date follows the repository from now on.
 
     It runs after the scripts of the earlier versions, so the lines they
     moved or created are included.
@@ -68,6 +78,60 @@ def migrate(env, version):
         "Data Collection lines: %s files created, %s of them verified.",
         len(vals_list),
         len([vals for vals in vals_list if vals["state"] == "verified"]),
+    )
+    _fill_line_dates(env)
+    _fill_permanent_dates(env)
+    env["base"].flush()
+
+
+def _fill_line_dates(env):
+    """Fill the empty date of Primary, Current File and data lines.
+
+    :param env: the migration environment
+    """
+    files = env["general_audit_ws_f5a3cee.line_file"].search(
+        [("state", "=", "verified"), ("verified_date", "!=", False)]
+    )
+    count = 0
+    for field_name, *_source in _SOURCES:
+        lines = files.mapped(field_name).filtered(
+            lambda line: not line.date
+            and line.worksheet_id.state not in _CONFIRMED_STATES
+        )
+        lines._refresh_date_from_files()
+        count += len(lines)
+    _logger.info("Data Collection lines: %s empty dates filled.", count)
+
+
+def _fill_permanent_dates(env):
+    """Mark the dated Permanent File lines and fill their empty date.
+
+    :param env: the migration environment
+    """
+    Line = env["general_audit_ws_f5a3cee.permanent"]
+    lines = Line.search(
+        [("permanent_file_id", "!=", False), ("snapshot_taken", "=", False)]
+    )
+    marked = filled = 0
+    for line in lines:
+        if line.worksheet_id.state in _CONFIRMED_STATES:
+            continue
+        verified = line._get_applicable_items().filtered(
+            lambda item: item.state == "verified"
+        )
+        if not verified:
+            continue
+        vals = {"date_follows_files": True}
+        dated = verified.filtered("verified_date")
+        if dated and not line.date:
+            vals["date"] = get_verification_date(dated)
+            filled += 1
+        line._system_write(vals)
+        marked += 1
+    _logger.info(
+        "Permanent File lines: %s follow their files, %s empty dates filled.",
+        marked,
+        filled,
     )
 
 

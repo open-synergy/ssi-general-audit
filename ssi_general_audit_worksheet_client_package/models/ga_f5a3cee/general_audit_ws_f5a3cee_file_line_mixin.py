@@ -77,7 +77,10 @@ class GeneralAuditWsF5a3ceeFileLineMixin(models.AbstractModel):
     date = fields.Date(
         string="Date",
         required=False,
-        help="Date associated with the item or its supporting documents.",
+        help=(
+            "Day of the latest verification of the files of the line, locked "
+            "while the line has files. Entered by hand otherwise."
+        ),
     )
     complete_ok = fields.Boolean(
         string="Completed",

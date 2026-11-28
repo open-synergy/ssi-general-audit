@@ -71,7 +71,10 @@ class GeneralAuditWsF5a3ceePrimary(models.Model):
     date = fields.Date(
         string="Date",
         required=False,
-        help="Date associated with the item or its supporting documents.",
+        help=(
+            "Day of the latest verification of the files of the line, locked "
+            "while the line has files. Entered by hand otherwise."
+        ),
     )
     attachment_ids = fields.Many2many(
         string="Attachments",

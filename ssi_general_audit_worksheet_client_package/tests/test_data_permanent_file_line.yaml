@@ -1339,3 +1339,48 @@ scenarios:
             - - 6
               - 0
               - - "REC: att_x.id"
+      - step: Set the date of a line without file
+        action: write
+        target: line_25
+        as_user: base.user_admin
+        values:
+          date: 2025-01-15
+      - step: Create file for the date lock
+        action: create
+        model: ir.attachment
+        save_as: att_date
+        as_user: base.user_admin
+        values:
+          name: pf756_date.txt
+          datas: UEY3NTYtZGF0ZQ==
+      - step: Upload the file from line_25
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_date.id"
+        method: action_submit
+      - step: Draft upload keeps the date
+        action: assert
+        target: line_25
+        refresh: true
+        asserts:
+          date:
+            type: value
+            expected: 2025-01-15
+          has_file:
+            type: value
+            expected: true
+      - step: Change the date of a line with a file
+        action: write
+        target: line_25
+        as_user: base.user_admin
+        values:
+          date: 2025-02-20
+        expect_error:
+          type: UserError
+          message_contains: follows their verification

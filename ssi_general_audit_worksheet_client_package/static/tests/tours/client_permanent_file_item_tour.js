@@ -119,6 +119,13 @@ odoo.define(
                     trigger: row("TOUR-DOC-VERIFY") + ":contains(Verified)",
                     run: noop,
                 },
+                {
+                    content: "Date of the line is filled and locked",
+                    trigger:
+                        ".o_field_widget.o_readonly_modifier[name='date']" +
+                        ":not(.o_field_empty)",
+                    run: noop,
+                },
             ])
         );
 

@@ -25,6 +25,17 @@ msgid ""
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_file_owner_mixin.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Change the date of a Data Collection line\n"
+"Database ID: %s\n"
+"Problem: The date of a line with files follows their verification\n"
+"Solution: Verify the files of the line, or cancel their verification\n"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee.py:0
 #, python-format
 msgid ""
@@ -3723,16 +3734,8 @@ msgid "Date"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__date
-msgid "Date associated with the collected data or supporting documents."
-msgstr ""
-
-#. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__date
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_line_mixin__date
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__date
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__date
-msgid "Date associated with the item or its supporting documents."
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__date_follows_files
+msgid "Date Follows Files"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -3756,6 +3759,23 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_e301171__review_date
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee__review_date
 msgid "Date when the worksheet was reviewed."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__date
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__date
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_line_mixin__date
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__date
+msgid ""
+"Day of the latest verification of the files of the line, locked while the "
+"line has files. Entered by hand otherwise."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__date
+msgid ""
+"Day of the latest verification of the files that apply, locked while the "
+"line has files. Entered by hand otherwise."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -5341,6 +5361,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__has_file
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin__has_file
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__has_file
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__has_file
 msgid "Has Files"
 msgstr ""
 
@@ -9780,11 +9801,27 @@ msgid "The current user may verify this file and cancel its verification."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__date_follows_files
+msgid "The date comes from a verified file of the repository."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#, python-format
+msgid "The date of a line with files follows their verification"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__has_file
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__has_file
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin__has_file
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__has_file
 msgid "The line has files, so Completed follows their verification."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__has_file
+msgid "The line has files, so Date follows their verification."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package

@@ -2,6 +2,8 @@
 # Copyright 2026 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
 
+import pytz
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -11,16 +13,37 @@ from ..client_permanent_file_item import SYSTEM_CONTEXT_KEY, SYSTEM_TOKEN
 _LEGACY_DEFAULT = "default_attachment_ids"
 
 
+def get_verification_date(files):
+    """Return the day of the latest verification of a list of files.
+
+    The day is the one in the time zone of the user who verified that file,
+    UTC when the user has none.
+
+    :param files: records with ``verified_date`` and ``verified_by_id``, all
+        of them with a verification date
+    :return: the day
+    :rtype: date
+    """
+    latest = max(files, key=lambda item: item.verified_date)
+    timezone = pytz.timezone(latest.verified_by_id.tz or "UTC")
+    moment = pytz.utc.localize(latest.verified_date)
+    return moment.astimezone(timezone).date()
+
+
 class GeneralAuditWsF5a3ceeFileOwnerMixin(models.AbstractModel):
     """Line of the Data Collection worksheet (f5a3cee) with verified files.
 
     Common part of the Primary, Current File and data lines.  The documents
     of a line are held in ``file_ids``, one record per document, each
     verified on its own.  ``complete_ok`` follows the verification when the
-    line has files, and is set by the user when it has none.
-    ``attachment_ids`` only keeps the links made before the files existed.
+    line has files, and is set by the user when it has none.  ``date`` is
+    the day of the latest verification: it is filled when a file is verified
+    or its verification is cancelled, and can only be changed by hand while
+    the line has no file.  ``attachment_ids`` only keeps the links made
+    before the files existed.
 
-    A concrete model defines ``attachment_ids`` and ``file_ids``, and sets
+    A concrete model defines ``date``, ``attachment_ids`` and ``file_ids``,
+    and sets
     ``_file_inverse_name`` to the field of the file that points to it.
     """
 
@@ -69,13 +92,13 @@ class GeneralAuditWsF5a3ceeFileOwnerMixin(models.AbstractModel):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Create lines, refusing legacy attachments and forced completion.
+        """Create lines, refusing legacy attachments and forced values.
 
         :param list vals_list: values of the lines to create
         :return: the created lines
         :rtype: recordset
-        :raises UserError: if attachments are given, or completion is given
-            together with files
+        :raises UserError: if attachments are given, or completion or date
+            is given together with files
         """
         if self._is_system_write():
             return super().create(vals_list)
@@ -94,16 +117,18 @@ class GeneralAuditWsF5a3ceeFileOwnerMixin(models.AbstractModel):
         for record, vals in zip(records, vals_list):
             if vals.get("complete_ok") and record.sudo().file_ids:
                 record._raise_manual_completion_error()
+            if vals.get("date") and record.sudo().file_ids:
+                record._raise_manual_date_error()
         return records
 
     def write(self, vals):
-        """Refuse legacy attachments and manual completion of filed lines.
+        """Refuse legacy attachments and manual values of filed lines.
 
         :param dict vals: values to write
         :return: result of the parent ``write``
         :rtype: bool
         :raises UserError: if the legacy attachments would change, or the
-            completion of a line with files would change
+            completion or date of a line with files would change
         """
         if not self._is_system_write():
             if "attachment_ids" in vals:
@@ -118,6 +143,11 @@ class GeneralAuditWsF5a3ceeFileOwnerMixin(models.AbstractModel):
                 for record in self:
                     if record.sudo().file_ids and value != record.complete_ok:
                         record._raise_manual_completion_error()
+            if "date" in vals:
+                value = fields.Date.to_date(vals["date"]) or False
+                for record in self:
+                    if record.sudo().file_ids and value != record.date:
+                        record._raise_manual_date_error()
         return super().write(vals)
 
     def unlink(self):
@@ -190,6 +220,44 @@ Solution: Verify the files of the line, or cancel their verification
             % (", ".join(str(line_id) for line_id in self.ids),)
         )
         raise UserError(error_message)
+
+    def _raise_manual_date_error(self):
+        """Refuse to set the date of a line with files by hand.
+
+        :raises UserError: always
+        """
+        error_message = (
+            _(
+                """
+Context: Change the date of a Data Collection line
+Database ID: %s
+Problem: The date of a line with files follows their verification
+Solution: Verify the files of the line, or cancel their verification
+"""
+            )
+            % (", ".join(str(line_id) for line_id in self.ids),)
+        )
+        raise UserError(error_message)
+
+    def _refresh_date_from_files(self):
+        """Set the date of lines from the files that are verified.
+
+        The date is the day of the latest verification, and empty when no
+        file is verified.  It is kept when the verified files carry no
+        verification date.
+        """
+        for record in self.sudo():
+            verified = record.file_ids.filtered(lambda item: item.state == "verified")
+            dated = verified.filtered("verified_date")
+            if dated:
+                value = get_verification_date(dated)
+            elif not verified:
+                value = False
+            else:
+                continue
+            record.with_context(**{SYSTEM_CONTEXT_KEY: SYSTEM_TOKEN}).write(
+                {"date": value}
+            )
 
     def _is_system_write(self):
         """Tell whether the current write comes from this module itself.

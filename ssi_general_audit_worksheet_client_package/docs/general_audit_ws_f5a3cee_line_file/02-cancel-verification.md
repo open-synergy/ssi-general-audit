@@ -28,3 +28,6 @@
   are cleared.
 - The line is no longer **Completed**.
 - Confirming the worksheet is refused until the file is verified again or deleted.
+- **Date** of the line follows the files that stay verified, and is empty when none is
+  left. It is kept when the remaining verified files were verified before the module
+  recorded the verification date.

@@ -1499,3 +1499,104 @@ scenarios:
           self_verified:
             type: value
             expected: true
+  - name: Line file - date is manual only while a line has no file
+    steps:
+      - step: Set the date of primary_line without file
+        action: write
+        target: primary_line
+        as_user: uploader
+        values:
+          date: 2026-01-15
+      - step: Upload att_a to primary_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: primary_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        method: action_submit
+      - step: Draft upload keeps the date of primary_line
+        action: assert
+        target: primary_line
+        asserts:
+          date:
+            type: value
+            expected: 2026-01-15
+          has_file:
+            type: value
+            expected: true
+      - step: Change the date of primary_line with a file
+        action: write
+        target: primary_line
+        as_user: uploader
+        values:
+          date: 2026-02-20
+        expect_error:
+          type: UserError
+          message_contains: follows their verification
+      - step: Set the date of current_line without file
+        action: write
+        target: current_line
+        as_user: uploader
+        values:
+          date: 2026-01-15
+      - step: Upload att_a to current_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: current_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        method: action_submit
+      - step: Draft upload keeps the date of current_line
+        action: assert
+        target: current_line
+        asserts:
+          date:
+            type: value
+            expected: 2026-01-15
+          has_file:
+            type: value
+            expected: true
+      - step: Change the date of current_line with a file
+        action: write
+        target: current_line
+        as_user: uploader
+        values:
+          date: 2026-02-20
+        expect_error:
+          type: UserError
+          message_contains: follows their verification
+      - step: Set the date of data_line without file
+        action: write
+        target: data_line
+        as_user: uploader
+        values:
+          date: 2026-01-15
+      - step: Upload att_a to data_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: data_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        method: action_submit
+      - step: Draft upload keeps the date of data_line
+        action: assert
+        target: data_line
+        asserts:
+          date:
+            type: value
+            expected: 2026-01-15
+          has_file:
+            type: value
+            expected: true
+      - step: Change the date of data_line with a file
+        action: write
+        target: data_line
+        as_user: uploader
+        values:
+          date: 2026-02-20
+        expect_error:
+          type: UserError
+          message_contains: follows their verification

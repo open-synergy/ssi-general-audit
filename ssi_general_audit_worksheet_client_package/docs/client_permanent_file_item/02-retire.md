@@ -35,3 +35,6 @@
   Worksheets whose audit period starts after that day no longer show it.
 - After step 8 the document applies again without **Valid Until**.
 - The archive of confirmed worksheets does not change.
+- **Date** of running worksheets follows the verified documents that still apply to
+  their period, and is empty when none applies. Confirmed worksheets keep their
+  **Date**.
