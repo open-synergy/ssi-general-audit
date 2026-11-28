@@ -271,6 +271,15 @@ odoo.define(
                     },
                 },
                 {
+                    content: "The expired Permanent File item is not listed",
+                    trigger:
+                        ".tab-pane.active .o_field_widget[name='permanent_ids']" +
+                        ":not(:has(.o_data_row:contains(Tour expired item)))",
+                    run: function () {
+                        // Assertion only; do not trigger the default click action.
+                    },
+                },
+                {
                     content: "The Current File list does not hold it",
                     trigger:
                         ".tab-pane.active .o_field_widget[name='current_ids']" +

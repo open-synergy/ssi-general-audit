@@ -129,6 +129,15 @@ class GeneralAuditWsF5a3ceeFileLineMixin(models.AbstractModel):
                     % record.data_collection_id.code
                 )
 
+    def _filter_removable(self):
+        """Return the lines that Populate is allowed to delete.
+
+        :return: the removable lines, all of them unless a model says
+            otherwise
+        :rtype: recordset
+        """
+        return self
+
     def _fill_from_master(self):
         """Fill the empty description and category from the master item.
 

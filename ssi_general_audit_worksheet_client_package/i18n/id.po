@@ -17,6 +17,38 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Populate a Data Collection worksheet\n"
+"Database ID: %s\n"
+"Problem: The worksheet is not On Progress\n"
+"Solution: Populate the worksheet while its status is On Progress\n"
+msgstr ""
+"\n"
+"Konteks: Populate worksheet Data Collection\n"
+"ID Database: %s\n"
+"Masalah: Status worksheet bukan On Progress\n"
+"Solusi: Jalankan Populate saat status worksheet On Progress\n"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/general_audit_data_collection.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Save a Data Collection item\n"
+"Database ID: %s\n"
+"Problem: Valid Until is before Valid From\n"
+"Solution: Set Valid Until on or after Valid From\n"
+msgstr ""
+"\n"
+"Konteks: Menyimpan item Data Collection\n"
+"ID Database: %s\n"
+"Masalah: Valid Until mendahului Valid From\n"
+"Solusi: Isi Valid Until pada atau setelah Valid From\n"
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__name
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__name
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_d209914__name
@@ -1070,6 +1102,13 @@ msgstr ""
 "ke lembar kerja ini yang dapat dipilih."
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_data_collection__date_start
+msgid ""
+"First day the item is requested; only used for type Permanent File. Empty: "
+"no lower limit."
+msgstr "Hari pertama item diminta; hanya dipakai untuk tipe Permanent File. Kosong: tanpa batas bawah."
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__message_follower_ids
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed_item__message_follower_ids
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__message_follower_ids
@@ -1405,6 +1444,13 @@ msgstr "Terakhir Diperbarui oleh"
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__write_date
 msgid "Last Updated on"
 msgstr "Terakhir Diperbarui pada"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_data_collection__date_end
+msgid ""
+"Last day the item is requested; only used for type Permanent File. Empty: no"
+" upper limit."
+msgstr "Hari terakhir item diminta; hanya dipakai untuk tipe Permanent File. Kosong: tanpa batas atas."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__checklist_ids
@@ -3230,6 +3276,7 @@ msgstr "Pengguna yang membatalkan berkas."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__date_start
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_data_collection__date_start
 msgid "Valid From"
 msgstr "Berlaku Mulai"
 
@@ -3241,6 +3288,7 @@ msgstr "Berlaku Mulai berkas pengganti ditentukan oleh aksi Ganti"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__date_end
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_data_collection__date_end
 msgid "Valid Until"
 msgstr "Berlaku Sampai"
 

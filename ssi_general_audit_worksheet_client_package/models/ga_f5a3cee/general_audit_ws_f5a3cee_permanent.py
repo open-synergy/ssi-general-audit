@@ -10,7 +10,8 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
 
     Tracks one requested item of type Permanent File.  Rows are populated from
     the Data Collection master items of that type, or added by the user
-    without a master item.
+    without a master item.  Populate never deletes a line that is completed
+    or has attachments.
     """
 
     _name = "general_audit_ws_f5a3cee.permanent"
@@ -35,3 +36,15 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
             "Only attachments linked to this worksheet can be selected."
         ),
     )
+
+    def _filter_removable(self):
+        """Keep the lines that already hold work of the user.
+
+        :return: the lines that are neither completed nor have attachments
+        :rtype: recordset
+        """
+        return (
+            super()
+            ._filter_removable()
+            .filtered(lambda line: not line.complete_ok and not line.attachment_ids)
+        )

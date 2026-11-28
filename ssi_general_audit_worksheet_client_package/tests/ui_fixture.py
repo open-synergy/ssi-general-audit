@@ -106,7 +106,8 @@ def create_populate_worksheet(env, number):
     """Create an open Data Collection worksheet that can be populated.
 
     The client of the audit gets an account mapping with one account type.
-    One master item of that account type, one Permanent File item and one
+    One master item of that account type, one Permanent File item, one
+    Permanent File item that expired before the audit period and one
     Primary item are created. Their codes sort before the seeded items, so
     the Permanent File and Primary items are on the first page of their
     lists.
@@ -154,6 +155,15 @@ def create_populate_worksheet(env, number):
             "code": "0-TOUR-PF",
             "type": "permanent_file",
             "category_id": category.id,
+        }
+    )
+    item_model.create(
+        {
+            "name": "Tour expired item",
+            "code": "0-TOUR-PFX",
+            "type": "permanent_file",
+            "category_id": category.id,
+            "date_end": "2025-12-31",
         }
     )
     item_model.create(

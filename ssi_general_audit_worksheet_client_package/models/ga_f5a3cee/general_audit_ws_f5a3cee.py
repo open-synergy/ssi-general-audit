@@ -1,7 +1,8 @@
 # Copyright 2025 OpenSynergy Indonesia
 # Copyright 2025 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
-from odoo import fields, models
+from odoo import _, fields, models
+from odoo.exceptions import UserError
 
 
 class GeneralAuditWSf5a3cee(models.Model):
@@ -12,7 +13,9 @@ class GeneralAuditWSf5a3cee(models.Model):
     the client's account mapping, one per account type, each holding the data
     lines of the matching Data Collection master items.  ``permanent_ids``
     and ``current_ids`` hold the master items of type Permanent File and
-    Current File.  ``primary_ids``
+    Current File; Permanent File items are limited to those valid for the
+    audit period.  Populate runs only while the worksheet is On Progress.
+    ``primary_ids``
     is the Client Assistance Package, filled from the master items of type
     Primary.  Each line is marked complete once the data or supporting
     documents have been received and attached.  ``reporting_timetable_ids``
@@ -98,13 +101,39 @@ class GeneralAuditWSf5a3cee(models.Model):
         return data
 
     def action_populate_details(self):
-        """Populate details, their data lines, file lines and Primary lines."""
+        """Populate details, their data lines, file lines and Primary lines.
+
+        Every worksheet is checked before any of them is changed.
+
+        :raises UserError: if one of the worksheets is not On Progress.
+        """
+        self._check_populate_state()
         for record in self:
             record._create_details()
             record._populate_detail_lines()
             record._populate_file_lines("permanent_file", "permanent_ids")
             record._populate_file_lines("current_file", "current_ids")
             record._populate_primary_lines()
+
+    def _check_populate_state(self):
+        """Allow Populate only on worksheets that are On Progress.
+
+        :raises UserError: if one of the worksheets is not in state ``open``.
+        """
+        for record in self:
+            if record.state != "open":
+                error_message = (
+                    _(
+                        """
+Context: Populate a Data Collection worksheet
+Database ID: %s
+Problem: The worksheet is not On Progress
+Solution: Populate the worksheet while its status is On Progress
+"""
+                    )
+                    % (record.id,)
+                )
+                raise UserError(error_message)
 
     def _create_details(self):
         """Create one detail per account type in the client's mapping."""
@@ -167,15 +196,16 @@ class GeneralAuditWSf5a3cee(models.Model):
     def _populate_file_lines(self, item_type, field_name):
         """Sync one list of file lines with the master items of one type.
 
-        Only active master items of ``item_type`` are used.  Lines without
-        a master item are never touched.
+        Only the master items returned by ``_prepare_file_master_domain``
+        are used.  A line of another master item is removed when its model
+        allows it.  Lines without a master item are never touched.
 
         :param str item_type: type of the master items to use
         :param str field_name: worksheet one2many that holds the lines
         """
         self.ensure_one()
         Master = self.env["general_audit_data_collection"]
-        masters = Master.search([("type", "=", item_type)])
+        masters = Master.search(self._prepare_file_master_domain(item_type))
         existing = self[field_name].mapped("data_collection_id")
         vals_list = [
             {
@@ -192,7 +222,30 @@ class GeneralAuditWSf5a3cee(models.Model):
         self[field_name].filtered(
             lambda line: line.data_collection_id
             and line.data_collection_id not in masters
-        ).unlink()
+        )._filter_removable().unlink()
+
+    def _prepare_file_master_domain(self, item_type):
+        """Return the domain of the master items that fill a file list.
+
+        Permanent File items are also limited to those whose validity
+        period overlaps the audit period of the worksheet, limits included.
+
+        :param str item_type: type of the master items to use
+        :return: search domain on ``general_audit_data_collection``
+        :rtype: list
+        """
+        self.ensure_one()
+        domain = [("type", "=", item_type)]
+        if item_type == "permanent_file":
+            domain += [
+                "|",
+                ("date_start", "=", False),
+                ("date_start", "<=", self.date_end),
+                "|",
+                ("date_end", "=", False),
+                ("date_end", ">=", self.date_start),
+            ]
+        return domain
 
     def _populate_primary_lines(self):
         """Sync the Primary lines with the Primary master items.

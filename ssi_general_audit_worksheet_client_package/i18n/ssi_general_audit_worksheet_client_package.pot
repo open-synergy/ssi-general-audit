@@ -14,6 +14,28 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Populate a Data Collection worksheet\n"
+"Database ID: %s\n"
+"Problem: The worksheet is not On Progress\n"
+"Solution: Populate the worksheet while its status is On Progress\n"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/general_audit_data_collection.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Save a Data Collection item\n"
+"Database ID: %s\n"
+"Problem: Valid Until is before Valid From\n"
+"Solution: Set Valid Until on or after Valid From\n"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__detail_id
 msgid "# Detail"
 msgstr ""
@@ -4479,6 +4501,13 @@ msgid ""
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_data_collection__date_start
+msgid ""
+"First day the item is requested; only used for type Permanent File. Empty: "
+"no lower limit."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:general_audit_data_collection,name:ssi_general_audit_worksheet_client_package.general_audit_data_collection_935_fbeebf19
 msgid ""
 "Fixed Asset Register (FAR): details of each asset (description, acquisition "
@@ -5809,6 +5838,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__write_date
 msgid "Last Updated on"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_data_collection__date_end
+msgid ""
+"Last day the item is requested; only used for type Permanent File. Empty: no"
+" upper limit."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -10684,6 +10720,7 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__date_start
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_data_collection__date_start
 msgid "Valid From"
 msgstr ""
 
@@ -10695,6 +10732,7 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__date_end
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_data_collection__date_end
 msgid "Valid Until"
 msgstr ""
 

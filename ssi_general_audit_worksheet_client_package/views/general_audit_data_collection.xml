@@ -66,6 +66,14 @@
                         name="category_id"
                         attrs="{'invisible': [('type', '=', 'primary')], 'required': [('type', '!=', 'primary')]}"
                     />
+                    <field
+                        name="date_start"
+                        attrs="{'invisible': [('type', '!=', 'permanent_file')]}"
+                    />
+                    <field
+                        name="date_end"
+                        attrs="{'invisible': [('type', '!=', 'permanent_file')]}"
+                    />
                 </xpath>
             </data>
         </field>
