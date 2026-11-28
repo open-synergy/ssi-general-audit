@@ -39,11 +39,14 @@
    - Click **Upload Attachment** at the end of the line, choose the files and click
      **Submit**. Each file is added to the Permanent File repository of the client as a
      draft document valid from the first day of the audit period.
-   - Click the **Open Permanent File** button at the end of the line to open the
-     repository, where the documents are verified, retired, replaced or voided. The text
-     below the list explains **Retire**, **Replace** and **Void**. The button is shown
-     to users who may access the repository of the client.
-   - Open the line to see its documents with their validity period and download them.
+   - Click the line to open it. **Files** lists its documents with their validity
+     period. Click a document to read its details, such as the verifier and the reasons.
+   - Use **Download** on a document. Users who may verify the documents of the client
+     also get **Verify**, **Retire**, **Cancel Retirement**, **Replace** and **Void**.
+     The text below the list explains **Retire**, **Replace** and **Void**.
+   - Click **Show All Versions** to open the repository of the client, with the
+     documents of every period. The button is shown to users who may access that
+     repository.
 9. Open the **Primary** tab to review **Client Assistance Package**. For each line, fill
    in **Date**, attach files with the **Upload Attachment** button and switch
    **Completed** on once the item has been received.

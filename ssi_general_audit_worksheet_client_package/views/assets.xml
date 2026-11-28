@@ -5,6 +5,19 @@
 <odoo>
 
     <template
+        id="assets_backend"
+        name="ssi_general_audit_worksheet_client_package assets"
+        inherit_id="web.assets_backend"
+    >
+        <xpath expr="." position="inside">
+            <script
+                type="text/javascript"
+                src="/ssi_general_audit_worksheet_client_package/static/src/js/permanent_file_line_dialog.js"
+            />
+        </xpath>
+    </template>
+
+    <template
         id="assets_tests"
         name="ssi_general_audit_worksheet_client_package assets tests"
         inherit_id="web.assets_tests"

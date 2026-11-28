@@ -162,7 +162,7 @@
                                 context="{'data_collection_code_only': True}"
                                 attrs="{'readonly': [('state', '!=', 'open')]}"
                             >
-                                <tree editable="bottom" js_class="drag_scroll_list">
+                                <tree js_class="drag_scroll_list">
                                     <field name="worksheet_id" invisible="1" />
                                     <field
                                         name="data_collection_id"
@@ -194,17 +194,6 @@
                                     />
                                     <field name="id" invisible="1" />
                                     <field name="permanent_file_id" invisible="1" />
-                                    <field
-                                        name="permanent_file_access_ok"
-                                        invisible="1"
-                                    />
-                                    <button
-                                        name="action_open_permanent_file"
-                                        type="object"
-                                        title="Open Permanent File"
-                                        icon="fa-folder-open-o"
-                                        attrs="{'invisible': [('permanent_file_access_ok', '=', False)]}"
-                                    />
                                     <button
                                         name="%(general_audit_ws_f5a3cee_attachment_upload_action)d"
                                         type="action"
@@ -238,6 +227,10 @@
                                         <field name="permanent_file_id" invisible="1" />
                                         <field name="complete_ok" readonly="1" />
                                         <field name="state" invisible="1" />
+                                        <field
+                                            name="permanent_file_access_ok"
+                                            invisible="1"
+                                        />
                                     </group>
                                     <group
                                         name="group_files"
@@ -254,16 +247,65 @@
                                                 create="false"
                                                 delete="false"
                                                 decoration-muted="state == 'void'"
+                                                decoration-info="state == 'draft'"
                                             >
+                                                <field
+                                                    name="display_name"
+                                                    invisible="1"
+                                                />
                                                 <field name="name" />
                                                 <field name="date_start" />
                                                 <field name="date_end" />
                                                 <field name="state" />
+                                                <field
+                                                    name="retired_date"
+                                                    invisible="1"
+                                                />
+                                                <field
+                                                    name="action_access_ok"
+                                                    invisible="1"
+                                                />
                                                 <button
                                                     name="action_download"
                                                     type="object"
                                                     title="Download"
                                                     icon="fa-download"
+                                                />
+                                                <button
+                                                    name="action_verify"
+                                                    type="object"
+                                                    string="Verify"
+                                                    icon="fa-check"
+                                                    attrs="{'invisible': ['|', ('action_access_ok', '=', False), ('state', '!=', 'draft')]}"
+                                                />
+                                                <button
+                                                    name="action_open_retire_wizard"
+                                                    type="object"
+                                                    string="Retire"
+                                                    icon="fa-calendar-times-o"
+                                                    attrs="{'invisible': ['|', '|', ('action_access_ok', '=', False), ('state', '!=', 'verified'), ('retired_date', '!=', False)]}"
+                                                />
+                                                <button
+                                                    name="action_unretire"
+                                                    type="object"
+                                                    string="Cancel Retirement"
+                                                    icon="fa-undo"
+                                                    confirm="Cancel the retirement of this document?"
+                                                    attrs="{'invisible': ['|', '|', ('action_access_ok', '=', False), ('state', '!=', 'verified'), ('retired_date', '=', False)]}"
+                                                />
+                                                <button
+                                                    name="action_open_replace_wizard"
+                                                    type="object"
+                                                    string="Replace"
+                                                    icon="fa-refresh"
+                                                    attrs="{'invisible': ['|', ('action_access_ok', '=', False), ('state', '!=', 'verified')]}"
+                                                />
+                                                <button
+                                                    name="action_open_void_wizard"
+                                                    type="object"
+                                                    string="Void"
+                                                    icon="fa-ban"
+                                                    attrs="{'invisible': ['|', ('action_access_ok', '=', False), ('state', '=', 'void')]}"
                                                 />
                                             </tree>
                                             <form
@@ -276,15 +318,88 @@
                                                     colspan="4"
                                                     col="4"
                                                 >
+                                                    <field
+                                                        name="display_name"
+                                                        invisible="1"
+                                                    />
                                                     <field name="name" />
                                                     <field name="state" />
                                                     <field name="date_start" />
                                                     <field name="date_end" />
+                                                    <field
+                                                        name="replaces_id"
+                                                        options="{'no_open': True}"
+                                                    />
                                                     <field name="attachment_id" />
+                                                </group>
+                                                <group
+                                                    name="group_log"
+                                                    colspan="4"
+                                                    col="4"
+                                                >
+                                                    <field name="verified_by_id" />
+                                                    <field name="verified_date" />
+                                                    <field name="self_verified" />
+                                                    <field name="retire_reason" />
+                                                    <field name="retired_by_id" />
+                                                    <field name="retired_date" />
+                                                    <field name="void_reason" />
+                                                    <field name="voided_by_id" />
+                                                    <field name="voided_date" />
                                                 </group>
                                             </form>
                                         </field>
                                     </group>
+                                    <div
+                                        name="repository_button"
+                                        class="mb-2"
+                                        attrs="{'invisible': [('permanent_file_access_ok', '=', False)]}"
+                                    >
+                                        <button
+                                            name="action_open_permanent_file"
+                                            type="object"
+                                            string="Show All Versions"
+                                            class="btn-secondary"
+                                            icon="fa-folder-open-o"
+                                        />
+                                    </div>
+                                    <div
+                                        name="action_legend"
+                                        class="alert alert-info mt-3 mb-0"
+                                        role="status"
+                                        attrs="{'invisible': [('permanent_file_id', '=', False)]}"
+                                    >
+                                        <ul class="list-unstyled mb-0">
+                                            <li class="mb-1">
+                                                <i
+                                                    class="fa fa-calendar-times-o fa-fw"
+                                                    role="img"
+                                                    title="Retire"
+                                                />
+                                                <strong
+                                                >Retire</strong>: set the last day a verified document applies and give a reason. Audit periods starting after that day no longer show it. <strong
+                                                >Cancel Retirement</strong> undoes this, unless a newer version replaces the document.
+                                            </li>
+                                            <li class="mb-1">
+                                                <i
+                                                    class="fa fa-refresh fa-fw"
+                                                    role="img"
+                                                    title="Replace"
+                                                />
+                                                <strong
+                                                >Replace</strong>: add a newer version of a verified document from a chosen day. The old version ends the day before. The new version is a draft until you verify it.
+                                            </li>
+                                            <li>
+                                                <i
+                                                    class="fa fa-ban fa-fw"
+                                                    role="img"
+                                                    title="Void"
+                                                />
+                                                <strong
+                                                >Void</strong>: for a document uploaded by mistake, with a reason. Running worksheets no longer show it, confirmed worksheets still list it. Voiding a newer version restores the validity of the previous one. Void cannot be undone.
+                                            </li>
+                                        </ul>
+                                    </div>
                                 </form>
                             </field>
                         </group>

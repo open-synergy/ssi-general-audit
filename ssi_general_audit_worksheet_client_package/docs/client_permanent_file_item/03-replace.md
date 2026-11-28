@@ -17,7 +17,9 @@
 
 1. Open the **Risk Assessment > Client Assistance Package > Data Collection** menu.
 2. Open a worksheet of the client and open the **Permanent/Current** tab.
-3. Click the **Open Permanent File** button at the end of the **Permanent File** line.
+3. Click the **Permanent File** line to open it. **Files** lists the documents that
+   apply over the audit period. For a document outside that period, click **Show All
+   Versions**; the repository has the same buttons.
 4. Click the **Replace** button of the document.
 5. Upload **New File** _(required)_.
 6. Optionally fill in **Document Name**; the file name is used when empty.
@@ -27,7 +29,8 @@
 
 ## Post-Condition
 
-- A new **Draft** document is listed, valid from the chosen day.
+- A new **Draft** document is added, valid from the chosen day. The line lists it when
+  that day falls inside the audit period.
 - The replaced document ends the day before it. Worksheets whose audit period covers
   both days show both versions.
 - The archive of confirmed worksheets does not change.

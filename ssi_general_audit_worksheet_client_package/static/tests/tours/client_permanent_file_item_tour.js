@@ -23,8 +23,11 @@ odoo.define(
             );
         }
 
+        // The wizard of an action is closed. The dialog of the line stays open.
+        var wizardClosed = "body:not(:has(button[name='action_submit']))";
+
         // Flows 1 to 3, shared by every document instruction.
-        function openRepository() {
+        function openLine() {
             return [
                 // Flow 1 - Open the Data Collection menu.
                 tour.stepUtils.showAppsMenuItem(),
@@ -82,13 +85,10 @@ odoo.define(
                     extra_trigger:
                         ".o_statusbar_status .o_arrow_button[data-value='open'].btn-primary",
                 },
-                // Flow 3 - Open the repository of the Permanent File line.
+                // Flow 3 - Open the Permanent File line.
                 {
-                    content: "Open the Permanent File repository",
-                    trigger:
-                        ".tab-pane.active " +
-                        line +
-                        " button[name='action_open_permanent_file']",
+                    content: "Open the Permanent File line",
+                    trigger: ".tab-pane.active " + line + " .o_data_cell:first",
                 },
             ];
         }
@@ -100,7 +100,7 @@ odoo.define(
                 test: true,
                 url: "/web",
             },
-            openRepository().concat([
+            openLine().concat([
                 // Flow 4 - The document can be downloaded. The button is not
                 // clicked: a download has no end signal in the page.
                 {
@@ -129,7 +129,7 @@ odoo.define(
                 test: true,
                 url: "/web",
             },
-            openRepository().concat([
+            openLine().concat([
                 // Flow 4 - Retire.
                 {
                     content: "Click Retire",
@@ -158,7 +158,7 @@ odoo.define(
                 {
                     content: "Valid Until is shown",
                     trigger: row("TOUR-DOC-RETIRE") + ":contains(06/30/2026)",
-                    extra_trigger: "body:not(.modal-open)",
+                    extra_trigger: wizardClosed,
                     run: noop,
                 },
                 // Flow 8 - Cancel the retirement.
@@ -178,7 +178,7 @@ odoo.define(
                         row("TOUR-DOC-RETIRE") +
                         ":not(:contains(06/30/2026)) " +
                         "button[name='action_open_retire_wizard']",
-                    extra_trigger: "body:not(.modal-open)",
+                    extra_trigger: "body:not(:contains(Cancel the retirement of))",
                     run: noop,
                 },
             ])
@@ -193,7 +193,7 @@ odoo.define(
                 test: true,
                 url: "/web",
             },
-            openRepository().concat([
+            openLine().concat([
                 // Flow 4 - Replace.
                 {
                     content: "Click Replace",
@@ -214,9 +214,9 @@ odoo.define(
                     in_modal: false,
                 },
                 {
-                    content: "The repository is shown again",
+                    content: "The line is shown again",
                     trigger: row("TOUR-DOC-REPLACE") + ":contains(Verified)",
-                    extra_trigger: "body:not(.modal-open)",
+                    extra_trigger: wizardClosed,
                     run: noop,
                 },
             ])
@@ -229,7 +229,7 @@ odoo.define(
                 test: true,
                 url: "/web",
             },
-            openRepository().concat([
+            openLine().concat([
                 // Flow 4 - Void.
                 {
                     content: "Click Void",
@@ -247,6 +247,20 @@ odoo.define(
                 {
                     content: "Click Submit",
                     trigger: "button[name='action_submit']",
+                },
+                // Post-Condition - the document leaves Files of the line.
+                {
+                    content: "The document left the line",
+                    trigger:
+                        ".o_field_widget[name='item_ids']" +
+                        ":not(:has(.o_data_row:contains(TOUR-DOC-VOID)))",
+                    extra_trigger: wizardClosed,
+                    run: noop,
+                },
+                // Flow 7 - Show All Versions.
+                {
+                    content: "Click Show All Versions",
+                    trigger: "button[name='action_open_permanent_file']",
                 },
                 // Post-Condition - the document is Void.
                 {

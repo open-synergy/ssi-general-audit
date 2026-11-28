@@ -282,29 +282,61 @@ odoo.define(
                     },
                 },
                 // Flow 7 - a Permanent File line can be added with Add a line.
+                // The link is shown while the worksheet is edited.
                 {
-                    content: "A Permanent File line can be added",
+                    content: "Click Edit",
+                    trigger: ".o_form_button_edit",
+                },
+                {
+                    content: "Click Add a line in Permanent File",
                     trigger:
                         ".tab-pane.active .o_field_widget[name='permanent_ids'] " +
                         ".o_field_x2many_list_row_add a",
+                },
+                {
+                    content: "The Data Collection item is asked",
+                    trigger: ".o_field_widget[name='data_collection_id']",
                     run: function () {
                         // Assertion only; no line is added to the worksheet.
                     },
                 },
-                // Flow 8 - a line gives access to the repository of the
-                // client.
                 {
-                    content: "The repository of the line can be opened",
+                    content: "Close the new line",
+                    trigger: ".modal-header button.close",
+                    in_modal: false,
+                },
+                {
+                    content: "Leave the edit mode",
+                    trigger: ".o_form_button_cancel",
+                    extra_trigger: "body:not(.modal-open)",
+                },
+                // Flow 8 - open a line to reach its documents and repository.
+                {
+                    content: "Open the Permanent File line",
                     trigger:
                         ".tab-pane.active .o_field_widget[name='permanent_ids'] " +
-                        ".o_data_row:contains(Tour permanent item) " +
-                        "button[name='action_open_permanent_file']",
+                        ".o_data_row:contains(Tour permanent item) .o_data_cell:first",
+                    // The list is rendered again without the Add a line link.
+                    extra_trigger:
+                        ".o_form_view.o_form_readonly " +
+                        ".o_field_widget[name='permanent_ids']" +
+                        ":not(:has(.o_field_x2many_list_row_add))",
+                },
+                {
+                    content: "The repository of the line can be opened",
+                    trigger: "button[name='action_open_permanent_file']",
                     run: function () {
                         // Assertion only; do not trigger the default click action.
                     },
                 },
                 {
+                    content: "Close the line",
+                    trigger: ".modal-footer button:contains(Close)",
+                    in_modal: false,
+                },
+                {
                     content: "The expired Permanent File item is not listed",
+                    extra_trigger: "body:not(.modal-open)",
                     trigger:
                         ".tab-pane.active .o_field_widget[name='permanent_ids']" +
                         ":not(:has(.o_data_row:contains(Tour expired item)))",

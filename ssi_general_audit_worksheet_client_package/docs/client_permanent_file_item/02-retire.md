@@ -17,7 +17,9 @@
 
 1. Open the **Risk Assessment > Client Assistance Package > Data Collection** menu.
 2. Open a worksheet of the client and open the **Permanent/Current** tab.
-3. Click the **Open Permanent File** button at the end of the **Permanent File** line.
+3. Click the **Permanent File** line to open it. **Files** lists the documents that
+   apply over the audit period. For a document outside that period, click **Show All
+   Versions**; the repository has the same buttons.
 4. Click the **Retire** button of the document.
 5. Fill in **Valid Until** _(required)_, the last day the document applies.
 6. Fill in **Reason** _(required)_.

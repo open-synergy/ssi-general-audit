@@ -383,6 +383,32 @@ scenarios:
         save_as: visible
         expect_count: 1
         as_user: old_member
+      - step: Old member gets no action on the archived file
+        action: assert
+        target: visible
+        as_user: old_member
+        asserts:
+          action_access_ok:
+            type: value
+            expected: false
+      - step: Verifier reads the archived file
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - id
+            - "="
+            - "REC: item_a.id"
+        save_as: admin_item
+        expect_count: 1
+        as_user: base.user_admin
+      - step: Verifier gets the actions
+        action: assert
+        target: admin_item
+        as_user: base.user_admin
+        asserts:
+          action_access_ok:
+            type: value
+            expected: true
       - step: Old member cannot read another file
         action: call
         target: item_b

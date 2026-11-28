@@ -18,7 +18,9 @@
 
 1. Open the **Risk Assessment > Client Assistance Package > Data Collection** menu.
 2. Open a worksheet of the client and open the **Permanent/Current** tab.
-3. Click the **Open Permanent File** button at the end of the **Permanent File** line.
+3. Click the **Permanent File** line to open it. **Files** lists the documents that
+   apply over the audit period. For a document outside that period, click **Show All
+   Versions**; the repository has the same buttons.
 4. Download the document with the **Download** button and check it.
 5. Click the **Verify** button of the document.
 

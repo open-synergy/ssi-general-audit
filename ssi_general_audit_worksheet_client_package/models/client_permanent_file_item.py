@@ -255,6 +255,26 @@ class ClientPermanentFileItem(models.Model):
         help="Technical field used to grant read access to archived files.",
     )
 
+    @api.depends_context("uid")
+    @api.depends("file_id")
+    def _compute_action_access_ok(self):
+        """Tell whether the current user may run the actions on the file."""
+        for record in self:
+            result = True
+            try:
+                record._check_action_access()
+            except AccessError:
+                result = False
+            record.action_access_ok = result
+
+    action_access_ok = fields.Boolean(
+        string="Can Run Actions",
+        compute="_compute_action_access_ok",
+        help=(
+            "The current user may verify, retire, replace and void this " "document."
+        ),
+    )
+
     @api.model
     def _get_readable_worksheets(self, user, worksheets):
         """Return the worksheets a user may read.

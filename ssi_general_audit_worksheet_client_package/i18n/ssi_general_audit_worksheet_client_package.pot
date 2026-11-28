@@ -10786,6 +10786,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__client_permanent_file_item__state__void
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__client_permanent_file_item_action__action__void
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_form
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
 msgid "Void"
 msgstr ""
 
@@ -10933,11 +10934,13 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_form
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
 msgid "Cancel Retirement"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_form
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
 msgid "Cancel the retirement of this document?"
 msgstr ""
 
@@ -11067,11 +11070,6 @@ msgid "New File Name"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
-msgid "Open Permanent File"
-msgstr ""
-
-#. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
 #, python-format
 msgid "Open the Permanent File repository"
@@ -11096,6 +11094,7 @@ msgstr ""
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__client_permanent_file_item_action__action__replace
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_form
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
 msgid "Replace"
 msgstr ""
 
@@ -11121,6 +11120,7 @@ msgstr ""
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__client_permanent_file_item_action__action__retire
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_form
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
 msgid "Retire"
 msgstr ""
 
@@ -11208,6 +11208,7 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_form
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
 msgid "Verify"
 msgstr ""
 
@@ -11307,4 +11308,40 @@ msgstr ""
 #: code:addons/ssi_general_audit_worksheet_client_package/wizards/general_audit_ws_f5a3cee_attachment_upload.py:0
 #, python-format
 msgid "Upload a Permanent File document"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+msgid ""
+"<i class=\"fa fa-ban fa-fw\" role=\"img\" title=\"Void\"/>\n"
+"                                                <strong>Void</strong>: for a document uploaded by mistake, with a reason. Running worksheets no longer show it, confirmed worksheets still list it. Voiding a newer version restores the validity of the previous one. Void cannot be undone."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+msgid ""
+"<i class=\"fa fa-calendar-times-o fa-fw\" role=\"img\" title=\"Retire\"/>\n"
+"                                                <strong>Retire</strong>: set the last day a verified document applies and give a reason. Audit periods starting after that day no longer show it. <strong>Cancel Retirement</strong> undoes this, unless a newer version replaces the document."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+msgid ""
+"<i class=\"fa fa-refresh fa-fw\" role=\"img\" title=\"Replace\"/>\n"
+"                                                <strong>Replace</strong>: add a newer version of a verified document from a chosen day. The old version ends the day before. The new version is a draft until you verify it."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__action_access_ok
+msgid "Can Run Actions"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+msgid "Show All Versions"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__action_access_ok
+msgid "The current user may verify, retire, replace and void this document."
 msgstr ""
