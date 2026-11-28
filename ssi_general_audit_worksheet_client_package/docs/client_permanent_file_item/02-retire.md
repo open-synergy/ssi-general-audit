@@ -11,8 +11,8 @@
 - **Access:** User may access the Permanent File repository of the client (team of a
   current engagement, or a data ownership group of Data Collection) and is a member of
   group _Data Collection (f5a3cee) — Validator_ or the reviewer of a current engagement
-  or worksheet of the client. The **Permanent File Repository** menu also needs the
-  group _Client Permanent File_.
+  or worksheet of the client. The **Permanent File Repositories** menu also needs the
+  group _Permanent File Repository_.
 
 ## Flow
 
@@ -21,7 +21,7 @@
 3. Click the **Permanent File** line to open it. **Files** lists the documents that
    apply over the audit period. A document outside that period is reached through
    **Configuration > Standard & Regulation > Data Collections > Permanent File
-   Repository**, which has the same buttons on every document of a client.
+   Repositories**, which has the same buttons on every document of a client.
 4. Click the **Retire** button of the document.
 5. Fill in **Valid Until** _(required)_, the last day the document applies.
 6. Fill in **Reason** _(required)_.

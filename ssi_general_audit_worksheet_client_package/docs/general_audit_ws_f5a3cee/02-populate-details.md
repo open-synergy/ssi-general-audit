@@ -48,8 +48,8 @@
      also get **Verify**, **Retire**, **Cancel Retirement**, **Replace** and **Void**.
      The text below the list explains **Retire**, **Replace** and **Void**.
    - Documents of other periods are listed in \*\*Configuration > Standard & Regulation
-     > Data Collections > Permanent File Repository\*\*, for users of the group _Client
-     > Permanent File_.
+     > Data Collections > Permanent File Repositories\*\*, for users of the group
+     > _Permanent File Repository_.
 9. Open the **Primary** tab to review **Client Assistance Package**. For each line,
    click it and fill in **Date**, and add files with the **Upload Attachment** button.
    **Current File** lines work the same way. A line with files is completed by verifying

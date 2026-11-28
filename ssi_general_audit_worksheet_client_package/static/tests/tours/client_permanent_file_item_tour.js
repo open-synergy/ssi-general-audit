@@ -306,7 +306,7 @@ odoo.define(
                     },
                 },
                 {
-                    content: "Open the Permanent File Repository menu",
+                    content: "Open the Permanent File Repositories menu",
                     trigger:
                         ".o_menu_sections " +
                         "[data-menu-xmlid='ssi_general_audit_worksheet_client_package" +
@@ -318,7 +318,7 @@ odoo.define(
                     trigger: ".o_searchview_input",
                     extra_trigger:
                         ".o_control_panel .breadcrumb-item.active" +
-                        ":contains(Permanent File Repository)",
+                        ":contains(Permanent File Repositories)",
                     run: "text TOUR-PF-DOCUMENT",
                 },
                 {
