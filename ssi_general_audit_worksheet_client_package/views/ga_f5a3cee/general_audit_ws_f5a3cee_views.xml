@@ -170,6 +170,10 @@
                                                     invisible="1"
                                                 />
                                                 <field
+                                                    name="verify_access_ok"
+                                                    invisible="1"
+                                                />
+                                                <field
                                                     name="worksheet_state"
                                                     invisible="1"
                                                 />
@@ -184,7 +188,7 @@
                                                     type="object"
                                                     string="Verify"
                                                     icon="fa-check"
-                                                    attrs="{'invisible': ['|', '|', ('action_access_ok', '=', False), ('state', '!=', 'draft'), ('worksheet_state', '!=', 'open')]}"
+                                                    attrs="{'invisible': ['|', '|', ('verify_access_ok', '=', False), ('state', '!=', 'draft'), ('worksheet_state', '!=', 'open')]}"
                                                 />
                                                 <button
                                                     name="action_unverify"
@@ -388,6 +392,10 @@
                                                     name="action_access_ok"
                                                     invisible="1"
                                                 />
+                                                <field
+                                                    name="verify_access_ok"
+                                                    invisible="1"
+                                                />
                                                 <button
                                                     name="action_download"
                                                     type="object"
@@ -399,7 +407,7 @@
                                                     type="object"
                                                     string="Verify"
                                                     icon="fa-check"
-                                                    attrs="{'invisible': ['|', ('action_access_ok', '=', False), ('state', '!=', 'draft')]}"
+                                                    attrs="{'invisible': ['|', ('verify_access_ok', '=', False), ('state', '!=', 'draft')]}"
                                                 />
                                                 <button
                                                     name="action_open_retire_wizard"
@@ -633,6 +641,10 @@
                                                     invisible="1"
                                                 />
                                                 <field
+                                                    name="verify_access_ok"
+                                                    invisible="1"
+                                                />
+                                                <field
                                                     name="worksheet_state"
                                                     invisible="1"
                                                 />
@@ -647,7 +659,7 @@
                                                     type="object"
                                                     string="Verify"
                                                     icon="fa-check"
-                                                    attrs="{'invisible': ['|', '|', ('action_access_ok', '=', False), ('state', '!=', 'draft'), ('worksheet_state', '!=', 'open')]}"
+                                                    attrs="{'invisible': ['|', '|', ('verify_access_ok', '=', False), ('state', '!=', 'draft'), ('worksheet_state', '!=', 'open')]}"
                                                 />
                                                 <button
                                                     name="action_unverify"
@@ -864,6 +876,10 @@
                                                                 invisible="1"
                                                             />
                                                 <field
+                                                                name="verify_access_ok"
+                                                                invisible="1"
+                                                            />
+                                                <field
                                                                 name="worksheet_state"
                                                                 invisible="1"
                                                             />
@@ -878,7 +894,7 @@
                                                                 type="object"
                                                                 string="Verify"
                                                                 icon="fa-check"
-                                                                attrs="{'invisible': ['|', '|', ('action_access_ok', '=', False), ('state', '!=', 'draft'), ('worksheet_state', '!=', 'open')]}"
+                                                                attrs="{'invisible': ['|', '|', ('verify_access_ok', '=', False), ('state', '!=', 'draft'), ('worksheet_state', '!=', 'open')]}"
                                                             />
                                                 <button
                                                                 name="action_unverify"

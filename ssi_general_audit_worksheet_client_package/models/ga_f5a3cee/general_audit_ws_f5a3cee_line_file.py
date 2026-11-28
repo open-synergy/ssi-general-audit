@@ -32,8 +32,10 @@ class GeneralAuditWsF5a3ceeLineFile(models.Model):
     cancelled while the worksheet is On Progress, and can be deleted while it
     is a draft.
 
-    The state and the verifier change only through the action methods.  A
-    verified file cannot be deleted, and its attachment cannot be deleted or
+    Anyone who may upload files to the worksheet may verify them, the own
+    uploads included; cancelling a verification needs a validator or the
+    reviewer.  The state and the verifier change only through the action
+    methods.  A verified file cannot be deleted, and its attachment cannot be deleted or
     overwritten.  Read and write access follows the record rules of the
     worksheet.
     """
@@ -146,16 +148,13 @@ class GeneralAuditWsF5a3ceeLineFile(models.Model):
         string="Self Verified",
         readonly=True,
         copy=False,
-        help=(
-            "The uploader verified the document because no other verifier "
-            "was available."
-        ),
+        help="The user who verified the document also uploaded it.",
     )
 
     @api.depends_context("uid")
     @api.depends("worksheet_id")
     def _compute_action_access_ok(self):
-        """Tell whether the current user may verify the file."""
+        """Tell whether the current user may cancel the verification."""
         for record in self:
             result = True
             try:
@@ -165,9 +164,27 @@ class GeneralAuditWsF5a3ceeLineFile(models.Model):
             record.action_access_ok = result
 
     action_access_ok = fields.Boolean(
-        string="Can Verify",
+        string="Can Cancel Verification",
         compute="_compute_action_access_ok",
-        help="The current user may verify this file and cancel its verification.",
+        help="The current user may cancel the verification of this file.",
+    )
+
+    @api.depends_context("uid")
+    @api.depends("worksheet_id")
+    def _compute_verify_access_ok(self):
+        """Tell whether the current user may verify the file."""
+        for record in self:
+            result = True
+            try:
+                record._check_verify_access()
+            except AccessError:
+                result = False
+            record.verify_access_ok = result
+
+    verify_access_ok = fields.Boolean(
+        string="Can Verify",
+        compute="_compute_verify_access_ok",
+        help="The current user may verify this file.",
     )
 
     @api.constrains("primary_id", "current_id", "detail_line_id", "attachment_id")
@@ -298,14 +315,14 @@ Solution: Use the existing file
     def action_verify(self):
         """Verify draft files.
 
-        The uploader may verify the own file only when the worksheet has no
-        other verifier.
+        Anyone who may upload files to the worksheet may verify them, the own
+        uploads included.
 
         :return: ``True``
         :rtype: bool
         """
         for record in self:
-            record._check_action_access()
+            record._check_verify_access()
             record.sudo()._check_worksheet_open(
                 _("Verify a file of a Data Collection line")
             )
@@ -364,8 +381,7 @@ Solution: Use the existing file
         """Set a draft file to verified and record who did it.
 
         :param user: ``res.users`` record of the verifier
-        :raises UserError: if the file is not a draft, or the uploader tries
-            to verify it although another verifier exists
+        :raises UserError: if the file is not a draft
         """
         self.ensure_one()
         context = _("Verify a file of a Data Collection line")
@@ -376,12 +392,6 @@ Solution: Use the existing file
                 _("Select a draft file"),
             )
         self_verified = self.create_uid == user
-        if self_verified and self._has_other_verifier(user):
-            self._raise_user_error(
-                context,
-                _("You uploaded this file and another verifier is available"),
-                _("Ask another verifier to verify the file"),
-            )
         self._system_write(
             {
                 "state": "verified",
@@ -428,36 +438,6 @@ Solution: Use the existing file
         worksheet = self.sudo().worksheet_id
         return user in (worksheet.reviewer_id | worksheet.general_audit_id.reviewer_id)
 
-    def _has_other_verifier(self, user):
-        """Tell whether somebody else may verify the file.
-
-        A candidate is an active user with the role of verifier whom the
-        record rules allow to change the worksheet.
-
-        :param user: ``res.users`` record to leave out
-        :return: ``True`` if there is another verifier
-        :rtype: bool
-        """
-        self.ensure_one()
-        worksheet = self.sudo().worksheet_id
-        candidates = (
-            self.env.ref(_VALIDATOR_GROUP).sudo().users
-            | worksheet.reviewer_id
-            | worksheet.general_audit_id.reviewer_id
-        )
-        superuser = self.env.ref("base.user_root")
-        for candidate in candidates.filtered("active") - user - superuser:
-            allowed = (
-                self.env["general_audit_ws_f5a3cee"]
-                .with_user(candidate)
-                .with_context(allowed_company_ids=candidate.company_ids.ids)
-                .browse(worksheet.id)
-                ._filter_access_rules("write")
-            )
-            if allowed:
-                return True
-        return False
-
     def _check_action_access(self):
         """Require write access to the file and the role of verifier.
 
@@ -475,10 +455,40 @@ Solution: Use the existing file
             raise AccessError(
                 _(
                     """
-Context: Verify a file of a Data Collection line
+Context: Cancel the verification of a Data Collection file
 Database ID: %s
 Problem: You are neither a validator nor a reviewer of this worksheet
 Solution: Ask a validator or the reviewer of the engagement
+"""
+                )
+                % (self.id,)
+            )
+
+    def _check_verify_access(self):
+        """Require write access to the file and the right to verify it.
+
+        A user may verify when the record rules let the user change the file
+        and the user may upload files or is a verifier.  The superuser is not
+        restricted.
+
+        :raises AccessError: if the record rules do not let the user change
+            the file, or the user may neither upload files nor is a verifier
+        """
+        self.ensure_one()
+        if self.env.su:
+            return
+        self.check_access_rights("read")
+        self.check_access_rule("write")
+        if self.check_access_rights("create", raise_exception=False):
+            return
+        if not self._is_verifier(self.env.user):
+            raise AccessError(
+                _(
+                    """
+Context: Verify a file of a Data Collection line
+Database ID: %s
+Problem: You may not upload files to this worksheet
+Solution: Ask a user of the engagement who may upload files
 """
                 )
                 % (self.id,)

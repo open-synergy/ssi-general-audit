@@ -3,7 +3,8 @@
 > **Module:** `ssi_general_audit_worksheet_client_package`\
 > **Model:** `client_permanent_file_item`\
 > **Menu:** Risk Assessment > Client Assistance Package > Data Collection\
-> **Actor:** validator, or reviewer of a current engagement of the client\
+> **Actor:** user who may upload documents of the client, or validator or reviewer of a current
+> engagement of the client\
 > **Inline Actions:** `action_download`
 
 ## Pre-Condition
@@ -11,9 +12,10 @@
 - **Record:** The document is a **Draft**.
 - **Access:** User may access the Permanent File repository of the client (team of a
   current engagement, or a data ownership group of Data Collection) and is a member of
-  group _Data Collection (f5a3cee) — Validator_ or the reviewer of a current engagement
-  or worksheet of the client. The **Permanent File Repositories** menu also needs the
-  group _Permanent File Repository_.
+  group _Data Collection (f5a3cee) — User_ or _Validator_, so may upload documents. The
+  reviewer of a current engagement or worksheet of the client may verify without these
+  groups. The **Permanent File Repositories** menu also needs the group _Permanent File
+  Repository_.
 
 ## Flow
 
@@ -29,8 +31,9 @@
 ## Post-Condition
 
 - The document is **Verified**; **Verified By** and **Verified On** are filled.
-- The user who uploaded a document may verify it only when no other verifier of the
-  client is available; the document is then marked **Self Verified**.
+- A user may verify the own upload; the document is then marked **Self Verified**.
+- Verifying gives no right to **Retire**, **Cancel Retirement**, **Replace** or
+  **Void**; these stay with a validator or a reviewer.
 - The file, its name and **Valid From** of the document can no longer be changed.
 - Running worksheets whose line shows only verified documents mark the line
   **Completed**.

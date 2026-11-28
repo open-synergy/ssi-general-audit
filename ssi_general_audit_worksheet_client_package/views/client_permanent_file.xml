@@ -84,6 +84,8 @@
                             <field name="state" />
                             <field name="verified_by_id" optional="show" />
                             <field name="retired_date" invisible="1" />
+                            <field name="action_access_ok" invisible="1" />
+                            <field name="verify_access_ok" invisible="1" />
                             <button
                                 name="action_download"
                                 type="object"
@@ -95,14 +97,14 @@
                                 type="object"
                                 string="Verify"
                                 icon="fa-check"
-                                attrs="{'invisible': [('state', '!=', 'draft')]}"
+                                attrs="{'invisible': ['|', ('verify_access_ok', '=', False), ('state', '!=', 'draft')]}"
                             />
                             <button
                                 name="action_open_retire_wizard"
                                 type="object"
                                 string="Retire"
                                 icon="fa-calendar-times-o"
-                                attrs="{'invisible': ['|', ('state', '!=', 'verified'), ('retired_date', '!=', False)]}"
+                                attrs="{'invisible': ['|', '|', ('action_access_ok', '=', False), ('state', '!=', 'verified'), ('retired_date', '!=', False)]}"
                             />
                             <button
                                 name="action_unretire"
@@ -110,21 +112,21 @@
                                 string="Cancel Retirement"
                                 icon="fa-undo"
                                 confirm="Cancel the retirement of this document?"
-                                attrs="{'invisible': ['|', ('state', '!=', 'verified'), ('retired_date', '=', False)]}"
+                                attrs="{'invisible': ['|', '|', ('action_access_ok', '=', False), ('state', '!=', 'verified'), ('retired_date', '=', False)]}"
                             />
                             <button
                                 name="action_open_replace_wizard"
                                 type="object"
                                 string="Replace"
                                 icon="fa-refresh"
-                                attrs="{'invisible': [('state', '!=', 'verified')]}"
+                                attrs="{'invisible': ['|', ('action_access_ok', '=', False), ('state', '!=', 'verified')]}"
                             />
                             <button
                                 name="action_open_void_wizard"
                                 type="object"
                                 string="Void"
                                 icon="fa-ban"
-                                attrs="{'invisible': [('state', '=', 'void')]}"
+                                attrs="{'invisible': ['|', ('action_access_ok', '=', False), ('state', '=', 'void')]}"
                             />
                         </tree>
                         <form create="false" edit="false" delete="false">

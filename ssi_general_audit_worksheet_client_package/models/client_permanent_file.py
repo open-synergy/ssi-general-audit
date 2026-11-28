@@ -268,15 +268,6 @@ Solution: Select a Data Collection of type Permanent File
         worksheets = self._get_current_worksheets(audits)
         return user in (audits.mapped("reviewer_id") | worksheets.mapped("reviewer_id"))
 
-    def _get_allowed_verifiers(self):
-        """Return the allowed users who may run the actions on the files.
-
-        :return: ``res.users`` records
-        :rtype: recordset
-        """
-        self.ensure_one()
-        return self.allowed_user_ids.filtered(self._is_verifier)
-
     @api.model
     def _merge_partner_files(self, partners):
         """Merge the duplicated repositories of merged partners.

@@ -163,22 +163,6 @@ msgstr ""
 "Solusi: Gunakan berkas yang sudah ada\n"
 
 #. module: ssi_general_audit_worksheet_client_package
-#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
-#, python-format
-msgid ""
-"\n"
-"Context: Verify a file of a Data Collection line\n"
-"Database ID: %s\n"
-"Problem: You are neither a validator nor a reviewer of this worksheet\n"
-"Solution: Ask a validator or the reviewer of the engagement\n"
-msgstr ""
-"\n"
-"Konteks: Memverifikasi berkas baris Data Collection\n"
-"ID Database: %s\n"
-"Masalah: Anda bukan validator maupun reviewer kertas kerja ini\n"
-"Solusi: Minta validator atau reviewer penugasan\n"
-
-#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__name
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__name
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_d209914__name
@@ -629,6 +613,11 @@ msgid "Can Cancel"
 msgstr "Dapat Membatalkan"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__action_access_ok
+msgid "Can Cancel Verification"
+msgstr "Dapat Membatalkan Verifikasi"
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__confirm_ok
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__confirm_ok
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_d209914__confirm_ok
@@ -692,7 +681,8 @@ msgid "Can Start"
 msgstr "Dapat Memulai"
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__action_access_ok
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__verify_access_ok
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__verify_access_ok
 msgid "Can Verify"
 msgstr "Dapat Memverifikasi"
 
@@ -2735,13 +2725,6 @@ msgid "Test Completeness of Journal-Entry Data-Recalcuting Trial Balance"
 msgstr "Uji Kelengkapan Data Entri Jurnal - Menghitung Ulang Neraca Saldo"
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__action_access_ok
-msgid "The current user may verify this file and cancel its verification."
-msgstr ""
-"Pengguna saat ini dapat memverifikasi berkas ini dan membatalkan "
-"verifikasinya."
-
-#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__date_follows_files
 msgid "The date comes from a verified file of the repository."
 msgstr "Tanggal berasal dari berkas terverifikasi di repositori."
@@ -3290,6 +3273,22 @@ msgstr ""
 "Solusi: %s\n"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Cancel the verification of a Data Collection file\n"
+"Database ID: %s\n"
+"Problem: You are neither a validator nor a reviewer of this worksheet\n"
+"Solution: Ask a validator or the reviewer of the engagement\n"
+msgstr ""
+"\n"
+"Konteks: Membatalkan verifikasi berkas Data Collection\n"
+"ID Database: %s\n"
+"Masalah: Anda bukan validator maupun reviewer kertas kerja ini\n"
+"Solusi: Minta validator atau reviewer penugasan\n"
+
+#. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid ""
@@ -3391,13 +3390,6 @@ msgstr "Versi yang lebih baru menggantikan berkas ini"
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file__allowed_user_ids
 msgid "Allowed Users"
 msgstr "Pengguna yang Diizinkan"
-
-#. module: ssi_general_audit_worksheet_client_package
-#: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
-#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
-#, python-format
-msgid "Ask another verifier to verify the file"
-msgstr "Minta verifikator lain memverifikasi berkas"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
@@ -3774,6 +3766,27 @@ msgid "The attachment already belongs to another record"
 msgstr "Lampiran sudah milik record lain"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__action_access_ok
+msgid "The current user may cancel the verification of this file."
+msgstr "Pengguna saat ini boleh membatalkan verifikasi berkas ini."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__action_access_ok
+msgid "The current user may retire, replace and void this document."
+msgstr ""
+"Pengguna saat ini boleh memensiunkan, mengganti, dan menganulir dokumen ini."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__verify_access_ok
+msgid "The current user may verify this document."
+msgstr "Pengguna saat ini boleh memverifikasi dokumen ini."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__verify_access_ok
+msgid "The current user may verify this file."
+msgstr "Pengguna saat ini boleh memverifikasi berkas ini."
+
+#. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid "The file is already void"
@@ -3818,9 +3831,8 @@ msgstr "Alasan belum diisi"
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__self_verified
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__self_verified
-msgid ""
-"The uploader verified the document because no other verifier was available."
-msgstr "Pengunggah memverifikasi dokumen karena tidak ada verifikator lain."
+msgid "The user who verified the document also uploaded it."
+msgstr "Pengguna yang memverifikasi dokumen juga pengunggahnya."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
@@ -3983,13 +3995,6 @@ msgstr "Alasan dokumen berhenti berlaku."
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__void_reason
 msgid "Why the file is void."
 msgstr "Alasan berkas dianulir."
-
-#. module: ssi_general_audit_worksheet_client_package
-#: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
-#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
-#, python-format
-msgid "You uploaded this file and another verifier is available"
-msgstr "Anda pengunggah berkas ini dan tersedia verifikator lain"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ir_attachment.py:0
@@ -4475,13 +4480,6 @@ msgid "Can Run Actions"
 msgstr "Dapat Menjalankan Aksi"
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__action_access_ok
-msgid "The current user may verify, retire, replace and void this document."
-msgstr ""
-"Pengguna saat ini boleh memverifikasi, memensiunkan, mengganti, dan "
-"menganulir dokumen ini."
-
-#. module: ssi_general_audit_worksheet_client_package
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
 msgid ""
 "<i class=\"fa fa-calendar-times-o fa-fw\" role=\"img\" title=\"Retire\"/>\n"
@@ -4568,6 +4566,38 @@ msgstr ""
 "ID Database: %s\n"
 "Masalah: Valid From melewati akhir periode audit (%s), sehingga berkas tidak akan tampil pada baris ini\n"
 "Solusi: Pilih Valid From pada atau sebelum hari tersebut\n"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Verify a Permanent File document\n"
+"Database ID: %s\n"
+"Problem: You may not upload documents of this client\n"
+"Solution: Ask a user of the engagement who may upload documents\n"
+msgstr ""
+"\n"
+"Konteks: Memverifikasi dokumen Permanent File\n"
+"ID Database: %s\n"
+"Masalah: Anda tidak boleh mengunggah dokumen klien ini\n"
+"Solusi: Minta pengguna penugasan yang boleh mengunggah dokumen\n"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Verify a file of a Data Collection line\n"
+"Database ID: %s\n"
+"Problem: You may not upload files to this worksheet\n"
+"Solution: Ask a user of the engagement who may upload files\n"
+msgstr ""
+"\n"
+"Konteks: Memverifikasi berkas baris Data Collection\n"
+"ID Database: %s\n"
+"Masalah: Anda tidak boleh mengunggah berkas ke kertas kerja ini\n"
+"Solusi: Minta pengguna penugasan yang boleh mengunggah berkas\n"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_attachment_upload__date_start

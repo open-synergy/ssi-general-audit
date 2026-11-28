@@ -300,15 +300,7 @@ scenarios:
           type: AccessError
   - name: Access - actions require the validator or reviewer role
     steps:
-      - step: Team member without role verifies
-        action: call
-        target: file_a
-        method: action_verify
-        as_user: auditor
-        expect_error:
-          type: AccessError
-          message_contains: neither a validator
-      - step: Reviewer verifies
+      - step: Reviewer without the user group verifies
         action: call
         target: file_a
         method: action_verify
@@ -372,7 +364,7 @@ scenarios:
             - "REC: file_a.id"
         save_as: file_new
         expect_count: 1
-      - step: Reviewer is the only verifier of the own upload
+      - step: Reviewer verifies the own upload
         action: call
         target: file_new
         method: action_verify
@@ -387,13 +379,8 @@ scenarios:
           self_verified:
             type: value
             expected: true
-  - name: Access - uploader cannot verify when another verifier exists
+  - name: Access - the uploader may verify the own upload
     steps:
-      - step: Make the validator responsible
-        action: write
-        target: audit
-        values:
-          user_id: "REC: validator.id"
       - step: Create attachment att_validator
         action: create
         model: ir.attachment
@@ -410,68 +397,177 @@ scenarios:
           file_id: "REC: repo.id"
           attachment_id: "REC: att_validator.id"
         as_user: validator
-      - step: Uploader verifies the own file
+      - step: Uploading validator verifies the own file
         action: call
         target: file_v
         method: action_verify
         as_user: validator
-        expect_error:
-          type: UserError
-          message_contains: another verifier
-      - step: Other verifier verifies
-        action: call
-        target: file_v
-        method: action_verify
-        as_user: reviewer
-      - step: Assert not self verified
+      - step: Assert self verified by the validator
         action: assert
         target: file_v
         asserts:
           state:
             type: value
             expected: verified
+          verified_by_id:
+            type: m2o
+            expected: "REC: validator"
+          self_verified:
+            type: value
+            expected: true
+      - step: Create attachment att_auditor
+        action: create
+        model: ir.attachment
+        save_as: att_auditor
+        values:
+          name: att_auditor.txt
+          datas: Y29udGVudC1k
+        as_user: auditor
+      - step: Create file file_u
+        action: create
+        model: client_permanent_file.item
+        save_as: file_u
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_auditor.id"
+        as_user: auditor
+      - step: Uploader without role verifies the own file
+        action: call
+        target: file_u
+        method: action_verify
+        as_user: auditor
+      - step: Assert self verified by the uploader
+        action: assert
+        target: file_u
+        asserts:
+          state:
+            type: value
+            expected: verified
+          verified_by_id:
+            type: m2o
+            expected: "REC: auditor"
+          self_verified:
+            type: value
+            expected: true
+      - step: Uploader without role retires the own file
+        action: call
+        target: file_u
+        method: action_retire
+        as_user: auditor
+        expect_error:
+          type: AccessError
+          message_contains: neither a validator
+        args:
+          - No longer used
+          - 2026-12-31
+      - step: Uploader without role cancels a retirement
+        action: call
+        target: file_u
+        method: action_unretire
+        as_user: auditor
+        expect_error:
+          type: AccessError
+          message_contains: neither a validator
+      - step: Uploader without role voids the own file
+        action: call
+        target: file_u
+        method: action_void
+        as_user: auditor
+        expect_error:
+          type: AccessError
+          message_contains: neither a validator
+        args:
+          - Wrong file
+      - step: Create attachment att_other
+        action: create
+        model: ir.attachment
+        save_as: att_other
+        values:
+          name: att_other.txt
+          datas: Y29udGVudC1l
+        as_user: validator
+      - step: Create file file_o
+        action: create
+        model: client_permanent_file.item
+        save_as: file_o
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_other.id"
+        as_user: validator
+      - step: Uploader without role verifies the upload of another
+        action: call
+        target: file_o
+        method: action_verify
+        as_user: auditor
+      - step: Assert verified by another user
+        action: assert
+        target: file_o
+        asserts:
+          state:
+            type: value
+            expected: verified
+          verified_by_id:
+            type: m2o
+            expected: "REC: auditor"
           self_verified:
             type: value
             expected: false
-  - name: Access - sole verifier may verify the own upload
-    steps:
-      - step: Leave the validator as the only verifier
+      - step: Create user watcher
+        action: create
+        model: res.users
+        save_as: watcher
+        values:
+          name: PF watcher
+          login:
+            "EVAL: 'pf_watcher_%d' %
+            env['res.users'].with_context(active_test=False).search_count([])"
+          groups_id:
+            - - 6
+              - 0
+              - - "REF: base.group_user"
+      - step: Make the watcher responsible for the audit
         action: write
         target: audit
         values:
-          user_id: "REC: validator.id"
-          reviewer_id: false
-      - step: Create attachment att_validator
+          user_id: "REC: watcher.id"
+      - step: Create attachment att_draft
         action: create
         model: ir.attachment
-        save_as: att_validator
+        save_as: att_draft
         values:
-          name: att_validator.txt
-          datas: Y29udGVudC1i
+          name: att_draft.txt
+          datas: Y29udGVudC1m
         as_user: validator
-      - step: Create file file_v
+      - step: Create file file_d
         action: create
         model: client_permanent_file.item
-        save_as: file_v
+        save_as: file_d
         values:
           file_id: "REC: repo.id"
-          attachment_id: "REC: att_validator.id"
+          attachment_id: "REC: att_draft.id"
         as_user: validator
-      - step: Uploader verifies the own file
+      - step: Team member without upload right verifies
         action: call
-        target: file_v
+        target: file_d
         method: action_verify
-        as_user: validator
-      - step: Assert self verified
+        as_user: watcher
+        expect_error:
+          type: AccessError
+          message_contains: may not upload
+      - step: Outsider verifies a draft
+        action: call
+        target: file_d
+        method: action_verify
+        as_user: outsider
+        expect_error:
+          type: AccessError
+      - step: Assert the refused file is still a draft
         action: assert
-        target: file_v
+        target: file_d
         asserts:
           state:
             type: value
-            expected: verified
-          self_verified:
-            type: value
-            expected: true
+            expected: draft
   - name: Access - the allowed users follow the audits of the client
     steps:
       - step: Finish the audit

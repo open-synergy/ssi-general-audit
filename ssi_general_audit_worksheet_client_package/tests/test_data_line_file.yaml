@@ -965,7 +965,7 @@ scenarios:
         expect_error:
           type: ValidationError
           message_contains: already holds
-  - name: Line file - actions require a role and another verifier
+  - name: Line file - verify needs upload access, cancelling needs a role
     steps:
       - step: Upload att_a to primary_line
         action: wizard
@@ -994,10 +994,36 @@ scenarios:
         as_user: outsider
         expect_error:
           type: AccessError
-      - step: Team member without role verifies
+      - step: Cancel a draft file
+        action: call
+        target: file_a
+        method: action_unverify
+        as_user: validator
+        expect_error:
+          type: UserError
+          message_contains: Only a verified file
+      - step: Uploader without role verifies the own file
         action: call
         target: file_a
         method: action_verify
+        as_user: uploader
+      - step: Assert self verified by the uploader
+        action: assert
+        target: file_a
+        asserts:
+          state:
+            type: value
+            expected: verified
+          verified_by_id:
+            type: m2o
+            expected: "REC: uploader"
+          self_verified:
+            type: value
+            expected: true
+      - step: Uploader without role cancels the own file
+        action: call
+        target: file_a
+        method: action_unverify
         as_user: uploader
         expect_error:
           type: AccessError
@@ -1030,21 +1056,6 @@ scenarios:
             - "REC: att_v.id"
         save_as: file_validator
         expect_count: 1
-      - step: Uploader verifies although another verifier exists
-        action: call
-        target: file_validator
-        method: action_verify
-        as_user: validator
-        expect_error:
-          type: UserError
-          message_contains: another verifier
-      - step: Assert still a draft
-        action: assert
-        target: file_validator
-        asserts:
-          state:
-            type: value
-            expected: draft
       - step: Reviewer verifies
         action: call
         target: file_validator
@@ -1071,14 +1082,6 @@ scenarios:
         expect_error:
           type: AccessError
           message_contains: neither a validator
-      - step: Cancel a draft file
-        action: call
-        target: file_a
-        method: action_unverify
-        as_user: validator
-        expect_error:
-          type: UserError
-          message_contains: Only a verified file
       - step: Verify a verified file
         action: call
         target: file_validator
@@ -1514,7 +1517,7 @@ scenarios:
             - "REC: master_primary_line.id"
         save_as: kept_primary
         expect_count: 1
-  - name: Line file - the only verifier may verify the own upload
+  - name: Line file - the only reviewer verifies the own upload
     steps:
       - step: Get the validator group
         action: ref

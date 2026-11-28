@@ -114,17 +114,6 @@ msgid ""
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
-#, python-format
-msgid ""
-"\n"
-"Context: Verify a file of a Data Collection line\n"
-"Database ID: %s\n"
-"Problem: You are neither a validator nor a reviewer of this worksheet\n"
-"Solution: Ask a validator or the reviewer of the engagement\n"
-msgstr ""
-
-#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__detail_id
 msgid "# Detail"
 msgstr ""
@@ -1698,6 +1687,11 @@ msgid "Can Cancel"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__action_access_ok
+msgid "Can Cancel Verification"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__confirm_ok
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__confirm_ok
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_d209914__confirm_ok
@@ -1761,7 +1755,8 @@ msgid "Can Start"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__action_access_ok
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__verify_access_ok
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__verify_access_ok
 msgid "Can Verify"
 msgstr ""
 
@@ -9796,11 +9791,6 @@ msgid "Tests of Controls (ToC) Matrices"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__action_access_ok
-msgid "The current user may verify this file and cancel its verification."
-msgstr ""
-
-#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__date_follows_files
 msgid "The date comes from a verified file of the repository."
 msgstr ""
@@ -10586,6 +10576,17 @@ msgid ""
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Cancel the verification of a Data Collection file\n"
+"Database ID: %s\n"
+"Problem: You are neither a validator nor a reviewer of this worksheet\n"
+"Solution: Ask a validator or the reviewer of the engagement\n"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid ""
@@ -10661,13 +10662,6 @@ msgstr ""
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file__allowed_user_ids
 msgid "Allowed Users"
-msgstr ""
-
-#. module: ssi_general_audit_worksheet_client_package
-#: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
-#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
-#, python-format
-msgid "Ask another verifier to verify the file"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -11025,6 +11019,26 @@ msgid "The attachment already belongs to another record"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__action_access_ok
+msgid "The current user may cancel the verification of this file."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__action_access_ok
+msgid "The current user may retire, replace and void this document."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__verify_access_ok
+msgid "The current user may verify this document."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__verify_access_ok
+msgid "The current user may verify this file."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #, python-format
 msgid "The file is already void"
@@ -11069,8 +11083,7 @@ msgstr ""
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__self_verified
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__self_verified
-msgid ""
-"The uploader verified the document because no other verifier was available."
+msgid "The user who verified the document also uploaded it."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -11233,13 +11246,6 @@ msgstr ""
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__void_reason
 msgid "Why the file is void."
-msgstr ""
-
-#. module: ssi_general_audit_worksheet_client_package
-#: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
-#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
-#, python-format
-msgid "You uploaded this file and another verifier is available"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -11696,11 +11702,6 @@ msgid "Can Run Actions"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__action_access_ok
-msgid "The current user may verify, retire, replace and void this document."
-msgstr ""
-
-#. module: ssi_general_audit_worksheet_client_package
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_view_search
 msgid "With Draft Files"
 msgstr ""
@@ -11760,6 +11761,28 @@ msgid ""
 "Database ID: %s\n"
 "Problem: Valid From is after the end of the audit period (%s), so the file would not appear on this line\n"
 "Solution: Choose a Valid From on or before that day\n"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Verify a Permanent File document\n"
+"Database ID: %s\n"
+"Problem: You may not upload documents of this client\n"
+"Solution: Ask a user of the engagement who may upload documents\n"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Verify a file of a Data Collection line\n"
+"Database ID: %s\n"
+"Problem: You may not upload files to this worksheet\n"
+"Solution: Ask a user of the engagement who may upload files\n"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package

@@ -3,14 +3,16 @@
 > **Module:** `ssi_general_audit_worksheet_client_package`\
 > **Model:** `general_audit_ws_f5a3cee.line_file`\
 > **Menu:** Risk Assessment > Client Assistance Package > Data Collection\
-> **Actor:** validator, or reviewer of the worksheet or of its General Audit\
+> **Actor:** user who may upload files to the worksheet, or validator or reviewer of the
+> worksheet or of its General Audit\
 > **Inline Actions:** `action_download`
 
 ## Pre-Condition
 
 - **Record:** The file is a **Draft** and the worksheet is **On Progress**.
 - **Access:** User may change the worksheet and is a member of group _Data Collection
-  (f5a3cee) — Validator_ or the reviewer of the worksheet or of its General Audit.
+  (f5a3cee) — User_ or _Validator_, so may upload files. The reviewer of the worksheet
+  or of its General Audit may verify without these groups.
 
 ## Flow
 
@@ -26,8 +28,9 @@
 ## Post-Condition
 
 - The file is **Verified**; **Verified By** and **Verified On** are filled.
-- The user who uploaded a file may verify it only when no other verifier is available;
-  the file is then marked **Self Verified**.
+- A user may verify the own upload; the file is then marked **Self Verified**.
+- Verifying gives no right to **Cancel Verification**; this stays with a validator or
+  the reviewer.
 - The file, its attachment and its line can no longer be deleted, and the attachment
   cannot be overwritten.
 - The line is **Completed** once all of its files are verified. A **Details** line is

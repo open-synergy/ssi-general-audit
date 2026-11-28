@@ -46,8 +46,10 @@ class ClientPermanentFileItem(models.Model):
     in draft, verified once, and ends its life by being retired, replaced by
     a newer version or voided.  Files are never deleted.
 
-    The state, the verifier and the action dates change only through the
-    action methods; the attachment of a verified file, or of a file kept in
+    Anyone who may upload documents to the repository may verify them, the own
+    uploads included; retiring, replacing and voiding need a validator or a
+    reviewer.  The state, the verifier and the action dates change only
+    through the action methods; the attachment of a verified file, or of a file kept in
     the archive of a confirmed worksheet, cannot be deleted or overwritten.
 
     Users who may read such a worksheet may read its archived files, even
@@ -128,10 +130,7 @@ class ClientPermanentFileItem(models.Model):
         string="Self Verified",
         readonly=True,
         copy=False,
-        help=(
-            "The uploader verified the document because no other verifier "
-            "was available."
-        ),
+        help="The user who verified the document also uploaded it.",
     )
     retire_reason = fields.Text(
         string="Retire Reason",
@@ -272,9 +271,25 @@ class ClientPermanentFileItem(models.Model):
     action_access_ok = fields.Boolean(
         string="Can Run Actions",
         compute="_compute_action_access_ok",
-        help=(
-            "The current user may verify, retire, replace and void this " "document."
-        ),
+        help="The current user may retire, replace and void this document.",
+    )
+
+    @api.depends_context("uid")
+    @api.depends("file_id")
+    def _compute_verify_access_ok(self):
+        """Tell whether the current user may verify the file."""
+        for record in self:
+            result = True
+            try:
+                record._check_verify_access()
+            except AccessError:
+                result = False
+            record.verify_access_ok = result
+
+    verify_access_ok = fields.Boolean(
+        string="Can Verify",
+        compute="_compute_verify_access_ok",
+        help="The current user may verify this document.",
     )
 
     @api.model
@@ -443,11 +458,11 @@ Solution: Set Valid Until on or after Valid From
     def action_verify(self):
         """Verify draft files.
 
-        The uploader may verify the own file only when the repository has no
-        other allowed verifier.
+        Anyone who may upload documents to the repository may verify them,
+        the own uploads included.
         """
         for record in self:
-            record._check_action_access()
+            record._check_verify_access()
             record.sudo()._verify()
 
     def action_retire(self, reason, date_end):
@@ -557,8 +572,7 @@ Solution: Set Valid Until on or after Valid From
     def _verify(self):
         """Set a draft file to verified and record who did it.
 
-        :raises UserError: if the file is not a draft, or the uploader tries
-            to verify it although another verifier exists
+        :raises UserError: if the file is not a draft
         """
         self.ensure_one()
         context = _("Verify a Permanent File document")
@@ -570,12 +584,6 @@ Solution: Set Valid Until on or after Valid From
             )
         user = self.env.user
         self_verified = self.create_uid == user
-        if self_verified and self.file_id._get_allowed_verifiers() - user:
-            self._raise_user_error(
-                context,
-                _("You uploaded this file and another verifier is available"),
-                _("Ask another verifier to verify the file"),
-            )
         self._bind_attachment()
         self._system_write(
             {
@@ -831,6 +839,38 @@ Context: Run an action on a Permanent File document
 Database ID: %s
 Problem: You are neither a validator nor a reviewer of this client
 Solution: Ask a validator or the reviewer of the engagement
+"""
+                )
+                % (self.id,)
+            )
+            raise AccessError(error_message)
+
+    def _check_verify_access(self):
+        """Require access to the repository file and the right to verify it.
+
+        A user may verify when the record rules let the user change the file
+        and the user may upload documents or is a verifier of the repository.
+        The superuser is not restricted.
+
+        :raises AccessError: if the user may not change the file, or may
+            neither upload documents nor is a verifier of the repository
+        """
+        self.ensure_one()
+        if self.env.su:
+            return
+        self.check_access_rights("read")
+        # The write rules, because reading an archive must not allow actions.
+        self.check_access_rule("write")
+        if self.check_access_rights("create", raise_exception=False):
+            return
+        if not self.file_id.sudo()._is_verifier(self.env.user):
+            error_message = (
+                _(
+                    """
+Context: Verify a Permanent File document
+Database ID: %s
+Problem: You may not upload documents of this client
+Solution: Ask a user of the engagement who may upload documents
 """
                 )
                 % (self.id,)
