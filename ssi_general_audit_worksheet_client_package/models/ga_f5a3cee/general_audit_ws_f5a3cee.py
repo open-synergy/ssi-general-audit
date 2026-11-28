@@ -106,6 +106,8 @@ class GeneralAuditWSf5a3cee(models.Model):
         :rtype: bool
         :raises UserError: if one of the lines has a verified file
         """
+        self.check_access_rights("unlink")
+        self.check_access_rule("unlink")
         self.env["general_audit_ws_f5a3cee.line_file"].sudo().search(
             [("worksheet_id", "in", self.ids)]
         )._check_no_verified_file()

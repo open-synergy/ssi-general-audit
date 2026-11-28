@@ -157,6 +157,8 @@ class GeneralAuditWsF5a3ceeFileOwnerMixin(models.AbstractModel):
         :rtype: bool
         :raises UserError: if one of the lines has a verified file
         """
+        self.check_access_rights("unlink")
+        self.check_access_rule("unlink")
         self.sudo().mapped("file_ids")._check_no_verified_file()
         return super().unlink()
 

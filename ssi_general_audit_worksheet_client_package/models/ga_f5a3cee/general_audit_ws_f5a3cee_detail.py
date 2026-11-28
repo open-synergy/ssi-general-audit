@@ -74,6 +74,8 @@ class GeneralAuditWSf5a3ceeDetail(models.Model):
         :rtype: bool
         :raises UserError: if one of the data lines has a verified file
         """
+        self.check_access_rights("unlink")
+        self.check_access_rule("unlink")
         self.sudo().mapped("line_ids.file_ids")._check_no_verified_file()
         return super().unlink()
 

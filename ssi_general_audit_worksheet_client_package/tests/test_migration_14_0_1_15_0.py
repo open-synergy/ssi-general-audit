@@ -204,10 +204,14 @@ class TestMigration140115(YamlTransactionCase):
         permanent = self.worksheet.permanent_ids.filtered(
             lambda line: line.data_collection_id.code == "0-TOUR-PF"
         )[:1]
+        # A repository document only takes an attachment without a record.
+        evidence = self.env["ir.attachment"].create(
+            {"name": "Permanent File evidence", "datas": "UGVybWFuZW50"}
+        )
         item = self.env["client_permanent_file.item"].create(
             {
                 "file_id": permanent.permanent_file_id.id,
-                "attachment_id": self._create_attachment("permanent").id,
+                "attachment_id": evidence.id,
                 "date_start": "2026-01-01",
             }
         )

@@ -341,6 +341,8 @@ class ClientPermanentFileItem(models.Model):
         :raises UserError: if a locked or protected field would change
         """
         if not self._is_system_write():
+            self.check_access_rights("write")
+            self.check_access_rule("write")
             self._check_direct_write(vals)
         result = super().write(vals)
         if "attachment_id" in vals:
@@ -354,6 +356,9 @@ class ClientPermanentFileItem(models.Model):
         :raises UserError: always, when there is a file to delete
         """
         if self:
+            # Only the record rules: no group may delete, yet the users of the
+            # repository get the explanation below instead of an access error.
+            self.check_access_rule("unlink")
             self._raise_user_error(
                 _("Delete a Permanent File"),
                 _("Permanent File documents cannot be deleted"),

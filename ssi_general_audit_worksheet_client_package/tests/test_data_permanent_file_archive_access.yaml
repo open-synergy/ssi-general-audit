@@ -426,6 +426,12 @@ scenarios:
         as_user: old_member
         expect_error:
           type: AccessError
+      - step: Old member cannot delete the archived file
+        action: unlink
+        target: item_a
+        as_user: old_member
+        expect_error:
+          type: AccessError
       - step: Old member cannot void the archived file
         action: call
         target: item_a

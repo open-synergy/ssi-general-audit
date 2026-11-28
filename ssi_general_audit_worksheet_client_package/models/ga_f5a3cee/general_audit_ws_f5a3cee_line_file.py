@@ -260,6 +260,8 @@ Solution: Use the existing file
         """
         if self._is_system_write():
             return super().write(vals)
+        self.check_access_rights("write")
+        self.check_access_rule("write")
         self._check_direct_write(vals)
         if "attachment_id" in vals and vals["attachment_id"]:
             attachment = self.env["ir.attachment"].browse(vals["attachment_id"])
@@ -280,6 +282,9 @@ Solution: Use the existing file
         :raises UserError: if a file is verified or its worksheet is not On
             Progress
         """
+        if not self._is_system_write():
+            self.check_access_rights("unlink")
+            self.check_access_rule("unlink")
         self._check_no_verified_file()
         if not self._is_system_write():
             self._check_worksheet_open(_("Delete a file of a Data Collection line"))
@@ -496,10 +501,17 @@ Solution: Ask a validator or the reviewer of the engagement
     def _check_no_verified_file(self):
         """Refuse an operation that would delete a verified file.
 
+        The files are only named to a user who may read them: the lines have
+        no record rule of their own.
+
+        :raises AccessError: if the user may not read a verified file
         :raises UserError: naming the verified files
         """
         verified = self.sudo().filtered(lambda item: item.state == "verified")
         if verified:
+            readable = verified.sudo(False)
+            readable.check_access_rights("read")
+            readable.check_access_rule("read")
             verified._raise_user_error(
                 _("Delete a Data Collection line or file"),
                 _("These files are verified: %s") % ", ".join(verified.mapped("name")),

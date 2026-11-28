@@ -1002,13 +1002,21 @@ scenarios:
         expect_error:
           type: AccessError
           message_contains: neither a validator
-      - step: Upload att_b to current_line
+      - step: Create attachment att_v
+        action: create
+        model: ir.attachment
+        save_as: att_v
+        as_user: validator
+        values:
+          name: att_v.txt
+          datas: Y29udGVudC12
+      - step: Upload att_v to current_line
         action: wizard
         model: general_audit_ws_f5a3cee_attachment_upload
         target: current_line
         as_user: validator
         values:
-          attachment_ids: [[6, 0, ["REC: att_b.id"]]]
+          attachment_ids: [[6, 0, ["REC: att_v.id"]]]
         method: action_submit
       - step: Find file_validator
         action: search
@@ -1019,7 +1027,7 @@ scenarios:
             - "REC: current_line.id"
           - - attachment_id
             - "="
-            - "REC: att_b.id"
+            - "REC: att_v.id"
         save_as: file_validator
         expect_count: 1
       - step: Uploader verifies although another verifier exists
@@ -1106,6 +1114,38 @@ scenarios:
         target: file_a
         method: action_verify
         as_user: validator
+      - step: Outsider renames the verified file
+        action: write
+        target: file_a
+        as_user: outsider
+        values:
+          name: Outsider name
+        expect_error:
+          type: AccessError
+      - step: Outsider deletes the verified file
+        action: unlink
+        target: file_a
+        as_user: outsider
+        expect_error:
+          type: AccessError
+      - step: Outsider deletes the line of the verified file
+        action: unlink
+        target: data_line
+        as_user: outsider
+        expect_error:
+          type: AccessError
+      - step: Outsider deletes the detail of the verified file
+        action: unlink
+        target: detail
+        as_user: outsider
+        expect_error:
+          type: AccessError
+      - step: Outsider deletes the worksheet of the verified file
+        action: unlink
+        target: worksheet
+        as_user: outsider
+        expect_error:
+          type: AccessError
       - step: Delete the verified file
         action: unlink
         target: file_a
@@ -1247,6 +1287,16 @@ scenarios:
         values:
           conclusion_id: "REC: conclusion.id"
           conclusion: All data received.
+      # confirm_ok is not stored and was cached while the worksheet was a draft;
+      # the file's auto_refresh reloads it for this assert, as a new request does.
+      - step: The confirm policy allows the administrator
+        action: assert
+        target: worksheet
+        as_user: base.user_admin
+        asserts:
+          confirm_ok:
+            type: value
+            expected: true
       - step: Confirm with a draft file
         action: call
         target: worksheet
@@ -1289,13 +1339,37 @@ scenarios:
           message_contains: are verified
   - name: Line file - files cannot change before the worksheet is On Progress
     steps:
+      - step: Create another audit
+        action: create
+        model: general_audit
+        save_as: draft_audit
+        as_user: base.user_admin
+        values:
+          title: LF Draft Worksheet Audit
+          partner_id: "REC: client.id"
+          accountant_id: "REC: accountant.id"
+          account_type_set_id: "REC: account_type_set.id"
+          financial_accounting_standard_id: "REC: standard.id"
+          date_start: 2027-01-01
+          date_end: 2027-12-31
+          need_interim: false
+          need_previous: false
+          num_of_consecutive_audit_firm: 1
+          num_of_consecutive_audit_accountant: 1
+          user_id: "REC: uploader.id"
+          reviewer_id: "REC: reviewer.id"
+      - step: Open the other audit
+        action: call
+        target: draft_audit
+        method: action_open
+        as_user: base.user_admin
       - step: Create a draft worksheet
         action: create
         model: general_audit_ws_f5a3cee
         save_as: draft_worksheet
         as_user: base.user_admin
         values:
-          general_audit_id: "REC: audit.id"
+          general_audit_id: "REC: draft_audit.id"
           type_id: "REC: ws_type.id"
       - step: Create a line of the draft worksheet
         action: create
@@ -1461,13 +1535,21 @@ scenarios:
         target: worksheet
         values:
           reviewer_id: "REC: validator.id"
-      - step: Upload att_a to primary_line
+      - step: Create attachment att_o
+        action: create
+        model: ir.attachment
+        save_as: att_o
+        as_user: validator
+        values:
+          name: att_o.txt
+          datas: Y29udGVudC1v
+      - step: Upload att_o to primary_line
         action: wizard
         model: general_audit_ws_f5a3cee_attachment_upload
         target: primary_line
         as_user: validator
         values:
-          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+          attachment_ids: [[6, 0, ["REC: att_o.id"]]]
         method: action_submit
       - step: Find file_a
         action: search
@@ -1478,7 +1560,7 @@ scenarios:
             - "REC: primary_line.id"
           - - attachment_id
             - "="
-            - "REC: att_a.id"
+            - "REC: att_o.id"
         save_as: file_a
         expect_count: 1
       - step: The only verifier verifies the own file
