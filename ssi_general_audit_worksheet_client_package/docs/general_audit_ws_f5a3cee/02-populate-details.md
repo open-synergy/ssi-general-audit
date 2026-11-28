@@ -36,8 +36,9 @@
      **Submit**. Each file is added to the Permanent File repository of the client as a
      draft document valid from the first day of the audit period.
    - Click the **Open Permanent File** button at the end of the line to open the
-     repository, where the documents are verified, retired, replaced or voided. The
-     button is shown to users who may access the repository of the client.
+     repository, where the documents are verified, retired, replaced or voided. The text
+     below the list explains **Retire**, **Replace** and **Void**. The button is shown
+     to users who may access the repository of the client.
    - Open the line to see its documents with their validity period and download them.
 8. Open the **Primary** tab to review **Client Assistance Package**. For each line, fill
    in **Date**, attach files with the **Upload Attachment** button and switch

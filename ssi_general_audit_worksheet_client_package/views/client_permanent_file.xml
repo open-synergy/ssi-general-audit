@@ -92,6 +92,38 @@
                             </group>
                         </form>
                     </field>
+                    <div
+                        name="action_legend"
+                        class="alert alert-info mt-3 mb-0"
+                        role="status"
+                    >
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-1">
+                                <i
+                                    class="fa fa-calendar-times-o fa-fw"
+                                    role="img"
+                                    title="Retire"
+                                />
+                                <strong
+                                >Retire</strong>: set the last day a verified document applies and give a reason. Audit periods starting after that day no longer show it. <strong
+                                >Cancel Retirement</strong> undoes this, unless a newer version replaces the document.
+                            </li>
+                            <li class="mb-1">
+                                <i
+                                    class="fa fa-refresh fa-fw"
+                                    role="img"
+                                    title="Replace"
+                                />
+                                <strong
+                                >Replace</strong>: add a newer version of a verified document from a chosen day. The old version ends the day before. The new version is a draft until you verify it.
+                            </li>
+                            <li>
+                                <i class="fa fa-ban fa-fw" role="img" title="Void" />
+                                <strong
+                                >Void</strong>: for a document uploaded by mistake, with a reason. Running worksheets no longer show it, confirmed worksheets still list it. Voiding a newer version restores the validity of the previous one. Void cannot be undone.
+                            </li>
+                        </ul>
+                    </div>
                 </sheet>
             </form>
         </field>
