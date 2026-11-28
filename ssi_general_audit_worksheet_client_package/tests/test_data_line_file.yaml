@@ -1,0 +1,1501 @@
+# Copyright 2026 OpenSynergy Indonesia
+# Copyright 2026 PT. Simetri Sinergi Indonesia
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
+options:
+  auto_refresh: true
+setup:
+  steps:
+    - step: Create client
+      action: create
+      model: res.partner
+      save_as: client
+      values:
+        name: LF Client
+        is_company: true
+    - step: Get config parameter
+      action: search
+      model: ir.config_parameter
+      domain: []
+      save_as: config_parameter
+      limit: 1
+    - step: Allow enough CPA licenses
+      action: call
+      target: config_parameter
+      method: set_param
+      args:
+        - ssi_general_audit.max_number_of_cpa_license
+        - "100"
+    - step: Create accountant
+      action: create
+      model: res.partner
+      save_as: accountant
+      as_user: base.user_admin
+      values:
+        name: LF Accountant
+    - step: Get CPA category
+      action: ref
+      xml_id: ssi_partner_identification_cpa_license.partner_identification_accountant_cpa_license
+      save_as: cpa_category
+    - step: Grant CPA license
+      action: create
+      model: res.partner.id_number
+      as_user: base.user_admin
+      values:
+        partner_id: "REC: accountant.id"
+        category_id: "REC: cpa_category.id"
+        name: CPA-LF-0001
+    - step: Create account type set
+      action: create
+      model: client_account_type_set
+      save_as: account_type_set
+      as_user: base.user_admin
+      values:
+        name: LF Account Type Set
+        code: /
+    - step: Create standard
+      action: create
+      model: accountant.financial_accounting_standard
+      save_as: standard
+      as_user: base.user_admin
+      values:
+        name: LF Standard
+        code: /
+    - step: Create account group
+      action: create
+      model: client_account_group
+      save_as: account_group
+      as_user: base.user_admin
+      values:
+        name: LF Account Group
+        code: /
+    - step: Create account type
+      action: create
+      model: client_account_type
+      save_as: account_type
+      as_user: base.user_admin
+      values:
+        name: LF Account Type
+        code: /
+        group_id: "REC: account_group.id"
+        normal_balance: dr
+        python_code: result = 0.0
+    - step: Create user uploader
+      action: create
+      model: res.users
+      save_as: uploader
+      values:
+        name: LF uploader
+        login:
+          "EVAL: 'lf_uploader_%d' %
+          env['res.users'].with_context(active_test=False).search_count([])"
+        groups_id:
+          - - 6
+            - 0
+            - - "REF: base.group_user"
+              - "REF:
+                ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_user_group"
+    - step: Create user reviewer
+      action: create
+      model: res.users
+      save_as: reviewer
+      values:
+        name: LF reviewer
+        login:
+          "EVAL: 'lf_reviewer_%d' %
+          env['res.users'].with_context(active_test=False).search_count([])"
+        groups_id:
+          - - 6
+            - 0
+            - - "REF: base.group_user"
+              - "REF:
+                ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_user_group"
+    - step: Create user validator
+      action: create
+      model: res.users
+      save_as: validator
+      values:
+        name: LF validator
+        login:
+          "EVAL: 'lf_validator_%d' %
+          env['res.users'].with_context(active_test=False).search_count([])"
+        groups_id:
+          - - 6
+            - 0
+            - - "REF: base.group_user"
+              - "REF:
+                ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_validator_group"
+              - "REF:
+                ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_all_group"
+    - step: Create user outsider
+      action: create
+      model: res.users
+      save_as: outsider
+      values:
+        name: LF outsider
+        login:
+          "EVAL: 'lf_outsider_%d' %
+          env['res.users'].with_context(active_test=False).search_count([])"
+        groups_id:
+          - - 6
+            - 0
+            - - "REF: base.group_user"
+              - "REF:
+                ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_user_group"
+    - step: Create audit
+      action: create
+      model: general_audit
+      save_as: audit
+      as_user: base.user_admin
+      values:
+        title: LF General Audit
+        partner_id: "REC: client.id"
+        accountant_id: "REC: accountant.id"
+        account_type_set_id: "REC: account_type_set.id"
+        financial_accounting_standard_id: "REC: standard.id"
+        date_start: 2026-01-01
+        date_end: 2026-12-31
+        need_interim: false
+        need_previous: false
+        num_of_consecutive_audit_firm: 1
+        num_of_consecutive_audit_accountant: 1
+        user_id: "REC: uploader.id"
+        reviewer_id: "REC: reviewer.id"
+    - step: Open audit
+      action: call
+      target: audit
+      method: action_open
+      as_user: base.user_admin
+    - step: Get worksheet type
+      action: ref
+      xml_id: ssi_general_audit_worksheet_client_package.worksheet_type_f5a3cee
+      save_as: ws_type
+    - step: Create conclusion
+      action: create
+      model: general_audit_worksheet_conclusion
+      save_as: conclusion
+      as_user: base.user_admin
+      values:
+        name: LF data collection is complete
+        code: /
+        type_id: "REC: ws_type.id"
+    - step: Create worksheet
+      action: create
+      model: general_audit_ws_f5a3cee
+      save_as: worksheet
+      as_user: base.user_admin
+      values:
+        general_audit_id: "REC: audit.id"
+        type_id: "REC: ws_type.id"
+    - step: Open worksheet
+      action: call
+      target: worksheet
+      method: action_open
+      as_user: base.user_admin
+    - step: Create Primary line
+      action: create
+      model: general_audit_ws_f5a3cee.primary
+      save_as: primary_line
+      as_user: uploader
+      values:
+        worksheet_id: "REC: worksheet.id"
+        description: LF primary line
+    - step: Create Current File line
+      action: create
+      model: general_audit_ws_f5a3cee.current
+      save_as: current_line
+      as_user: uploader
+      values:
+        worksheet_id: "REC: worksheet.id"
+        description: LF current line
+    - step: Create detail
+      action: create
+      model: general_audit_ws_f5a3cee.detail
+      save_as: detail
+      as_user: uploader
+      values:
+        worksheet_id: "REC: worksheet.id"
+        account_client_type_id: "REC: account_type.id"
+    - step: Create data line
+      action: create
+      model: general_audit_ws_f5a3cee.detail_line
+      save_as: data_line
+      as_user: uploader
+      values:
+        detail_id: "REC: detail.id"
+        name: LF data line
+    - step: Create attachment att_a
+      action: create
+      model: ir.attachment
+      save_as: att_a
+      as_user: uploader
+      values:
+        name: att_a.txt
+        datas: Y29udGVudC1h
+    - step: Create attachment att_b
+      action: create
+      model: ir.attachment
+      save_as: att_b
+      as_user: uploader
+      values:
+        name: att_b.txt
+        datas: Y29udGVudC1i
+scenarios:
+  - name: Line file - verify and cancel verification on a Primary line
+    steps:
+      - step: Upload att_a to primary_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: primary_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        method: action_submit
+      - step: Find file_a
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - primary_id
+            - "="
+            - "REC: primary_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: file_a
+        expect_count: 1
+      - step: Assert draft file
+        action: assert
+        target: file_a
+        asserts:
+          state:
+            type: value
+            expected: draft
+          name:
+            type: value
+            expected: att_a.txt
+          worksheet_id:
+            type: m2o
+            expected: "REC: worksheet"
+          verified_by_id:
+            type: value
+            operator: is_falsy
+      - step: Assert the attachment is bound to the worksheet
+        action: assert
+        target: att_a
+        asserts:
+          res_model:
+            type: value
+            expected: general_audit_ws_f5a3cee
+          res_id:
+            type: value
+            expected: "REC: worksheet.id"
+      - step: Assert the line is not completed
+        action: assert
+        target: primary_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: false
+          has_file:
+            type: value
+            expected: true
+      - step: Verify the file
+        action: call
+        target: file_a
+        method: action_verify
+        as_user: validator
+      - step: Assert verified
+        action: assert
+        target: file_a
+        asserts:
+          state:
+            type: value
+            expected: verified
+          verified_by_id:
+            type: m2o
+            expected: "REC: validator"
+          verified_date:
+            type: value
+            operator: is_truthy
+          self_verified:
+            type: value
+            expected: false
+      - step: Assert the line is completed
+        action: assert
+        target: primary_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: true
+      - step: Cancel the verification
+        action: call
+        target: file_a
+        method: action_unverify
+        as_user: reviewer
+      - step: Assert draft again
+        action: assert
+        target: file_a
+        asserts:
+          state:
+            type: value
+            expected: draft
+          verified_by_id:
+            type: value
+            operator: is_falsy
+          verified_date:
+            type: value
+            operator: is_falsy
+          self_verified:
+            type: value
+            expected: false
+      - step: Assert the line is not completed anymore
+        action: assert
+        target: primary_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: false
+      - step: Download the file
+        action: call
+        target: file_a
+        method: action_download
+        as_user: uploader
+  - name: Line file - verify and cancel verification on a Current File line
+    steps:
+      - step: Upload att_a to current_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: current_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        method: action_submit
+      - step: Find file_a
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - current_id
+            - "="
+            - "REC: current_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: file_a
+        expect_count: 1
+      - step: Assert draft file
+        action: assert
+        target: file_a
+        asserts:
+          state:
+            type: value
+            expected: draft
+          name:
+            type: value
+            expected: att_a.txt
+          worksheet_id:
+            type: m2o
+            expected: "REC: worksheet"
+          verified_by_id:
+            type: value
+            operator: is_falsy
+      - step: Assert the attachment is bound to the worksheet
+        action: assert
+        target: att_a
+        asserts:
+          res_model:
+            type: value
+            expected: general_audit_ws_f5a3cee
+          res_id:
+            type: value
+            expected: "REC: worksheet.id"
+      - step: Assert the line is not completed
+        action: assert
+        target: current_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: false
+          has_file:
+            type: value
+            expected: true
+      - step: Verify the file
+        action: call
+        target: file_a
+        method: action_verify
+        as_user: validator
+      - step: Assert verified
+        action: assert
+        target: file_a
+        asserts:
+          state:
+            type: value
+            expected: verified
+          verified_by_id:
+            type: m2o
+            expected: "REC: validator"
+          verified_date:
+            type: value
+            operator: is_truthy
+          self_verified:
+            type: value
+            expected: false
+      - step: Assert the line is completed
+        action: assert
+        target: current_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: true
+      - step: Cancel the verification
+        action: call
+        target: file_a
+        method: action_unverify
+        as_user: reviewer
+      - step: Assert draft again
+        action: assert
+        target: file_a
+        asserts:
+          state:
+            type: value
+            expected: draft
+          verified_by_id:
+            type: value
+            operator: is_falsy
+          verified_date:
+            type: value
+            operator: is_falsy
+          self_verified:
+            type: value
+            expected: false
+      - step: Assert the line is not completed anymore
+        action: assert
+        target: current_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: false
+      - step: Download the file
+        action: call
+        target: file_a
+        method: action_download
+        as_user: uploader
+  - name: Line file - verify and cancel verification on a data line
+    steps:
+      - step: Upload att_a to data_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: data_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        method: action_submit
+      - step: Find file_a
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - detail_line_id
+            - "="
+            - "REC: data_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: file_a
+        expect_count: 1
+      - step: Assert draft file
+        action: assert
+        target: file_a
+        asserts:
+          state:
+            type: value
+            expected: draft
+          name:
+            type: value
+            expected: att_a.txt
+          worksheet_id:
+            type: m2o
+            expected: "REC: worksheet"
+          verified_by_id:
+            type: value
+            operator: is_falsy
+      - step: Assert the attachment is bound to the worksheet
+        action: assert
+        target: att_a
+        asserts:
+          res_model:
+            type: value
+            expected: general_audit_ws_f5a3cee
+          res_id:
+            type: value
+            expected: "REC: worksheet.id"
+      - step: Assert the line is not completed
+        action: assert
+        target: data_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: false
+          has_file:
+            type: value
+            expected: true
+      - step: Verify the file
+        action: call
+        target: file_a
+        method: action_verify
+        as_user: validator
+      - step: Assert verified
+        action: assert
+        target: file_a
+        asserts:
+          state:
+            type: value
+            expected: verified
+          verified_by_id:
+            type: m2o
+            expected: "REC: validator"
+          verified_date:
+            type: value
+            operator: is_truthy
+          self_verified:
+            type: value
+            expected: false
+      - step: Assert the line is completed
+        action: assert
+        target: data_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: true
+      - step: Assert the detail is completed
+        action: assert
+        target: detail
+        asserts:
+          complete_ok:
+            type: value
+            expected: true
+      - step: Cancel the verification
+        action: call
+        target: file_a
+        method: action_unverify
+        as_user: reviewer
+      - step: Assert draft again
+        action: assert
+        target: file_a
+        asserts:
+          state:
+            type: value
+            expected: draft
+          verified_by_id:
+            type: value
+            operator: is_falsy
+          verified_date:
+            type: value
+            operator: is_falsy
+          self_verified:
+            type: value
+            expected: false
+      - step: Assert the line is not completed anymore
+        action: assert
+        target: data_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: false
+      - step: Assert the detail is not completed
+        action: assert
+        target: detail
+        asserts:
+          complete_ok:
+            type: value
+            expected: false
+      - step: Download the file
+        action: call
+        target: file_a
+        method: action_download
+        as_user: uploader
+  - name: Line file - one attachment on two lines keeps two states
+    steps:
+      - step: Upload att_a to primary_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: primary_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        method: action_submit
+      - step: Find file_primary
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - primary_id
+            - "="
+            - "REC: primary_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: file_primary
+        expect_count: 1
+      - step: Upload att_a to current_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: current_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        method: action_submit
+      - step: Find file_current
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - current_id
+            - "="
+            - "REC: current_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: file_current
+        expect_count: 1
+      - step: Verify the Primary file
+        action: call
+        target: file_primary
+        method: action_verify
+        as_user: validator
+      - step: Assert the Primary file is verified
+        action: assert
+        target: file_primary
+        asserts:
+          state:
+            type: value
+            expected: verified
+      - step: Assert the Current File file is still a draft
+        action: assert
+        target: file_current
+        asserts:
+          state:
+            type: value
+            expected: draft
+      - step: Assert the Primary line is completed
+        action: assert
+        target: primary_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: true
+      - step: Assert the Current File line is not completed
+        action: assert
+        target: current_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: false
+      - step: Upload att_a to primary_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: primary_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        method: action_submit
+      - step: Find file_primary_again
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - primary_id
+            - "="
+            - "REC: primary_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: file_primary_again
+        expect_count: 1
+  - name: Line file - completion of a line follows its files
+    steps:
+      - step: Complete a line without files
+        action: write
+        target: current_line
+        as_user: uploader
+        values:
+          complete_ok: true
+      - step: Assert completed by hand
+        action: assert
+        target: current_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: true
+          has_file:
+            type: value
+            expected: false
+      - step: Remove the manual completion
+        action: write
+        target: current_line
+        as_user: uploader
+        values:
+          complete_ok: false
+      - step: Assert not completed
+        action: assert
+        target: current_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: false
+      - step: Complete again before adding a file
+        action: write
+        target: current_line
+        as_user: uploader
+        values:
+          complete_ok: true
+      - step: Upload att_a to current_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: current_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        method: action_submit
+      - step: Find file_a
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - current_id
+            - "="
+            - "REC: current_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: file_a
+        expect_count: 1
+      - step: Assert a draft file removes the completion
+        action: assert
+        target: current_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: false
+      - step: Verify file_a
+        action: call
+        target: file_a
+        method: action_verify
+        as_user: validator
+      - step: Upload att_b to current_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: current_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_b.id"]]]
+        method: action_submit
+      - step: Find file_b
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - current_id
+            - "="
+            - "REC: current_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_b.id"
+        save_as: file_b
+        expect_count: 1
+      - step: Assert mixed draft and verified is not completed
+        action: assert
+        target: current_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: false
+      - step: Delete the draft file
+        action: call
+        target: file_b
+        method: action_delete
+        as_user: uploader
+      - step: Assert completed once only verified files remain
+        action: assert
+        target: current_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: true
+      - step: Cancel the verification of file_a
+        action: call
+        target: file_a
+        method: action_unverify
+        as_user: validator
+      - step: Delete the last file
+        action: unlink
+        target: file_a
+        as_user: uploader
+      - step: Assert the line without files is not completed
+        action: assert
+        target: current_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: false
+          has_file:
+            type: value
+            expected: false
+      - step: Assert the attachment is kept
+        action: assert
+        target: att_a
+        asserts:
+          name:
+            type: value
+            expected: att_a.txt
+  - name: Line file - completion and attachments cannot be written by hand
+    steps:
+      - step: Write legacy attachments
+        action: write
+        target: primary_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        expect_error:
+          type: UserError
+          message_contains: no longer attached
+      - step: Create a line with legacy attachments
+        action: create
+        model: general_audit_ws_f5a3cee.detail_line
+        as_user: uploader
+        values:
+          detail_id: "REC: detail.id"
+          name: LF legacy line
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        expect_error:
+          type: UserError
+          message_contains: no longer attached
+      - step: Upload att_a to data_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: data_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        method: action_submit
+      - step: Find file_a
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - detail_line_id
+            - "="
+            - "REC: data_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: file_a
+        expect_count: 1
+      - step: Complete a line with files by hand
+        action: write
+        target: data_line
+        as_user: uploader
+        values:
+          complete_ok: true
+        expect_error:
+          type: UserError
+          message_contains: follows their verification
+      - step: Assert still not completed
+        action: assert
+        target: data_line
+        asserts:
+          complete_ok:
+            type: value
+            expected: false
+      - step: Write the state directly
+        action: write
+        target: file_a
+        as_user: validator
+        values:
+          state: verified
+        expect_error:
+          type: UserError
+          message_contains: managed by the system
+      - step: Write the verifier directly
+        action: write
+        target: file_a
+        as_user: validator
+        values:
+          verified_by_id: "REC: validator.id"
+        expect_error:
+          type: UserError
+          message_contains: managed by the system
+      - step: Move the file to another line
+        action: write
+        target: file_a
+        as_user: uploader
+        values:
+          primary_id: "REC: primary_line.id"
+        expect_error:
+          type: UserError
+          message_contains: managed by the system
+      - step: Create a file that is already verified
+        action: create
+        model: general_audit_ws_f5a3cee.line_file
+        as_user: uploader
+        values:
+          current_id: "REC: current_line.id"
+          attachment_id: "REC: att_b.id"
+          state: verified
+        expect_error:
+          type: UserError
+          message_contains: must be a draft
+      - step: Create a file without line
+        action: create
+        model: general_audit_ws_f5a3cee.line_file
+        values:
+          attachment_id: "REC: att_b.id"
+          name: Without line
+        expect_error:
+          type: ValidationError
+          message_contains: exactly one line
+      - step: Create a file on two lines
+        action: create
+        model: general_audit_ws_f5a3cee.line_file
+        values:
+          primary_id: "REC: primary_line.id"
+          current_id: "REC: current_line.id"
+          attachment_id: "REC: att_b.id"
+        expect_error:
+          type: ValidationError
+          message_contains: exactly one line
+      - step: Add the same attachment twice
+        action: create
+        model: general_audit_ws_f5a3cee.line_file
+        as_user: uploader
+        values:
+          detail_line_id: "REC: data_line.id"
+          attachment_id: "REC: att_a.id"
+        expect_error:
+          type: ValidationError
+          message_contains: already holds
+  - name: Line file - actions require a role and another verifier
+    steps:
+      - step: Upload att_a to primary_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: primary_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        method: action_submit
+      - step: Find file_a
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - primary_id
+            - "="
+            - "REC: primary_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: file_a
+        expect_count: 1
+      - step: User without access verifies
+        action: call
+        target: file_a
+        method: action_verify
+        as_user: outsider
+        expect_error:
+          type: AccessError
+      - step: Team member without role verifies
+        action: call
+        target: file_a
+        method: action_verify
+        as_user: uploader
+        expect_error:
+          type: AccessError
+          message_contains: neither a validator
+      - step: Upload att_b to current_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: current_line
+        as_user: validator
+        values:
+          attachment_ids: [[6, 0, ["REC: att_b.id"]]]
+        method: action_submit
+      - step: Find file_validator
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - current_id
+            - "="
+            - "REC: current_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_b.id"
+        save_as: file_validator
+        expect_count: 1
+      - step: Uploader verifies although another verifier exists
+        action: call
+        target: file_validator
+        method: action_verify
+        as_user: validator
+        expect_error:
+          type: UserError
+          message_contains: another verifier
+      - step: Assert still a draft
+        action: assert
+        target: file_validator
+        asserts:
+          state:
+            type: value
+            expected: draft
+      - step: Reviewer verifies
+        action: call
+        target: file_validator
+        method: action_verify
+        as_user: reviewer
+      - step: Assert verified by the reviewer
+        action: assert
+        target: file_validator
+        asserts:
+          state:
+            type: value
+            expected: verified
+          verified_by_id:
+            type: m2o
+            expected: "REC: reviewer"
+          self_verified:
+            type: value
+            expected: false
+      - step: Team member without role cancels
+        action: call
+        target: file_validator
+        method: action_unverify
+        as_user: uploader
+        expect_error:
+          type: AccessError
+          message_contains: neither a validator
+      - step: Cancel a draft file
+        action: call
+        target: file_a
+        method: action_unverify
+        as_user: validator
+        expect_error:
+          type: UserError
+          message_contains: Only a verified file
+      - step: Verify a verified file
+        action: call
+        target: file_validator
+        method: action_verify
+        as_user: validator
+        expect_error:
+          type: UserError
+          message_contains: Only a draft file
+  - name: Line file - a verified file cannot be deleted or overwritten
+    steps:
+      - step: Upload att_a to data_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: data_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        method: action_submit
+      - step: Find file_a
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - detail_line_id
+            - "="
+            - "REC: data_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: file_a
+        expect_count: 1
+      - step: Verify file_a
+        action: call
+        target: file_a
+        method: action_verify
+        as_user: validator
+      - step: Delete the verified file
+        action: unlink
+        target: file_a
+        as_user: uploader
+        expect_error:
+          type: UserError
+          message_contains: are verified
+      - step: Rename the verified file
+        action: write
+        target: file_a
+        as_user: uploader
+        values:
+          name: Other name
+        expect_error:
+          type: UserError
+          message_contains: locked
+      - step: Overwrite the content of the attachment
+        action: write
+        target: att_a
+        as_user: uploader
+        values:
+          datas: Y29udGVudC1i
+        expect_error:
+          type: UserError
+          message_contains: is verified
+      - step: Delete the attachment
+        action: unlink
+        target: att_a
+        as_user: uploader
+        expect_error:
+          type: UserError
+          message_contains: is verified
+      - step: Delete the data line
+        action: unlink
+        target: data_line
+        as_user: uploader
+        expect_error:
+          type: UserError
+          message_contains: are verified
+      - step: Delete the detail
+        action: unlink
+        target: detail
+        as_user: uploader
+        expect_error:
+          type: UserError
+          message_contains: are verified
+      - step: Delete the worksheet
+        action: unlink
+        target: worksheet
+        as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: are verified
+      - step: Assert the file is untouched
+        action: assert
+        target: file_a
+        asserts:
+          state:
+            type: value
+            expected: verified
+          name:
+            type: value
+            expected: att_a.txt
+      - step: Upload att_b to primary_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: primary_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_b.id"]]]
+        method: action_submit
+      - step: Find file_b
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - primary_id
+            - "="
+            - "REC: primary_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_b.id"
+        save_as: file_b
+        expect_count: 1
+      - step: Delete a line that only has a draft file
+        action: unlink
+        target: primary_line
+        as_user: uploader
+  - name: Line file - confirm is refused while a file is a draft
+    steps:
+      - step: Upload att_a to primary_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: primary_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        method: action_submit
+      - step: Find file_a
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - primary_id
+            - "="
+            - "REC: primary_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: file_a
+        expect_count: 1
+      - step: Upload att_b to data_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: data_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_b.id"]]]
+        method: action_submit
+      - step: Find file_b
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - detail_line_id
+            - "="
+            - "REC: data_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_b.id"
+        save_as: file_b
+        expect_count: 1
+      - step: Verify file_a
+        action: call
+        target: file_a
+        method: action_verify
+        as_user: validator
+      - step: Fill the conclusion
+        action: write
+        target: worksheet
+        as_user: base.user_admin
+        values:
+          conclusion_id: "REC: conclusion.id"
+          conclusion: All data received.
+      - step: Confirm with a draft file
+        action: call
+        target: worksheet
+        method: action_confirm
+        as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: att_b.txt
+      - step: Verify file_b
+        action: call
+        target: file_b
+        method: action_verify
+        as_user: validator
+      - step: Confirm
+        action: call
+        target: worksheet
+        method: action_confirm
+        as_user: base.user_admin
+      - step: Assert confirmed
+        action: assert
+        target: worksheet
+        asserts:
+          state:
+            type: value
+            expected: confirm
+      - step: Cancel verification outside On Progress
+        action: call
+        target: file_a
+        method: action_unverify
+        as_user: validator
+        expect_error:
+          type: UserError
+          message_contains: not On Progress
+      - step: Delete a line of the confirmed worksheet
+        action: unlink
+        target: primary_line
+        as_user: uploader
+        expect_error:
+          type: UserError
+          message_contains: are verified
+  - name: Line file - files cannot change before the worksheet is On Progress
+    steps:
+      - step: Create a draft worksheet
+        action: create
+        model: general_audit_ws_f5a3cee
+        save_as: draft_worksheet
+        as_user: base.user_admin
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type.id"
+      - step: Create a line of the draft worksheet
+        action: create
+        model: general_audit_ws_f5a3cee.current
+        save_as: draft_line
+        as_user: uploader
+        values:
+          worksheet_id: "REC: draft_worksheet.id"
+          description: LF draft worksheet line
+      - step: Add a file to the draft worksheet
+        action: create
+        model: general_audit_ws_f5a3cee.line_file
+        as_user: uploader
+        values:
+          current_id: "REC: draft_line.id"
+          attachment_id: "REC: att_a.id"
+        expect_error:
+          type: UserError
+          message_contains: not On Progress
+  - name: Line file - Populate keeps the lines that have files
+    steps:
+      - step: Get category
+        action: ref
+        xml_id: ssi_general_audit_worksheet_client_package.general_audit_data_collection_category_1_ffbc1f1d
+        save_as: category
+      - step: Create Current File master item
+        action: create
+        model: general_audit_data_collection
+        save_as: current_master
+        values:
+          name: LF current item
+          code: /
+          type: current_file
+          category_id: "REC: category.id"
+      - step: Create Primary master item
+        action: create
+        model: general_audit_data_collection
+        save_as: primary_master
+        values:
+          name: LF primary item
+          code: /
+          type: primary
+      - step: Populate
+        action: call
+        target: worksheet
+        method: action_populate_details
+        as_user: base.user_admin
+      - step: Find the populated Current File line
+        action: search
+        model: general_audit_ws_f5a3cee.current
+        domain:
+          - - worksheet_id
+            - "="
+            - "REC: worksheet.id"
+          - - data_collection_id
+            - "="
+            - "REC: current_master.id"
+        save_as: master_current_line
+        expect_count: 1
+      - step: Find the populated Primary line
+        action: search
+        model: general_audit_ws_f5a3cee.primary
+        domain:
+          - - worksheet_id
+            - "="
+            - "REC: worksheet.id"
+          - - data_collection_id
+            - "="
+            - "REC: primary_master.id"
+        save_as: master_primary_line
+        expect_count: 1
+      - step: Upload att_a to master_current_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: master_current_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        method: action_submit
+      - step: Find file_current
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - current_id
+            - "="
+            - "REC: master_current_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: file_current
+        expect_count: 1
+      - step: Upload att_b to master_primary_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: master_primary_line
+        as_user: uploader
+        values:
+          attachment_ids: [[6, 0, ["REC: att_b.id"]]]
+        method: action_submit
+      - step: Find file_primary
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - primary_id
+            - "="
+            - "REC: master_primary_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_b.id"
+        save_as: file_primary
+        expect_count: 1
+      - step: Archive the Current File master item
+        action: write
+        target: current_master
+        values:
+          active: false
+      - step: Archive the Primary master item
+        action: write
+        target: primary_master
+        values:
+          active: false
+      - step: Populate again
+        action: call
+        target: worksheet
+        method: action_populate_details
+        as_user: base.user_admin
+      - step: Assert the Current File line is kept
+        action: search
+        model: general_audit_ws_f5a3cee.current
+        domain:
+          - - id
+            - "="
+            - "REC: master_current_line.id"
+        save_as: kept_current
+        expect_count: 1
+      - step: Assert the Primary line is kept
+        action: search
+        model: general_audit_ws_f5a3cee.primary
+        domain:
+          - - id
+            - "="
+            - "REC: master_primary_line.id"
+        save_as: kept_primary
+        expect_count: 1
+  - name: Line file - the only verifier may verify the own upload
+    steps:
+      - step: Get the validator group
+        action: ref
+        xml_id: ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_validator_group
+        save_as: validator_group
+      - step: Leave one validator
+        action: write
+        target: validator_group
+        values:
+          users: [[6, 0, ["REC: validator.id"]]]
+      - step: Make the validator the reviewer of the audit
+        action: write
+        target: audit
+        values:
+          reviewer_id: "REC: validator.id"
+      - step: Make the validator the reviewer of the worksheet
+        action: write
+        target: worksheet
+        values:
+          reviewer_id: "REC: validator.id"
+      - step: Upload att_a to primary_line
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: primary_line
+        as_user: validator
+        values:
+          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+        method: action_submit
+      - step: Find file_a
+        action: search
+        model: general_audit_ws_f5a3cee.line_file
+        domain:
+          - - primary_id
+            - "="
+            - "REC: primary_line.id"
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: file_a
+        expect_count: 1
+      - step: The only verifier verifies the own file
+        action: call
+        target: file_a
+        method: action_verify
+        as_user: validator
+      - step: Assert self verified
+        action: assert
+        target: file_a
+        asserts:
+          state:
+            type: value
+            expected: verified
+          verified_by_id:
+            type: m2o
+            expected: "REC: validator"
+          self_verified:
+            type: value
+            expected: true

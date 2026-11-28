@@ -1,0 +1,36 @@
+# Verify — Data Collection Line File
+
+> **Module:** `ssi_general_audit_worksheet_client_package`\
+> **Model:** `general_audit_ws_f5a3cee.line_file`\
+> **Menu:** Risk Assessment > Client Assistance Package > Data Collection\
+> **Actor:** validator, or reviewer of the worksheet or of its General Audit\
+> **Inline Actions:** `action_download`
+
+## Pre-Condition
+
+- **Record:** The file is a **Draft** and the worksheet is **On Progress**.
+- **Access:** User may change the worksheet and is a member of group _Data Collection
+  (f5a3cee) — Validator_ or the reviewer of the worksheet or of its General Audit.
+
+## Flow
+
+1. Open the **Risk Assessment > Client Assistance Package > Data Collection** menu.
+2. Open the worksheet to work on.
+3. Open the line that holds the file: a **Client Assistance Package** line in the
+   **Primary** tab, a **Current File** line in the **Permanent/Current** tab, or, in the
+   **Details** tab, open the account type and then click its data line. **Files** lists
+   the files of the line.
+4. Check the document with the **Download** button of the file.
+5. Click the **Verify** button of the file.
+
+## Post-Condition
+
+- The file is **Verified**; **Verified By** and **Verified On** are filled.
+- The user who uploaded a file may verify it only when no other verifier is available;
+  the file is then marked **Self Verified**.
+- The file, its attachment and its line can no longer be deleted, and the attachment
+  cannot be overwritten.
+- The line is **Completed** once all of its files are verified. A **Details** line is
+  **Completed** once all of its data lines are completed.
+- The state belongs to the file of that line: another line that holds the same
+  attachment keeps its own state.

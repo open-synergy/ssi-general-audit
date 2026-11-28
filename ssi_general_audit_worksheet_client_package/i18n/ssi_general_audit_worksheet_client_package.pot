@@ -14,6 +14,40 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ir_attachment.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Change or delete an attachment\n"
+"Database ID: %s\n"
+"Problem: The file %s is verified on a Data Collection line\n"
+"Solution: Cancel the verification of the file first\n"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Confirm a Data Collection worksheet\n"
+"Database ID: %s\n"
+"Problem: These files are not verified yet:\n"
+"%s\n"
+"Solution: Verify or delete the files, then confirm the worksheet\n"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_file_owner_mixin.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Mark a Data Collection line as completed\n"
+"Database ID: %s\n"
+"Problem: Completed of a line with files follows their verification\n"
+"Solution: Verify the files of the line, or cancel their verification\n"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee.py:0
 #, python-format
 msgid ""
@@ -33,6 +67,50 @@ msgid ""
 "Database ID: %s\n"
 "Problem: Valid Until is before Valid From\n"
 "Solution: Set Valid Until on or after Valid From\n"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_file_owner_mixin.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Save a Data Collection line\n"
+"Database ID: %s\n"
+"Problem: Files are no longer attached to the line directly\n"
+"Solution: Use Upload Attachment to add files to the line\n"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Save a file of a Data Collection line\n"
+"Database ID: %s\n"
+"Problem: A file belongs to exactly one line\n"
+"Solution: Add the file from one line\n"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Save a file of a Data Collection line\n"
+"Database ID: %s\n"
+"Problem: The line already holds this attachment (%s)\n"
+"Solution: Use the existing file\n"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Verify a file of a Data Collection line\n"
+"Database ID: %s\n"
+"Problem: You are neither a validator nor a reviewer of this worksheet\n"
+"Solution: Ask a validator or the reviewer of the engagement\n"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -74,7 +152,20 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__worksheet_id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__worksheet_id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_reporting_timetable__worksheet_id
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__worksheet_id
 msgid "# Worksheet"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "A new file must be a draft without verification data"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "A verified file is locked"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -527,6 +618,14 @@ msgid ""
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Add a file to a Data Collection line"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:general_audit_data_collection,name:ssi_general_audit_worksheet_client_package.general_audit_data_collection_1132_66521ef9
 msgid "Adjusting & Reclassification Journal Entries (AJE/RJE)"
 msgstr ""
@@ -838,6 +937,11 @@ msgstr ""
 #. module: ssi_general_audit_worksheet_client_package
 #: model:general_audit_data_collection,name:ssi_general_audit_worksheet_client_package.general_audit_data_collection_1040_cc7cd416
 msgid "Assumptions used in applying tax credits or incentives."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__attachment_id
+msgid "Attached document."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -1646,6 +1750,11 @@ msgid "Can Start"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__action_access_ok
+msgid "Can Verify"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.client_permanent_file_item_action_view_form
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_attachment_upload_view_form
 msgid "Cancel"
@@ -1661,6 +1770,11 @@ msgid "Cancel Reason"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+msgid "Cancel Verification"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__cancel_ok
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__cancel_ok
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_d209914__cancel_ok
@@ -1670,6 +1784,25 @@ msgid ""
 "Cancel policy\n"
 "\n"
 "* If active user can see and execute 'Cancel' button"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Cancel the verification first"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Cancel the verification of a Data Collection file"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+msgid "Cancel the verification of this file?"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -1744,6 +1877,12 @@ msgstr ""
 msgid ""
 "Category used to classify this data collection item. Required unless the "
 "type is Primary."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Change the files while the worksheet is On Progress"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -2373,6 +2512,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__complete_ok
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__complete_ok
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin__complete_ok
 msgid "Completed"
 msgstr ""
 
@@ -2926,6 +3066,12 @@ msgid ""
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Create the draft, then use Verify"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item_action__create_uid
@@ -2948,6 +3094,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_reporting_timetable__create_uid
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -2974,6 +3121,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_reporting_timetable__create_date
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__create_date
 msgid "Created on"
 msgstr ""
 
@@ -3046,6 +3194,16 @@ msgstr ""
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__general_audit_data_collection__type__current_file
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
 msgid "Current File"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__current_id
+msgid "Current File Line"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__current_id
+msgid "Current File line of the file, if it belongs to one."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -3421,6 +3579,16 @@ msgid "Data Collection (f5a3cee) - File Line Mixin"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model,name:ssi_general_audit_worksheet_client_package.model_general_audit_ws_f5a3cee_file_owner_mixin
+msgid "Data Collection (f5a3cee) - File Owner Mixin"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model,name:ssi_general_audit_worksheet_client_package.model_general_audit_ws_f5a3cee_line_file
+msgid "Data Collection (f5a3cee) - Line File"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model,name:ssi_general_audit_worksheet_client_package.model_general_audit_ws_f5a3cee_permanent
 msgid "Data Collection (f5a3cee) - Permanent File"
 msgstr ""
@@ -3518,10 +3686,25 @@ msgid "Data Collection master item that this line refers to."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__worksheet_id
+msgid "Data Collection worksheet of the line."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.actions.act_window,name:ssi_general_audit_worksheet_client_package.general_audit_data_collection_action
 #: model:ir.ui.menu,name:ssi_general_audit_worksheet_client_package.general_audit_data_collection_menu
 #: model:ir.ui.menu,name:ssi_general_audit_worksheet_client_package.general_audit_data_collection_menu_root
 msgid "Data Collections"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__detail_line_id
+msgid "Data Line"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__detail_line_id
+msgid "Data line of an account type of the file, if it belongs to one."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -3621,6 +3804,28 @@ msgstr ""
 #. module: ssi_general_audit_worksheet_client_package
 #: model:general_audit_data_collection,name:ssi_general_audit_worksheet_client_package.general_audit_data_collection_590_a35bba66
 msgid "Deferred tax computation schedule"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+msgid "Delete"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Delete a Data Collection line or file"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Delete a file of a Data Collection line"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+msgid "Delete this file from the line?"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -4005,6 +4210,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_reporting_timetable__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_res_partner__display_name
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin__display_name
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -4093,6 +4300,13 @@ msgid ""
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__file_ids
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__file_ids
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__file_ids
+msgid "Documents of the line, each verified on its own."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:general_audit_data_collection,name:ssi_general_audit_worksheet_client_package.general_audit_data_collection_1159_a04d7e6b
 msgid "Dokumen pendukung"
 msgstr ""
@@ -4115,6 +4329,13 @@ msgid "Draft & Final Financial Statements with Footnotes"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__state
+msgid ""
+"Draft: waiting for verification. Verified: the document has been checked and"
+" is locked."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:general_audit_data_collection,name:ssi_general_audit_worksheet_client_package.general_audit_data_collection_703_09f63b26
 msgid ""
 "EPS impact: review diluted EPS calculation, ensuring conversion potential is"
@@ -4124,6 +4345,12 @@ msgstr ""
 #. module: ssi_general_audit_worksheet_client_package
 #: model:general_audit_data_collection,name:ssi_general_audit_worksheet_client_package.general_audit_data_collection_1108_3971f201
 msgid "ERP / Accounting Software Architecture"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Edit a file of a Data Collection line"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -4461,6 +4688,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__item_ids
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_attachment_upload_view_form
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__file_ids
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__file_ids
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__file_ids
 msgid "Files"
 msgstr ""
 
@@ -4469,8 +4699,8 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__attachment_ids
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__attachment_ids
 msgid ""
-"Files attached as supporting evidence. Only attachments linked to this "
-"worksheet can be selected."
+"Files linked to the line before files were verified one by one. Kept as "
+"source data only."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -5107,6 +5337,14 @@ msgid "HR policies (compensation, overtime, leave, benefits)."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__has_file
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__has_file
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin__has_file
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__has_file
+msgid "Has Files"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:general_audit_data_collection,name:ssi_general_audit_worksheet_client_package.general_audit_data_collection_1085_9095f194
 msgid "Hedge documentation"
 msgstr ""
@@ -5153,6 +5391,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_reporting_timetable__id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_ir_attachment__id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_res_partner__id
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin__id
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__id
 msgid "ID"
 msgstr ""
 
@@ -5806,6 +6046,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_reporting_timetable____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_ir_attachment____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_res_partner____last_update
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin____last_update
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file____last_update
 msgid "Last Modified on"
 msgstr ""
 
@@ -5832,6 +6074,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_reporting_timetable__write_uid
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -5858,6 +6101,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_reporting_timetable__write_date
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -5937,6 +6181,12 @@ msgstr ""
 #. module: ssi_general_audit_worksheet_client_package
 #: model:general_audit_data_collection,name:ssi_general_audit_worksheet_client_package.general_audit_data_collection_249_68a0c56e
 msgid "Lease register / lease schedule"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Leave the worksheet empty"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -6423,14 +6673,7 @@ msgid ""
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__complete_ok
-msgid "Mark as completed once the data has been collected and reviewed."
-msgstr ""
-
-#. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__complete_ok
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_line_mixin__complete_ok
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__complete_ok
 msgid ""
 "Mark as completed once the item described by this line has been received and"
 " reviewed."
@@ -6883,6 +7126,12 @@ msgid "Number of unread messages"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Only a verified file can be cancelled"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__operating_unit_id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__operating_unit_id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_d209914__operating_unit_id
@@ -7259,6 +7508,16 @@ msgstr ""
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__general_audit_data_collection__type__primary
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
 msgid "Primary"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__primary_id
+msgid "Primary Line"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__primary_id
+msgid "Primary line of the file, if it belongs to one."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -8540,6 +8799,12 @@ msgid "Select Journal Entry for Testing: Unusual journal-entry dates"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Select a verified file"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__conclusion_id
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__conclusion_id
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_d209914__conclusion_id
@@ -8599,6 +8864,16 @@ msgstr ""
 msgid ""
 "Service income / fees:o Contracts with customers, invoices, work completion "
 "certificates."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__complete_ok
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__complete_ok
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin__complete_ok
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__complete_ok
+msgid ""
+"Set automatically when the line has files: checked once all of them are "
+"verified. A line without files is marked by hand."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -8796,6 +9071,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_line_mixin__state
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__state
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__state
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__state
 msgid "State"
 msgstr ""
 
@@ -8807,6 +9083,11 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__state
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__state
 msgid "State of the parent worksheet."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__worksheet_state
+msgid "State of the worksheet of the line."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -9494,6 +9775,37 @@ msgid "Tests of Controls (ToC) Matrices"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__action_access_ok
+msgid "The current user may verify this file and cancel its verification."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__has_file
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__has_file
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin__has_file
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__has_file
+msgid "The line has files, so Completed follows their verification."
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "The worksheet is not On Progress"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "The worksheet is taken from the line"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "These files are verified: %s"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:general_audit_data_collection,name:ssi_general_audit_worksheet_client_package.general_audit_data_collection_735_dfd22c0f
 msgid "Third-party confirmations (derivative counterparties, custodians)."
 msgstr ""
@@ -9929,6 +10241,22 @@ msgid "Upload Attachment"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+msgid "Uploaded By"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+msgid "Uploaded On"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Use the Verify or Cancel Verification action"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:general_audit_data_collection,name:ssi_general_audit_worksheet_client_package.general_audit_data_collection_953_571df9b5
 msgid ""
 "Useful life estimates for each asset class (with supporting rationale)."
@@ -9967,6 +10295,13 @@ msgid ""
 "User that responsible to review document\n"
 "\n"
 "* Unless it configured to approve reviewer does not equal to approver"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__verified_by_id
+msgid ""
+"User who verified the document. Empty on files completed before verification"
+" per file existed."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
@@ -10076,6 +10411,13 @@ msgid ""
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Verify a file of a Data Collection line"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_ws_abd82ed_viewer_group
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_ws_b5e3d9f_viewer_group
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_ws_d209914_viewer_group
@@ -10165,6 +10507,11 @@ msgid ""
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__worksheet_state
+msgid "Worksheet Status"
+msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__parent_type_id
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__parent_type_id
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_d209914__parent_type_id
@@ -10191,6 +10538,7 @@ msgstr ""
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
 #, python-format
 msgid ""
 "\n"
@@ -10280,6 +10628,7 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
 #, python-format
 msgid "Ask another verifier to verify the file"
 msgstr ""
@@ -10298,6 +10647,7 @@ msgstr ""
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model,name:ssi_general_audit_worksheet_client_package.model_ir_attachment
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__attachment_id
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__attachment_id
 msgid "Attachment"
 msgstr ""
 
@@ -10417,6 +10767,7 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__verified_date
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__verified_date
 msgid "Date and time of the verification."
 msgstr ""
 
@@ -10438,6 +10789,7 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__client_permanent_file_item__state__draft
+#: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__general_audit_ws_f5a3cee_line_file__state__draft
 msgid "Draft"
 msgstr ""
 
@@ -10456,6 +10808,7 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__name
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__name
 msgid "File Name"
 msgstr ""
 
@@ -10503,11 +10856,13 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__name
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__name
 msgid "Name of the document. Taken from the attachment when empty."
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
 #, python-format
 msgid "Only a draft file can be verified"
 msgstr ""
@@ -10598,6 +10953,7 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
 #, python-format
 msgid "Select a draft file"
 msgstr ""
@@ -10616,6 +10972,7 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__self_verified
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__self_verified
 msgid "Self Verified"
 msgstr ""
 
@@ -10682,6 +11039,7 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__self_verified
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__self_verified
 msgid ""
 "The uploader verified the document because no other verifier was available."
 msgstr ""
@@ -10689,6 +11047,7 @@ msgstr ""
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
 #, python-format
 msgid "These fields are managed by the system: %s"
 msgstr ""
@@ -10760,16 +11119,19 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__client_permanent_file_item__state__verified
+#: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__general_audit_ws_f5a3cee_line_file__state__verified
 msgid "Verified"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__verified_by_id
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__verified_by_id
 msgid "Verified By"
 msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__verified_date
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__verified_date
 msgid "Verified On"
 msgstr ""
 
@@ -10845,6 +11207,7 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
 #, python-format
 msgid "You uploaded this file and another verifier is available"
 msgstr ""

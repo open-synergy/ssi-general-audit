@@ -67,6 +67,16 @@ class GeneralAuditWSf5a3ceeDetail(models.Model):
         help="State of the parent worksheet.",
     )
 
+    def unlink(self):
+        """Refuse to delete a detail whose data lines hold a verified file.
+
+        :return: result of the parent ``unlink``
+        :rtype: bool
+        :raises UserError: if one of the data lines has a verified file
+        """
+        self.sudo().mapped("line_ids.file_ids")._check_no_verified_file()
+        return super().unlink()
+
     @api.depends("line_ids")
     def _compute_line_count(self):
         """Count the data lines of the detail."""

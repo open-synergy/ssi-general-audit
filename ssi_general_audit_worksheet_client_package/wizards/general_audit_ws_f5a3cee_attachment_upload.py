@@ -10,8 +10,8 @@ class GeneralAuditWSf5a3ceeAttachmentUpload(models.TransientModel):
     """Upload files to a line of the Data Collection worksheet (f5a3cee).
 
     Opened from a button in the list of a data line, a Permanent File line,
-    a Current File line or a Primary line.  Uploaded files are linked to the
-    line and, through the attachment mixin, to the worksheet record itself.
+    a Current File line or a Primary line.  Each uploaded file becomes a draft
+    file of the line and is linked to the worksheet record itself.
 
     On a Permanent File line each file becomes a draft document of the
     repository of the client instead, valid from the first day of the audit
@@ -57,8 +57,8 @@ class GeneralAuditWSf5a3ceeAttachmentUpload(models.TransientModel):
         """Add the uploaded files to the line.
 
         On a Permanent File line the files are added to its repository as
-        drafts.  On any other line they are linked to the line, and the
-        attachment mixin binds them to the worksheet record.
+        drafts.  On any other line each file becomes a draft file of the
+        line; a file the line already holds is skipped.
 
         :return: action closing the wizard
         :rtype: dict
@@ -70,8 +70,28 @@ class GeneralAuditWSf5a3ceeAttachmentUpload(models.TransientModel):
         if line._name == "general_audit_ws_f5a3cee.permanent":
             self._upload_to_repository(line)
         else:
-            line.write({"attachment_ids": [(4, att.id) for att in self.attachment_ids]})
+            self._upload_to_line(line)
         return {"type": "ir.actions.act_window_close"}
+
+    def _upload_to_line(self, line):
+        """Create one draft file per uploaded file on a line.
+
+        The files are created as the current user, so only a user who may
+        change the worksheet can add them.
+
+        :param line: Primary, Current File or data line
+        """
+        self.ensure_one()
+        line.check_access_rights("write")
+        line.check_access_rule("write")
+        existing = line.sudo().file_ids.mapped("attachment_id")
+        vals_list = [
+            {line._file_inverse_name: line.id, "attachment_id": attachment.id}
+            for attachment in self.attachment_ids
+            if attachment.id not in existing.ids
+        ]
+        if vals_list:
+            self.env["general_audit_ws_f5a3cee.line_file"].create(vals_list)
 
     def _upload_to_repository(self, line):
         """Create one draft document per uploaded file in the repository.

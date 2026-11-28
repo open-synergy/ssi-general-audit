@@ -13,8 +13,9 @@ _LOCKED_KEYS = _CONTENT_KEYS | {"res_model", "res_id"}
 
 class IrAttachment(models.Model):
     # Extension of the attachment: the files of verified or archived Permanent
-    # File items cannot be deleted or overwritten, and the checksum kept on an
-    # item follows the content of its attachment.
+    # File items, and the files verified on a Data Collection line, cannot be
+    # deleted or overwritten, and the checksum kept on an item follows the
+    # content of its attachment.
 
     _name = "ir.attachment"
     _inherit = [
@@ -32,19 +33,21 @@ class IrAttachment(models.Model):
         keys = set(vals)
         if keys & _LOCKED_KEYS:
             self._check_permanent_file_lock()
+            self._check_line_file_lock()
         result = super().write(vals)
         if keys & _CONTENT_KEYS:
             self._sync_permanent_file_checksum()
         return result
 
     def unlink(self):
-        """Refuse to delete the files of locked Permanent File items.
+        """Refuse to delete locked Permanent File and line files.
 
         :return: result of the parent ``unlink``
         :rtype: bool
         :raises UserError: if an attachment is locked
         """
         self._check_permanent_file_lock()
+        self._check_line_file_lock()
         return super().unlink()
 
     def _check_permanent_file_lock(self):
@@ -71,6 +74,35 @@ Solution: Replace or void the item instead of changing its file
 """
                 )
                 % (item.attachment_id.id, problem % item.name)
+            )
+            raise UserError(error_message)
+
+    def _check_line_file_lock(self):
+        """Refuse a change on attachments verified on a Data Collection line.
+
+        :raises UserError: if one of the attachments is locked
+        """
+        if not self:
+            return
+        item = (
+            self.env["general_audit_ws_f5a3cee.line_file"]
+            .sudo()
+            .search(
+                [("attachment_id", "in", self.ids), ("state", "=", "verified")],
+                limit=1,
+            )
+        )
+        if item:
+            error_message = (
+                _(
+                    """
+Context: Change or delete an attachment
+Database ID: %s
+Problem: The file %s is verified on a Data Collection line
+Solution: Cancel the verification of the file first
+"""
+                )
+                % (item.attachment_id.id, item.name)
             )
             raise UserError(error_message)
 

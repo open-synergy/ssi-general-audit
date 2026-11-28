@@ -25,10 +25,13 @@
    **Permanent/Current** and **Details**, in that order.
 5. Click a line in **Details** to open it and review the data requested for that account
    type.
-6. To attach files to a data line, click the **Upload Attachment** button at the end of
-   the line, choose the files and click **Submit**. The files are added to the line and
-   kept as attachments of the worksheet. The button is shown for saved lines while the
-   status is **On Progress**.
+6. To add files to a data line, click the **Upload Attachment** button at the end of the
+   line, choose the files and click **Submit**. Each file is added to the line as a
+   **Draft** file and kept as an attachment of the worksheet. The button is shown for
+   saved lines while the status is **On Progress**. Click the data line to open it:
+   **Files** lists its files, each with **Download**, **Verify**, **Cancel
+   Verification** and **Delete**. **Verify** and **Cancel Verification** are shown to
+   users who may verify the files of the worksheet.
 7. Open the **Permanent/Current** tab to review the data that is not tied to an account
    type, listed under **Permanent File** and **Current File**. A **Permanent File** line
    shows the documents of the client in **Files**. To add a **Permanent File** line
@@ -47,9 +50,10 @@
    - Documents of other periods are listed in \*\*Configuration > Standard & Regulation
      > Data Collections > Permanent File Repository\*\*, for users of the group _Client
      > Permanent File_.
-9. Open the **Primary** tab to review **Client Assistance Package**. For each line, fill
-   in **Date**, attach files with the **Upload Attachment** button and switch
-   **Completed** on once the item has been received.
+9. Open the **Primary** tab to review **Client Assistance Package**. For each line,
+   click it and fill in **Date**, and add files with the **Upload Attachment** button.
+   **Current File** lines work the same way. A line with files is completed by verifying
+   them; switch **Completed** on by hand only for an item received without a file.
 
 ## Post-Condition
 
@@ -58,27 +62,33 @@
   removed. The list shows the account type only.
 - Opening a **Details** line shows one data line for every active master item of type
   **Account Type** with that account type. The name is filled from the master item;
-  Date, attachments and completion are filled in on these data lines. You can also add a
-  line yourself by typing its name. Data lines without a master item are kept.
+  Date, files and completion are filled in on these data lines. You can also add a line
+  yourself by typing its name. Data lines without a master item are kept.
 - A **Details** line is marked **Completed** automatically once all of its data lines
   are completed.
+- A data line, a **Current File** line and a **Client Assistance Package** line with
+  files is **Completed** automatically once all of its files are verified, and
+  **Completed** cannot be changed by hand. A line without files is marked by hand.
+  Deleting the last file of a line switches **Completed** off.
+- Confirming the worksheet is refused while a file of one of these lines is a **Draft**;
+  the message names the files. A line with a verified file cannot be deleted.
 - The **Primary** tab holds **Client Assistance Package** above **Reporting Timetable to
   be Followed by the Entity**.
-- **Client Assistance Package** has the columns **Code**, **Name**, **Date**,
-  **Attachments** and **Completed**, one line for every active master item of type
-  **Primary**. An empty **Name** is filled from the master item. Lines you added
-  yourself are kept. The list can be edited while the status is **On Progress**.
+- **Client Assistance Package** has the columns **Code**, **Name**, **Date**, **Files**
+  and **Completed**, one line for every active master item of type **Primary**. An empty
+  **Name** is filled from the master item. Lines you added yourself are kept. While the
+  status is **On Progress**, click a line to open and edit it.
 - **Reporting Timetable to be Followed by the Entity** is a list with **Description**
   and **Date** that you fill in yourself while the status is **On Progress**. Populate
   does not change it.
 - The **Permanent/Current** tab holds the **Permanent File** list above the **Current
-  File** list. **Current File** has the same columns as the data lines. **Permanent
-  File** has the column **Files** instead of **Attachments**. **Current File** has one
-  line for every active master item of its own type. **Permanent File** has one line for
-  every active master item of its own type whose validity period (**Valid From** to
-  **Valid Until**, limits included, empty meaning unlimited) overlaps the audit period.
-  Items of type **Primary** are not added to them. **Current File** lines you added
-  without a Data Collection item are kept.
+  File** list. **Current File** has the same columns as the data lines. **Files** of a
+  **Permanent File** line lists the repository documents of the client. **Current File**
+  has one line for every active master item of its own type. **Permanent File** has one
+  line for every active master item of its own type whose validity period (**Valid
+  From** to **Valid Until**, limits included, empty meaning unlimited) overlaps the
+  audit period. Items of type **Primary** are not added to them. **Current File** lines
+  you added without a Data Collection item are kept.
 - Every **Permanent File** line requires a Data Collection item of type **Permanent
   File** and has no attachments of its own. **Files** lists the documents of the client
   that are not void and whose validity period overlaps the audit period, so documents
@@ -91,10 +101,10 @@
   restarting the worksheet removes the archive and records the removed list in the
   chatter; cancelling keeps it. A document voided later stays listed with the mark
   **(Void)**.
-- Lines you already filled in (date, attachments, completion) are not changed.
+- Lines you already filled in (date, files, completion) are not changed.
 - Data lines, **Current File** lines and **Client Assistance Package** lines whose
   master item was deactivated or changed to a type that no longer belongs there are
-  removed.
+  removed. A line that has files is always kept.
 - A **Permanent File** line whose master item was deactivated, changed to another type
   or is not valid for the audit period is removed only when it is empty. A line that is
   **Completed**, has attachments or shows documents is always kept.

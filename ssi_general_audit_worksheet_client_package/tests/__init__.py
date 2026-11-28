@@ -8,6 +8,8 @@ from . import test_data_collection
 from . import test_migration_14_0_1_7_0
 from . import test_migration_14_0_1_9_0
 from . import test_migration_14_0_1_14_0
+from . import test_migration_14_0_1_15_0
+from . import test_line_file
 from . import test_ws_checklist
 from . import test_permanent_file
 from . import test_permanent_file_access
@@ -21,3 +23,4 @@ from . import test_ui_general_audit_ws_f5a3cee
 from . import test_ui_general_audit_ws_b5e3d9f
 from . import test_ui_general_audit_ws_d209914
 from . import test_ui_client_permanent_file_item
+from . import test_ui_general_audit_ws_f5a3cee_line_file

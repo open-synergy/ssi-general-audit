@@ -934,6 +934,12 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
       - step: "Create orphan attachment att_a"
         action: "create"
         model: "ir.attachment"
@@ -959,12 +965,13 @@ scenarios:
         values:
           detail_id: "REC: detail.id"
           name: "Manual data"
-      - step: "Add the orphan attachment to the detail line"
-        action: "write"
-        target: "detail_line"
+      - step: "Add the orphan attachment as a file of the data line"
+        action: "create"
+        model: "general_audit_ws_f5a3cee.line_file"
         as_user: "base.user_admin"
         values:
-          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+          detail_line_id: "REC: detail_line.id"
+          attachment_id: "REC: att_a.id"
 
       - step: "Assert att_a is bound to the worksheet"
         action: "assert"
@@ -991,6 +998,12 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
       - step: "Create orphan attachment att_b"
         action: "create"
         model: "ir.attachment"
@@ -1016,7 +1029,13 @@ scenarios:
         values:
           detail_id: "REC: detail.id"
           name: "Manual data"
-          attachment_ids: [[6, 0, ["REC: att_b.id"]]]
+      - step: "Add the orphan attachment as a file of the new data line"
+        action: "create"
+        model: "general_audit_ws_f5a3cee.line_file"
+        as_user: "base.user_admin"
+        values:
+          detail_line_id: "REC: detail_line.id"
+          attachment_id: "REC: att_b.id"
       - step: "Assert att_b is bound to the worksheet"
         action: "assert"
         target: "att_b"
@@ -1042,6 +1061,12 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
       - step: "Create orphan attachment att_c"
         action: "create"
         model: "ir.attachment"
@@ -1059,12 +1084,13 @@ scenarios:
         values:
           worksheet_id: "REC: worksheet.id"
           description: "Draft report"
-      - step: "Add the orphan attachment to the Current File row"
-        action: "write"
-        target: "current_line"
+      - step: "Add the orphan attachment as a file of the Current File row"
+        action: "create"
+        model: "general_audit_ws_f5a3cee.line_file"
         as_user: "base.user_admin"
         values:
-          attachment_ids: [[6, 0, ["REC: att_c.id"]]]
+          current_id: "REC: current_line.id"
+          attachment_id: "REC: att_c.id"
 
       - step: "Assert att_c is bound to the worksheet"
         action: "assert"
@@ -1091,6 +1117,12 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
       - step: "Create orphan attachment att_d"
         action: "create"
         model: "ir.attachment"
@@ -1108,7 +1140,13 @@ scenarios:
         values:
           worksheet_id: "REC: worksheet.id"
           description: "Draft report"
-          attachment_ids: [[6, 0, ["REC: att_d.id"]]]
+      - step: "Add the orphan attachment as a file of the new Current File line"
+        action: "create"
+        model: "general_audit_ws_f5a3cee.line_file"
+        as_user: "base.user_admin"
+        values:
+          current_id: "REC: current_line.id"
+          attachment_id: "REC: att_d.id"
       - step: "Assert att_d is bound to the worksheet"
         action: "assert"
         target: "att_d"
@@ -1133,6 +1171,12 @@ scenarios:
         values:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
+
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
 
       - step: "Create partner owning an attachment"
         action: "create"
@@ -1170,7 +1214,6 @@ scenarios:
         values:
           detail_id: "REC: detail.id"
           name: "Manual data"
-          attachment_ids: [[6, 0, ["REC: att_owned.id"]]]
       - step: "Create a Current File line"
         action: "create"
         model: "general_audit_ws_f5a3cee.current"
@@ -1179,7 +1222,20 @@ scenarios:
         values:
           worksheet_id: "REC: worksheet.id"
           description: "Draft report"
-          attachment_ids: [[6, 0, ["REC: att_owned.id"]]]
+      - step: "Add the owned attachment to the data line"
+        action: "create"
+        model: "general_audit_ws_f5a3cee.line_file"
+        as_user: "base.user_admin"
+        values:
+          detail_line_id: "REC: detail_line.id"
+          attachment_id: "REC: att_owned.id"
+      - step: "Add the owned attachment to the Current File line"
+        action: "create"
+        model: "general_audit_ws_f5a3cee.line_file"
+        as_user: "base.user_admin"
+        values:
+          current_id: "REC: current_line.id"
+          attachment_id: "REC: att_owned.id"
       - step: "Assert the attachment kept its original model"
         action: "assert"
         target: "att_owned"
@@ -1747,6 +1803,12 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
       - step: "Create a detail"
         action: "create"
         model: "general_audit_ws_f5a3cee.detail"
@@ -1869,6 +1931,12 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
       - step: "Create a Current File line"
         action: "create"
         model: "general_audit_ws_f5a3cee.current"
@@ -1898,14 +1966,14 @@ scenarios:
         method: "action_submit"
 
       - step: "Assert the file is attached to the Current File line"
-        action: "assert"
-        target: "current_line"
-        asserts:
-          attachment_ids:
-            type: "m2m"
-            check: "exact"
-            expected_records:
-              - "REC: att_current"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.line_file"
+        domain:
+          - ["current_id", "=", "REC: current_line.id"]
+          - ["attachment_id", "=", "REC: att_current.id"]
+          - ["state", "=", "draft"]
+        save_as: "line_file"
+        expect_count: 1
 
       - step: "Assert the file is bound to the worksheet record"
         action: "assert"
@@ -2324,6 +2392,12 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
       - step: "Create a Primary line"
         action: "create"
         model: "general_audit_ws_f5a3cee.primary"
@@ -2353,14 +2427,14 @@ scenarios:
         method: "action_submit"
 
       - step: "Assert the file is attached to the Primary line"
-        action: "assert"
-        target: "primary_line"
-        asserts:
-          attachment_ids:
-            type: "m2m"
-            check: "exact"
-            expected_records:
-              - "REC: att_primary"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.line_file"
+        domain:
+          - ["primary_id", "=", "REC: primary_line.id"]
+          - ["attachment_id", "=", "REC: att_primary.id"]
+          - ["state", "=", "draft"]
+        save_as: "line_file"
+        expect_count: 1
 
       - step: "Assert the file is bound to the worksheet record"
         action: "assert"

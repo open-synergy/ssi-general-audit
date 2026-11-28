@@ -28,6 +28,11 @@ class GeneralAuditWSf5a3cee(models.Model):
     data requests and ensures no account type is overlooked before fieldwork
     begins.
 
+    Primary, Current File and data lines hold their documents one record per
+    file, verified one by one.  Confirming is refused while one of those files
+    is a draft, and neither a line nor the worksheet that holds a verified file
+    can be deleted.
+
     Permanent File lines with a master item show the files of the repository
     of the client.  Confirming is refused while one of those files is a
     draft; it keeps the list of files and the completion of every such line.
@@ -93,6 +98,18 @@ class GeneralAuditWSf5a3cee(models.Model):
             "manually by the user."
         ),
     )
+
+    def unlink(self):
+        """Refuse to delete a worksheet that holds a verified file.
+
+        :return: result of the parent ``unlink``
+        :rtype: bool
+        :raises UserError: if one of the lines has a verified file
+        """
+        self.env["general_audit_ws_f5a3cee.line_file"].sudo().search(
+            [("worksheet_id", "in", self.ids)]
+        )._check_no_verified_file()
+        return super().unlink()
 
     def _create_details_data(self, mapping):
         self.ensure_one()
@@ -164,7 +181,10 @@ Solution: Populate the worksheet while its status is On Progress
                     mapping[acc_type.id].write(self._update_details_data(acc_type))
 
             for chk in self.detail_ids:
-                if chk.account_client_type_id.id not in acc_mapping_type_ids.ids:
+                if (
+                    chk.account_client_type_id.id not in acc_mapping_type_ids.ids
+                    and not chk.sudo().line_ids.file_ids
+                ):
                     chk.unlink()
 
     def _populate_detail_lines(self):
@@ -172,7 +192,7 @@ Solution: Populate the worksheet while its status is On Progress
 
         A line is kept when its master is still active, of type
         ``account_type`` and of the detail's account type.  Lines without a
-        master are never touched.
+        master and lines with files are never deleted.
         """
         self.ensure_one()
         Master = self.env["general_audit_data_collection"]
@@ -200,6 +220,7 @@ Solution: Populate the worksheet while its status is On Progress
             obsolete = detail.line_ids.filtered(
                 lambda line: line.data_collection_id
                 and line.data_collection_id not in masters
+                and not line.sudo().file_ids
             )
             obsolete.unlink()
 
@@ -261,7 +282,7 @@ Solution: Populate the worksheet while its status is On Progress
         """Sync the Primary lines with the Primary master items.
 
         Only active master items of type Primary are used.  Lines without
-        a master item are never touched.
+        a master item and lines with files are never deleted.
         """
         self.ensure_one()
         Master = self.env["general_audit_data_collection"]
@@ -282,6 +303,7 @@ Solution: Populate the worksheet while its status is On Progress
         self.primary_ids.filtered(
             lambda line: line.data_collection_id
             and line.data_collection_id not in masters
+            and not line.sudo().file_ids
         ).unlink()
 
     @ssi_decorator.pre_confirm_check()
@@ -308,6 +330,44 @@ Database ID: %s
 Problem: These Permanent File documents are not verified yet:
 %s
 Solution: Verify or void the documents, then confirm the worksheet
+"""
+                )
+                % (self.id, "\n".join(names))
+            )
+            raise UserError(error_message)
+
+    @ssi_decorator.pre_confirm_check()
+    def _20_check_draft_line_files(self):
+        """Refuse to confirm while a file of a line is a draft.
+
+        :raises UserError: naming the draft files of the Primary, Current
+            File and data lines
+        """
+        self.ensure_one()
+        drafts = (
+            self.env["general_audit_ws_f5a3cee.line_file"]
+            .sudo()
+            .search([("worksheet_id", "=", self.id), ("state", "=", "draft")])
+        )
+        if drafts:
+            names = [
+                "- %s: %s"
+                % (
+                    item.detail_line_id.name
+                    or item.primary_id.description
+                    or item.current_id.description,
+                    item.name,
+                )
+                for item in drafts
+            ]
+            error_message = (
+                _(
+                    """
+Context: Confirm a Data Collection worksheet
+Database ID: %s
+Problem: These files are not verified yet:
+%s
+Solution: Verify or delete the files, then confirm the worksheet
 """
                 )
                 % (self.id, "\n".join(names))

@@ -17,6 +17,56 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ir_attachment.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Change or delete an attachment\n"
+"Database ID: %s\n"
+"Problem: The file %s is verified on a Data Collection line\n"
+"Solution: Cancel the verification of the file first\n"
+msgstr ""
+"\n"
+"Konteks: Mengubah atau menghapus lampiran\n"
+"ID Database: %s\n"
+"Masalah: Berkas %s sudah terverifikasi pada baris Data Collection\n"
+"Solusi: Batalkan verifikasi berkas terlebih dahulu\n"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Confirm a Data Collection worksheet\n"
+"Database ID: %s\n"
+"Problem: These files are not verified yet:\n"
+"%s\n"
+"Solution: Verify or delete the files, then confirm the worksheet\n"
+msgstr ""
+"\n"
+"Konteks: Mengonfirmasi kertas kerja Data Collection\n"
+"ID Database: %s\n"
+"Masalah: Berkas berikut belum diverifikasi:\n"
+"%s\n"
+"Solusi: Verifikasi atau hapus berkas, lalu konfirmasi kertas kerja\n"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_file_owner_mixin.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Mark a Data Collection line as completed\n"
+"Database ID: %s\n"
+"Problem: Completed of a line with files follows their verification\n"
+"Solution: Verify the files of the line, or cancel their verification\n"
+msgstr ""
+"\n"
+"Konteks: Menandai baris Data Collection sebagai selesai\n"
+"ID Database: %s\n"
+"Masalah: Selesai pada baris yang memiliki berkas mengikuti verifikasinya\n"
+"Solusi: Verifikasi berkas baris, atau batalkan verifikasinya\n"
+
+#. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee.py:0
 #, python-format
 msgid ""
@@ -47,6 +97,70 @@ msgstr ""
 "ID Database: %s\n"
 "Masalah: Valid Until mendahului Valid From\n"
 "Solusi: Isi Valid Until pada atau setelah Valid From\n"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_file_owner_mixin.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Save a Data Collection line\n"
+"Database ID: %s\n"
+"Problem: Files are no longer attached to the line directly\n"
+"Solution: Use Upload Attachment to add files to the line\n"
+msgstr ""
+"\n"
+"Konteks: Menyimpan baris Data Collection\n"
+"ID Database: %s\n"
+"Masalah: Berkas tidak lagi dilampirkan langsung pada baris\n"
+"Solusi: Gunakan Unggah Lampiran untuk menambahkan berkas pada baris\n"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Save a file of a Data Collection line\n"
+"Database ID: %s\n"
+"Problem: A file belongs to exactly one line\n"
+"Solution: Add the file from one line\n"
+msgstr ""
+"\n"
+"Konteks: Menyimpan berkas baris Data Collection\n"
+"ID Database: %s\n"
+"Masalah: Satu berkas hanya dimiliki tepat satu baris\n"
+"Solusi: Tambahkan berkas dari satu baris\n"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Save a file of a Data Collection line\n"
+"Database ID: %s\n"
+"Problem: The line already holds this attachment (%s)\n"
+"Solution: Use the existing file\n"
+msgstr ""
+"\n"
+"Konteks: Menyimpan berkas baris Data Collection\n"
+"ID Database: %s\n"
+"Masalah: Baris sudah memuat lampiran ini (%s)\n"
+"Solusi: Gunakan berkas yang sudah ada\n"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Verify a file of a Data Collection line\n"
+"Database ID: %s\n"
+"Problem: You are neither a validator nor a reviewer of this worksheet\n"
+"Solution: Ask a validator or the reviewer of the engagement\n"
+msgstr ""
+"\n"
+"Konteks: Memverifikasi berkas baris Data Collection\n"
+"ID Database: %s\n"
+"Masalah: Anda bukan validator maupun reviewer kertas kerja ini\n"
+"Solusi: Minta validator atau reviewer penugasan\n"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__name
@@ -82,8 +196,21 @@ msgstr "No. Audit Umum"
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__worksheet_id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__worksheet_id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__worksheet_id
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__worksheet_id
 msgid "# Worksheet"
 msgstr "No. Lembar Kerja"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "A new file must be a draft without verification data"
+msgstr "Berkas baru harus berstatus draf tanpa data verifikasi"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "A verified file is locked"
+msgstr "Berkas terverifikasi terkunci"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__account_type_set_id
@@ -284,6 +411,14 @@ msgid "Activity Type Icon"
 msgstr "Ikon Jenis Aktivitas"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Add a file to a Data Collection line"
+msgstr "Menambahkan berkas pada baris Data Collection"
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_ws_abd82ed_all_group
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_ws_b5e3d9f_all_group
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_ws_d209914_all_group
@@ -391,6 +526,11 @@ msgstr "Disetujui"
 #: model:general_audit_ws_e301171.item,name:ssi_general_audit_worksheet_client_package.general_audit_ws_e301171_item_8_4ac828a1
 msgid "Assess Journal Entries"
 msgstr "Menilai Entri Jurnal"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__attachment_id
+msgid "Attached document."
+msgstr "Dokumen terlampir."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__message_attachment_count
@@ -536,6 +676,11 @@ msgid "Can Start"
 msgstr "Dapat Memulai"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__action_access_ok
+msgid "Can Verify"
+msgstr "Dapat Memverifikasi"
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__cancel_reason_id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__cancel_reason_id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_d209914__cancel_reason_id
@@ -543,6 +688,11 @@ msgstr "Dapat Memulai"
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee__cancel_reason_id
 msgid "Cancel Reason"
 msgstr "Alasan Pembatalan"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+msgid "Cancel Verification"
+msgstr "Batalkan Verifikasi"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__cancel_ok
@@ -558,6 +708,31 @@ msgstr ""
 "Kebijakan pembatalan\n"
 "\n"
 "* Jika pengguna aktif dapat melihat dan menjalankan tombol 'Batalkan'"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Cancel the verification first"
+msgstr "Batalkan verifikasi terlebih dahulu"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Cancel the verification of a Data Collection file"
+msgstr "Membatalkan verifikasi berkas Data Collection"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+msgid "Cancel the verification of this file?"
+msgstr "Batalkan verifikasi berkas ini?"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Change the files while the worksheet is On Progress"
+msgstr "Ubah berkas saat kertas kerja berstatus On Progress"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__decimal_separator
@@ -748,6 +923,7 @@ msgstr "Selesaikan prosedur audit untuk Entri Jurnal yang Dipilih"
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__complete_ok
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__complete_ok
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin__complete_ok
 msgid "Completed"
 msgstr "Selesai"
 
@@ -794,6 +970,12 @@ msgstr ""
 "* Jika pengguna aktif dapat melihat dan menjalankan tombol 'Konfirmasi'"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Create the draft, then use Verify"
+msgstr "Buat draf, lalu gunakan Verifikasi"
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed_checklist__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed_item__create_uid
@@ -816,6 +998,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_data_collection_category__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_attachment_upload__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__create_uid
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__create_uid
 msgid "Created by"
 msgstr "Dibuat oleh"
 
@@ -842,6 +1025,7 @@ msgstr "Dibuat oleh"
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_data_collection_category__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_attachment_upload__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__create_date
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__create_date
 msgid "Created on"
 msgstr "Dibuat pada"
 
@@ -881,6 +1065,16 @@ msgid "Current"
 msgstr "Saat Ini"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__current_id
+msgid "Current File Line"
+msgstr "Baris Current File"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__current_id
+msgid "Current File line of the file, if it belongs to one."
+msgstr "Baris Current File dari berkas, jika ada."
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:general_audit_worksheet_type,name:ssi_general_audit_worksheet_client_package.worksheet_type_f5a3cee
 #: model:ir.actions.act_window,name:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_action
 #: model:ir.ui.menu,name:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_menu
@@ -905,6 +1099,16 @@ msgid "Data Collection (f5a3cee) - Details"
 msgstr "Pengumpulan Data (f5a3cee) - Detail"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model,name:ssi_general_audit_worksheet_client_package.model_general_audit_ws_f5a3cee_file_owner_mixin
+msgid "Data Collection (f5a3cee) - File Owner Mixin"
+msgstr "Data Collection (f5a3cee) - Mixin Pemilik Berkas"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model,name:ssi_general_audit_worksheet_client_package.model_general_audit_ws_f5a3cee_line_file
+msgid "Data Collection (f5a3cee) - Line File"
+msgstr "Data Collection (f5a3cee) - Berkas Baris"
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:general_audit_worksheet_conclusion,name:ssi_general_audit_worksheet_client_package.general_audit_worksheet_conclusion_31_04a76638
 msgid "Data Collection is adequate"
 msgstr "Pengumpulan Data memadai"
@@ -913,6 +1117,21 @@ msgstr "Pengumpulan Data memadai"
 #: model:general_audit_worksheet_conclusion,name:ssi_general_audit_worksheet_client_package.general_audit_worksheet_conclusion_30_7d19cc5d
 msgid "Data Collection is inadequate"
 msgstr "Pengumpulan Data tidak memadai"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__worksheet_id
+msgid "Data Collection worksheet of the line."
+msgstr "Kertas kerja Data Collection dari baris."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__detail_line_id
+msgid "Data Line"
+msgstr "Baris Data"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__detail_line_id
+msgid "Data line of an account type of the file, if it belongs to one."
+msgstr "Baris data tipe akun dari berkas, jika ada."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_reporting_timetable__date
@@ -962,6 +1181,28 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_d209914__decimal_separator
 msgid "Decimal Separator"
 msgstr ""
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+msgid "Delete"
+msgstr "Hapus"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Delete a Data Collection line or file"
+msgstr "Menghapus baris atau berkas Data Collection"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Delete a file of a Data Collection line"
+msgstr "Menghapus berkas baris Data Collection"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+msgid "Delete this file from the line?"
+msgstr "Hapus berkas ini dari baris?"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__detail_id
@@ -1043,6 +1284,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_res_partner__display_name
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin__display_name
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__display_name
 msgid "Display Name"
 msgstr "Nama Tampilan"
 
@@ -1066,6 +1309,13 @@ msgstr ""
 "diperlukan."
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__file_ids
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__file_ids
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__file_ids
+msgid "Documents of the line, each verified on its own."
+msgstr "Dokumen baris, masing-masing diverifikasi sendiri."
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__done_ok
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__done_ok
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_d209914__done_ok
@@ -1079,6 +1329,21 @@ msgstr ""
 "Kebijakan selesai\n"
 "\n"
 "* Jika pengguna aktif dapat melihat dan menjalankan tombol 'Selesai'"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__state
+msgid ""
+"Draft: waiting for verification. Verified: the document has been checked and"
+" is locked."
+msgstr ""
+"Draf: menunggu verifikasi. Terverifikasi: dokumen sudah diperiksa dan "
+"terkunci."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Edit a file of a Data Collection line"
+msgstr "Mengubah berkas baris Data Collection"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__preparation_time
@@ -1142,14 +1407,14 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__attachment_ids
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__attachment_ids
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__attachment_ids
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__attachment_ids
 msgid ""
-"Files attached as supporting evidence. Only attachments linked to this "
-"worksheet can be selected."
+"Files linked to the line before files were verified one by one. Kept as "
+"source data only."
 msgstr ""
-"Berkas yang dilampirkan sebagai bukti pendukung. Hanya lampiran yang tertaut"
-" ke lembar kerja ini yang dapat dipilih."
+"Berkas yang ditautkan ke baris sebelum verifikasi per berkas. Hanya disimpan"
+" sebagai data asal."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_data_collection__date_start
@@ -1251,6 +1516,14 @@ msgid "General Ledgers"
 msgstr "No. Audit Umum"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__has_file
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__has_file
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin__has_file
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__has_file
+msgid "Has Files"
+msgstr "Memiliki Berkas"
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed_checklist__id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed_item__id
@@ -1280,6 +1553,8 @@ msgstr "No. Audit Umum"
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_ir_attachment__id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_res_partner__id
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin__id
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__id
 msgid "ID"
 msgstr "ID"
 
@@ -1494,6 +1769,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_ir_attachment____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_res_partner____last_update
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin____last_update
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file____last_update
 msgid "Last Modified on"
 msgstr "Terakhir Diubah pada"
 
@@ -1520,6 +1797,7 @@ msgstr "Terakhir Diubah pada"
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_data_collection_category__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_attachment_upload__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__write_uid
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__write_uid
 msgid "Last Updated by"
 msgstr "Terakhir Diperbarui oleh"
 
@@ -1546,6 +1824,7 @@ msgstr "Terakhir Diperbarui oleh"
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_data_collection_category__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_attachment_upload__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__write_date
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__write_date
 msgid "Last Updated on"
 msgstr "Terakhir Diperbarui pada"
 
@@ -1557,6 +1836,12 @@ msgid ""
 msgstr ""
 "Hari terakhir item diminta; hanya dipakai untuk tipe Permanent File. Kosong:"
 " tanpa batas atas."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Leave the worksheet empty"
+msgstr "Kosongkan kertas kerja"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__checklist_ids
@@ -1850,6 +2135,12 @@ msgid "Number of unread messages"
 msgstr "Jumlah pesan yang belum dibaca"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Only a verified file can be cancelled"
+msgstr "Hanya berkas terverifikasi yang dapat dibatalkan"
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__operating_unit_id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__operating_unit_id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_d209914__operating_unit_id
@@ -1998,6 +2289,16 @@ msgstr "Tanggal Akhir Sebelumnya"
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee__previous_date_start
 msgid "Previous Start Date"
 msgstr "Tanggal Mulai Sebelumnya"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__primary_id
+msgid "Primary Line"
+msgstr "Baris Primary"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__primary_id
+msgid "Primary line of the file, if it belongs to one."
+msgstr "Baris Primary dari berkas, jika ada."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__raw_data
@@ -2199,6 +2500,12 @@ msgstr ""
 "Pilih Entri Jurnal untuk Pengujian: Tanggal entri jurnal yang tidak biasa"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Select a verified file"
+msgstr "Pilih berkas terverifikasi"
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__conclusion_id
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__conclusion_id
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_d209914__conclusion_id
@@ -2221,6 +2528,18 @@ msgstr "Opsi yang dipilih untuk item daftar periksa ini."
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_e301171_item__sequence
 msgid "Sequence"
 msgstr "Urutan"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__complete_ok
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__complete_ok
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin__complete_ok
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__complete_ok
+msgid ""
+"Set automatically when the line has files: checked once all of them are "
+"verified. A line without files is marked by hand."
+msgstr ""
+"Diisi otomatis jika baris memiliki berkas: tercentang setelah semuanya "
+"terverifikasi. Baris tanpa berkas ditandai manual."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__account_type_id
@@ -2296,6 +2615,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__state
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__state
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__state
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__state
 msgid "State"
 msgstr "Status"
 
@@ -2308,6 +2628,11 @@ msgstr "Status"
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__state
 msgid "State of the parent worksheet."
 msgstr "Status lembar kerja induk."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__worksheet_state
+msgid "State of the worksheet of the line."
+msgstr "Status kertas kerja dari baris."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__activity_state
@@ -2370,6 +2695,39 @@ msgstr ""
 #: model:general_audit_ws_e301171.item,name:ssi_general_audit_worksheet_client_package.general_audit_ws_e301171_item_1_b8f3f8a0
 msgid "Test Completeness of Journal-Entry Data-Recalcuting Trial Balance"
 msgstr "Uji Kelengkapan Data Entri Jurnal - Menghitung Ulang Neraca Saldo"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__action_access_ok
+msgid "The current user may verify this file and cancel its verification."
+msgstr ""
+"Pengguna saat ini dapat memverifikasi berkas ini dan membatalkan "
+"verifikasinya."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__has_file
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__has_file
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_owner_mixin__has_file
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__has_file
+msgid "The line has files, so Completed follows their verification."
+msgstr "Baris memiliki berkas, sehingga Selesai mengikuti verifikasinya."
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "The worksheet is not On Progress"
+msgstr "Kertas kerja tidak berstatus On Progress"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "The worksheet is taken from the line"
+msgstr "Kertas kerja diambil dari baris"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "These files are verified: %s"
+msgstr "Berkas berikut sudah terverifikasi: %s"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__thousand_separator
@@ -2484,6 +2842,22 @@ msgid "Unread Messages Counter"
 msgstr "Penghitung Pesan yang Belum Dibaca"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+msgid "Uploaded By"
+msgstr "Diunggah Oleh"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+msgid "Uploaded On"
+msgstr "Diunggah Pada"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Use the Verify or Cancel Verification action"
+msgstr "Gunakan aksi Verifikasi atau Batalkan Verifikasi"
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_ws_abd82ed_user_group
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_ws_b5e3d9f_user_group
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_ws_d209914_user_group
@@ -2527,6 +2901,15 @@ msgstr ""
 "* Kecuali dikonfigurasi untuk menyetujui, peninjau tidak sama dengan penyetuju"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__verified_by_id
+msgid ""
+"User who verified the document. Empty on files completed before verification"
+" per file existed."
+msgstr ""
+"Pengguna yang memverifikasi dokumen. Kosong pada berkas yang selesai sebelum"
+" ada verifikasi per berkas."
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__active_approver_user_ids
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_b5e3d9f__active_approver_user_ids
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_d209914__active_approver_user_ids
@@ -2545,6 +2928,13 @@ msgid "Validator"
 msgstr "Validator"
 
 #. module: ssi_general_audit_worksheet_client_package
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
+#, python-format
+msgid "Verify a file of a Data Collection line"
+msgstr "Memverifikasi berkas baris Data Collection"
+
+#. module: ssi_general_audit_worksheet_client_package
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_ws_abd82ed_viewer_group
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_ws_b5e3d9f_viewer_group
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_ws_d209914_viewer_group
@@ -2552,6 +2942,11 @@ msgstr "Validator"
 #: model:res.groups,name:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_viewer_group
 msgid "Viewer"
 msgstr "Pemirsa"
+
+#. module: ssi_general_audit_worksheet_client_package
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__worksheet_state
+msgid "Worksheet Status"
+msgstr "Status Kertas Kerja"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_abd82ed__parent_type_id
@@ -2611,9 +3006,7 @@ msgid "Reporting Timetable to be Followed by the Entity"
 msgstr "Jadwal Pelaporan yang Harus Diikuti Entitas"
 
 #. module: ssi_general_audit_worksheet_client_package
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__complete_ok
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_file_line_mixin__complete_ok
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__complete_ok
 msgid ""
 "Mark as completed once the item described by this line has been received and"
 " reviewed."
@@ -2835,6 +3228,7 @@ msgstr "Item master Data Collection (tipe Primary) pada baris ini, bila ada."
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
 #, python-format
 msgid ""
 "\n"
@@ -2954,6 +3348,7 @@ msgstr "Pengguna yang Diizinkan"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
 #, python-format
 msgid "Ask another verifier to verify the file"
 msgstr "Minta verifikator lain memverifikasi berkas"
@@ -2972,6 +3367,7 @@ msgstr "Dokumen terlampir. Terhubung ke berkas ini setelah disimpan."
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model,name:ssi_general_audit_worksheet_client_package.model_ir_attachment
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__attachment_id
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__attachment_id
 msgid "Attachment"
 msgstr "Lampiran"
 
@@ -3093,6 +3489,7 @@ msgstr "Item master Pengumpulan Data (tipe Permanent File) dari berkas."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__verified_date
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__verified_date
 msgid "Date and time of the verification."
 msgstr "Tanggal dan waktu verifikasi."
 
@@ -3114,6 +3511,7 @@ msgstr "Menghapus Permanent File"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__client_permanent_file_item__state__draft
+#: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__general_audit_ws_f5a3cee_line_file__state__draft
 msgid "Draft"
 msgstr "Draf"
 
@@ -3134,6 +3532,7 @@ msgstr "Mengubah dokumen Permanent File"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__name
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__name
 msgid "File Name"
 msgstr "Nama Berkas"
 
@@ -3143,6 +3542,9 @@ msgstr "Nama Berkas"
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_attachment_upload_view_form
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_permanent__item_ids
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_view_form
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_current__file_ids
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_detail_line__file_ids
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_primary__file_ids
 msgid "Files"
 msgstr "Berkas"
 
@@ -3194,11 +3596,13 @@ msgstr ""
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__name
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__name
 msgid "Name of the document. Taken from the attachment when empty."
 msgstr "Nama dokumen. Diambil dari lampiran bila kosong."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
 #, python-format
 msgid "Only a draft file can be verified"
 msgstr "Hanya berkas draf yang dapat diverifikasi"
@@ -3289,6 +3693,7 @@ msgstr "Diakhiri Pada"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
 #, python-format
 msgid "Select a draft file"
 msgstr "Pilih berkas draf"
@@ -3307,6 +3712,7 @@ msgstr "Pilih berkas yang sudah diakhiri"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__self_verified
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__self_verified
 msgid "Self Verified"
 msgstr "Verifikasi Sendiri"
 
@@ -3375,6 +3781,7 @@ msgstr "Alasan belum diisi"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__self_verified
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__self_verified
 msgid ""
 "The uploader verified the document because no other verifier was available."
 msgstr "Pengunggah memverifikasi dokumen karena tidak ada verifikator lain."
@@ -3382,6 +3789,7 @@ msgstr "Pengunggah memverifikasi dokumen karena tidak ada verifikator lain."
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
 #: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_permanent.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
 #, python-format
 msgid "These fields are managed by the system: %s"
 msgstr "Field berikut dikelola oleh sistem: %s"
@@ -3453,16 +3861,19 @@ msgstr "Berlaku Sampai berkas ini hanya berubah lewat aksi"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__client_permanent_file_item__state__verified
+#: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_client_package.selection__general_audit_ws_f5a3cee_line_file__state__verified
 msgid "Verified"
 msgstr "Terverifikasi"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__verified_by_id
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__verified_by_id
 msgid "Verified By"
 msgstr "Diverifikasi Oleh"
 
 #. module: ssi_general_audit_worksheet_client_package
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_client_permanent_file_item__verified_date
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_client_package.field_general_audit_ws_f5a3cee_line_file__verified_date
 msgid "Verified On"
 msgstr "Diverifikasi Pada"
 
@@ -3538,6 +3949,7 @@ msgstr "Alasan berkas dianulir."
 
 #. module: ssi_general_audit_worksheet_client_package
 #: code:addons/ssi_general_audit_worksheet_client_package/models/client_permanent_file_item.py:0
+#: code:addons/ssi_general_audit_worksheet_client_package/models/ga_f5a3cee/general_audit_ws_f5a3cee_line_file.py:0
 #, python-format
 msgid "You uploaded this file and another verifier is available"
 msgstr "Anda pengunggah berkas ini dan tersedia verifikator lain"

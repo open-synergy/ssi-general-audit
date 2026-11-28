@@ -4,7 +4,7 @@
 # pylint: disable=locally-disabled, manifest-required-author
 {
     "name": "General Audit Worksheet - Client Assistance Package",
-    "version": "14.0.1.14.0",
+    "version": "14.0.1.15.0",
     "website": "https://simetri-sinergi.id",
     "author": "OpenSynergy Indonesia, PT. Simetri Sinergi Indonesia",
     "license": "AGPL-3",
@@ -39,6 +39,7 @@
         "security/ir_rule/general_audit_ws_abd82ed.xml",
         "security/ir_rule/general_audit_ws_e301171.xml",
         "security/ir_rule/general_audit_ws_f5a3cee.xml",
+        "security/ir_rule/general_audit_ws_f5a3cee_line_file.xml",
         "security/ir_rule/general_audit_ws_d209914.xml",
         "security/ir_rule/general_audit_ws_b5e3d9f.xml",
         "security/ir_rule/client_permanent_file.xml",

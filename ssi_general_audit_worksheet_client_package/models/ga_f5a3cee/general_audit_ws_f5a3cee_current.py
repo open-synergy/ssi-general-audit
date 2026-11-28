@@ -10,13 +10,18 @@ class GeneralAuditWsF5a3ceeCurrent(models.Model):
 
     Tracks one requested item of type Current File.  Rows are populated from
     the Data Collection master items of that type, or added by the user
-    without a master item.
+    without a master item.  Its documents are held in ``file_ids`` and
+    verified one by one; Populate never deletes a line that has files.
     """
 
     _name = "general_audit_ws_f5a3cee.current"
-    _inherit = ["general_audit_ws_f5a3cee.file_line_mixin"]
+    _inherit = [
+        "general_audit_ws_f5a3cee.file_owner_mixin",
+        "general_audit_ws_f5a3cee.file_line_mixin",
+    ]
     _description = "Data Collection (f5a3cee) - Current File"
     _worksheet_field = "current_ids"
+    _file_inverse_name = "current_id"
 
     data_collection_id = fields.Many2one(
         domain="[('type', '=', 'current_file')]",
@@ -31,7 +36,23 @@ class GeneralAuditWsF5a3ceeCurrent(models.Model):
         domain="[('res_model', '=', 'general_audit_ws_f5a3cee'), "
         "('res_id', '=', worksheet_id)]",
         help=(
-            "Files attached as supporting evidence. "
-            "Only attachments linked to this worksheet can be selected."
+            "Files linked to the line before files were verified one by one. "
+            "Kept as source data only."
         ),
     )
+    file_ids = fields.One2many(
+        string="Files",
+        comodel_name="general_audit_ws_f5a3cee.line_file",
+        inverse_name="current_id",
+        help="Documents of the line, each verified on its own.",
+    )
+
+    def _filter_removable(self):
+        """Keep the lines that have files.
+
+        :return: the lines without files
+        :rtype: recordset
+        """
+        return (
+            super()._filter_removable().filtered(lambda line: not line.sudo().file_ids)
+        )

@@ -371,6 +371,16 @@ odoo.define(
                         // Assertion only; do not trigger the default click action.
                     },
                 },
+                // Post-Condition - the list shows the documents in Files.
+                {
+                    content: "Client Assistance Package has a Files column",
+                    trigger:
+                        ".tab-pane.active .o_field_widget[name='primary_ids'] " +
+                        "thead:contains(Files):not(:contains(Attachments))",
+                    run: function () {
+                        // Assertion only; do not trigger the default click action.
+                    },
+                },
                 {
                     content: "Client Assistance Package is above the timetable",
                     trigger:
