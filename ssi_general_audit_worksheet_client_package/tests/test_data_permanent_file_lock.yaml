@@ -1,0 +1,347 @@
+# Copyright 2026 OpenSynergy Indonesia
+# Copyright 2026 PT. Simetri Sinergi Indonesia
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
+options:
+  auto_refresh: true
+setup:
+  steps:
+    - step: Create client
+      action: create
+      model: res.partner
+      save_as: client
+      values:
+        name: PF Client
+        is_company: true
+    - step: Get category
+      action: ref
+      xml_id: ssi_general_audit_worksheet_client_package.general_audit_data_collection_category_1_ffbc1f1d
+      save_as: category
+    - step: Create master item
+      action: create
+      model: general_audit_data_collection
+      save_as: master
+      values:
+        name: PF master item
+        code: /
+        type: permanent_file
+        category_id: "REC: category.id"
+    - step: Get empty repository model
+      action: search
+      model: client_permanent_file
+      domain:
+        - - id
+          - "="
+          - 0
+      save_as: repository_model
+    - step: Get or create repo
+      action: call
+      target: repository_model
+      method: _get_or_create
+      kwargs:
+        partner: "REC: client"
+        data_collection: "REC: master"
+    - step: Find repo
+      action: search
+      model: client_permanent_file
+      domain:
+        - - partner_id
+          - "="
+          - "REC: client.id"
+        - - data_collection_id
+          - "="
+          - "REC: master.id"
+        - - company_id
+          - "="
+          - "REC: company.id"
+      save_as: repo
+      expect_count: 1
+    - step: Create attachment att_a
+      action: create
+      model: ir.attachment
+      save_as: att_a
+      values:
+        name: att_a.txt
+        datas: Y29udGVudC1h
+    - step: Create attachment att_b
+      action: create
+      model: ir.attachment
+      save_as: att_b
+      values:
+        name: att_b.txt
+        datas: Y29udGVudC1i
+    - step: Create attachment att_c
+      action: create
+      model: ir.attachment
+      save_as: att_c
+      values:
+        name: att_c.txt
+        datas: Y29udGVudC1j
+scenarios:
+  - name: Lock - state and action fields cannot be written directly
+    steps:
+      - step: Create file file_a
+        action: create
+        model: client_permanent_file.item
+        save_as: file_a
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_a.id"
+      - step: Write state
+        action: write
+        target: file_a
+        values:
+          state: verified
+        expect_error:
+          type: UserError
+          message_contains: managed by the system
+      - step: Write verifier
+        action: write
+        target: file_a
+        values:
+          verified_by_id: "REC: user.id"
+        expect_error:
+          type: UserError
+          message_contains: managed by the system
+      - step: Write replaced file
+        action: write
+        target: file_a
+        values:
+          end_before_replace: 2026-01-01
+        expect_error:
+          type: UserError
+          message_contains: managed by the system
+      - step: Write checksum
+        action: write
+        target: file_a
+        values:
+          checksum: forged
+        expect_error:
+          type: UserError
+          message_contains: managed by the system
+      - step: Create a verified file
+        action: create
+        model: client_permanent_file.item
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_b.id"
+          state: verified
+        expect_error:
+          type: UserError
+          message_contains: must be a draft
+      - step: Create a verified file through the context
+        action: create
+        model: client_permanent_file.item
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_c.id"
+        context:
+          default_state: verified
+          permanent_file_system_write: true
+        expect_error:
+          type: UserError
+          message_contains: must be a draft
+      - step: Delete a draft file
+        action: unlink
+        target: file_a
+        expect_error:
+          type: UserError
+          message_contains: cannot be deleted
+      - step: Assert file still draft
+        action: assert
+        target: file_a
+        asserts:
+          state:
+            type: value
+            expected: draft
+  - name: Lock - verified file keeps its attachment, name and start date
+    steps:
+      - step: Create file file_a
+        action: create
+        model: client_permanent_file.item
+        save_as: file_a
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_a.id"
+          date_start: 2025-01-01
+      - step: Verify file_a
+        action: call
+        target: file_a
+        method: action_verify
+      - step: Change attachment
+        action: write
+        target: file_a
+        values:
+          attachment_id: "REC: att_b.id"
+        expect_error:
+          type: UserError
+          message_contains: locked once verified
+      - step: Change name
+        action: write
+        target: file_a
+        values:
+          name: other
+        expect_error:
+          type: UserError
+          message_contains: locked once verified
+      - step: Change start date
+        action: write
+        target: file_a
+        values:
+          date_start: 2024-01-01
+        expect_error:
+          type: UserError
+          message_contains: locked once verified
+      - step: Change end date
+        action: write
+        target: file_a
+        values:
+          date_end: 2026-12-31
+        expect_error:
+          type: UserError
+          message_contains: only changes through an action
+      - step: Delete a verified file
+        action: unlink
+        target: file_a
+        expect_error:
+          type: UserError
+          message_contains: cannot be deleted
+  - name: Lock - attachment of a verified file cannot be deleted or overwritten
+    steps:
+      - step: Create file file_a
+        action: create
+        model: client_permanent_file.item
+        save_as: file_a
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_a.id"
+          date_start: 2025-01-01
+      - step: Verify file_a
+        action: call
+        target: file_a
+        method: action_verify
+      - step: Delete locked attachment
+        action: unlink
+        target: att_a
+        expect_error:
+          type: UserError
+          message_contains: verified Permanent File
+      - step: Overwrite datas
+        action: write
+        target: att_a
+        values:
+          datas: Y29udGVudC1i
+        expect_error:
+          type: UserError
+          message_contains: verified Permanent File
+      - step: Overwrite raw
+        action: write
+        target: att_a
+        values:
+          raw: other
+        expect_error:
+          type: UserError
+          message_contains: verified Permanent File
+      - step: Move to another model
+        action: write
+        target: att_a
+        values:
+          res_model: res.partner
+        expect_error:
+          type: UserError
+          message_contains: verified Permanent File
+      - step: Move to another record
+        action: write
+        target: att_a
+        values:
+          res_id: 0
+        expect_error:
+          type: UserError
+          message_contains: verified Permanent File
+      - step: Rename locked attachment
+        action: write
+        target: att_a
+        values:
+          name: renamed.txt
+      - step: Assert content unchanged
+        action: assert
+        target: file_a
+        asserts:
+          checksum:
+            type: value
+            expected: "REC: att_a.checksum"
+          attachment_id:
+            type: m2o
+            expected: "REC: att_a"
+  - name: Lock - attachment of a draft file may change and the checksum follows
+    steps:
+      - step: Create file file_a
+        action: create
+        model: client_permanent_file.item
+        save_as: file_a
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_a.id"
+      - step: Create file file_b
+        action: create
+        model: client_permanent_file.item
+        save_as: file_b
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_b.id"
+      - step: Overwrite draft content
+        action: write
+        target: att_a
+        values:
+          datas: Y29udGVudC1j
+      - step: Assert checksum follows
+        action: assert
+        target: file_a
+        asserts:
+          checksum:
+            type: value
+            expected: "REC: att_c.checksum"
+      - step: Overwrite with the content of another file
+        action: write
+        target: att_a
+        values:
+          datas: Y29udGVudC1i
+        expect_error:
+          type: ValidationError
+          message_contains: already applies
+  - name: Lock - an attachment belongs to one record only
+    steps:
+      - step: Create file file_a
+        action: create
+        model: client_permanent_file.item
+        save_as: file_a
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_a.id"
+      - step: Reuse a linked attachment
+        action: create
+        model: client_permanent_file.item
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_a.id"
+          date_start: 2030-01-01
+        expect_error:
+          type: UserError
+          message_contains: already belongs
+      - step: Create partner attachment
+        action: create
+        model: ir.attachment
+        save_as: partner_attachment
+        values:
+          name: partner.txt
+          datas: Y29udGVudC1j
+          res_model: res.partner
+          res_id: "REC: client.id"
+      - step: Take the attachment of another record
+        action: create
+        model: client_permanent_file.item
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: partner_attachment.id"
+        expect_error:
+          type: UserError
+          message_contains: already belongs

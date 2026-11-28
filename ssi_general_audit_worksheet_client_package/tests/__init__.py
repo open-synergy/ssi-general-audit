@@ -8,6 +8,10 @@ from . import test_data_collection
 from . import test_migration_14_0_1_7_0
 from . import test_migration_14_0_1_9_0
 from . import test_ws_checklist
+from . import test_permanent_file
+from . import test_permanent_file_access
+from . import test_permanent_file_lock
+from . import test_permanent_file_merge
 from . import ui_fixture
 from . import test_ui_general_audit_ws_abd82ed
 from . import test_ui_general_audit_data_collection

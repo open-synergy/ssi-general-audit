@@ -40,6 +40,8 @@
         "security/ir_rule/general_audit_ws_f5a3cee.xml",
         "security/ir_rule/general_audit_ws_d209914.xml",
         "security/ir_rule/general_audit_ws_b5e3d9f.xml",
+        "security/ir_rule/client_permanent_file.xml",
+        "security/ir_rule/client_permanent_file_item.xml",
         # approval_template
         "data/approval_template/general_audit_ws_d209914.xml",
         "data/approval_template/general_audit_ws_abd82ed.xml",

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 OpenSynergy Indonesia
+     Copyright 2026 PT. Simetri Sinergi Indonesia
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="client_permanent_file_item_internal_user_rule" model="ir.rule">
+        <field name="name">Client Permanent File Document - Internal Users</field>
+        <field name="model_id" ref="model_client_permanent_file_item" />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field name="domain_force">[('file_id.allowed_user_ids','in',[user.id])]</field>
+    </record>
+    <record id="client_permanent_file_item_company_rule" model="ir.rule">
+        <field
+            name="name"
+        >Client Permanent File Document - Responsible to company data</field>
+        <field name="model_id" ref="model_client_permanent_file_item" />
+        <field
+            name="groups"
+            eval="[(4, ref('general_audit_ws_f5a3cee_company_group'))]"
+        />
+        <field
+            name="domain_force"
+        >[('file_id.company_id','=',user.company_id.id)]</field>
+    </record>
+    <record id="client_permanent_file_item_companies_rule" model="ir.rule">
+        <field
+            name="name"
+        >Client Permanent File Document - Responsible to company and all child companies data</field>
+        <field name="model_id" ref="model_client_permanent_file_item" />
+        <field
+            name="groups"
+            eval="[(4, ref('general_audit_ws_f5a3cee_company_child_group'))]"
+        />
+        <field
+            name="domain_force"
+        >[('file_id.company_id','in',user.company_ids.ids)]</field>
+    </record>
+    <record id="client_permanent_file_item_all_rule" model="ir.rule">
+        <field name="name">Client Permanent File Document - All</field>
+        <field name="model_id" ref="model_client_permanent_file_item" />
+        <field name="groups" eval="[(4, ref('general_audit_ws_f5a3cee_all_group'))]" />
+        <field name="domain_force">[(1,'=',1)]</field>
+    </record>
+</odoo>

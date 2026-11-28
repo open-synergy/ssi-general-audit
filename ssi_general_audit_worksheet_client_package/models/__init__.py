@@ -10,4 +10,9 @@ from . import (
     ga_f5a3cee,
     d209914,
     b5e3d9f,
+    client_permanent_file,
+    client_permanent_file_item,
+    ir_attachment,
+    res_partner,
+    general_audit_worksheet,
 )

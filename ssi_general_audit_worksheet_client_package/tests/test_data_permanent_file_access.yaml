@@ -1,0 +1,682 @@
+# Copyright 2026 OpenSynergy Indonesia
+# Copyright 2026 PT. Simetri Sinergi Indonesia
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
+options:
+  auto_refresh: true
+setup:
+  steps:
+    - step: Create client
+      action: create
+      model: res.partner
+      save_as: client
+      values:
+        name: PF Client
+        is_company: true
+    - step: Get category
+      action: ref
+      xml_id: ssi_general_audit_worksheet_client_package.general_audit_data_collection_category_1_ffbc1f1d
+      save_as: category
+    - step: Create master item
+      action: create
+      model: general_audit_data_collection
+      save_as: master
+      values:
+        name: PF master item
+        code: /
+        type: permanent_file
+        category_id: "REC: category.id"
+    - step: Get empty repository model
+      action: search
+      model: client_permanent_file
+      domain:
+        - - id
+          - "="
+          - 0
+      save_as: repository_model
+    - step: Get config parameter
+      action: search
+      model: ir.config_parameter
+      domain: []
+      save_as: config_parameter
+      limit: 1
+    - step: Allow enough CPA licenses
+      action: call
+      target: config_parameter
+      method: set_param
+      args:
+        - ssi_general_audit.max_number_of_cpa_license
+        - "100"
+    - step: Create accountant
+      action: create
+      model: res.partner
+      save_as: accountant
+      as_user: base.user_admin
+      values:
+        name: PF Accountant
+    - step: Get CPA category
+      action: ref
+      xml_id: ssi_partner_identification_cpa_license.partner_identification_accountant_cpa_license
+      save_as: cpa_category
+    - step: Grant CPA license
+      action: create
+      model: res.partner.id_number
+      as_user: base.user_admin
+      values:
+        partner_id: "REC: accountant.id"
+        category_id: "REC: cpa_category.id"
+        name: CPA-PF-0001
+    - step: Create account type set
+      action: create
+      model: client_account_type_set
+      save_as: account_type_set
+      as_user: base.user_admin
+      values:
+        name: PF Account Type Set
+        code: /
+    - step: Create standard
+      action: create
+      model: accountant.financial_accounting_standard
+      save_as: standard
+      as_user: base.user_admin
+      values:
+        name: PF Standard
+        code: /
+    - step: Create user auditor
+      action: create
+      model: res.users
+      save_as: auditor
+      values:
+        name: PF auditor
+        login:
+          "EVAL: 'pf_auditor_%d' %
+          env['res.users'].with_context(active_test=False).search_count([])"
+        groups_id:
+          - - 6
+            - 0
+            - - "REF: base.group_user"
+              - "REF:
+                ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_user_group"
+    - step: Create user reviewer
+      action: create
+      model: res.users
+      save_as: reviewer
+      values:
+        name: PF reviewer
+        login:
+          "EVAL: 'pf_reviewer_%d' %
+          env['res.users'].with_context(active_test=False).search_count([])"
+        groups_id:
+          - - 6
+            - 0
+            - - "REF: base.group_user"
+    - step: Create user outsider
+      action: create
+      model: res.users
+      save_as: outsider
+      values:
+        name: PF outsider
+        login:
+          "EVAL: 'pf_outsider_%d' %
+          env['res.users'].with_context(active_test=False).search_count([])"
+        groups_id:
+          - - 6
+            - 0
+            - - "REF: base.group_user"
+              - "REF:
+                ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_user_group"
+    - step: Create user validator
+      action: create
+      model: res.users
+      save_as: validator
+      values:
+        name: PF validator
+        login:
+          "EVAL: 'pf_validator_%d' %
+          env['res.users'].with_context(active_test=False).search_count([])"
+        groups_id:
+          - - 6
+            - 0
+            - - "REF: base.group_user"
+              - "REF:
+                ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_validator_group"
+    - step: Create audit
+      action: create
+      model: general_audit
+      save_as: audit
+      as_user: base.user_admin
+      values:
+        title: PF Audit audit
+        partner_id: "REC: client.id"
+        accountant_id: "REC: accountant.id"
+        account_type_set_id: "REC: account_type_set.id"
+        financial_accounting_standard_id: "REC: standard.id"
+        date_start: 2026-01-01
+        date_end: 2026-12-31
+        need_interim: false
+        need_previous: false
+        num_of_consecutive_audit_firm: 1
+        num_of_consecutive_audit_accountant: 1
+        user_id: "REC: auditor.id"
+        reviewer_id: "REC: reviewer.id"
+    - step: Get or create repo
+      action: call
+      target: repository_model
+      method: _get_or_create
+      kwargs:
+        partner: "REC: client"
+        data_collection: "REC: master"
+    - step: Find repo
+      action: search
+      model: client_permanent_file
+      domain:
+        - - partner_id
+          - "="
+          - "REC: client.id"
+        - - data_collection_id
+          - "="
+          - "REC: master.id"
+        - - company_id
+          - "="
+          - "REC: company.id"
+      save_as: repo
+      expect_count: 1
+    - step: Create attachment att_a
+      action: create
+      model: ir.attachment
+      save_as: att_a
+      values:
+        name: att_a.txt
+        datas: Y29udGVudC1h
+      as_user: auditor
+    - step: Create file file_a
+      action: create
+      model: client_permanent_file.item
+      save_as: file_a
+      values:
+        file_id: "REC: repo.id"
+        attachment_id: "REC: att_a.id"
+      as_user: auditor
+scenarios:
+  - name: Access - only the current team reads files and attachments
+    steps:
+      - step: Assert the audit team is allowed
+        action: assert
+        target: repo
+        asserts:
+          allowed_user_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: auditor"
+              - "REC: reviewer"
+      - step: Team member reads the repository
+        action: call
+        target: repo
+        method: read
+        as_user: auditor
+        args:
+          - - partner_id
+      - step: Team member reads the file
+        action: call
+        target: file_a
+        method: read
+        as_user: auditor
+        args:
+          - - name
+      - step: Reviewer reads the attachment
+        action: call
+        target: att_a
+        method: read
+        as_user: reviewer
+        args:
+          - - name
+      - step: Outsider reads the repository
+        action: call
+        target: repo
+        method: read
+        as_user: outsider
+        expect_error:
+          type: AccessError
+        args:
+          - - partner_id
+      - step: Outsider reads the file
+        action: call
+        target: file_a
+        method: read
+        as_user: outsider
+        expect_error:
+          type: AccessError
+        args:
+          - - name
+      - step: Outsider reads the attachment
+        action: call
+        target: att_a
+        method: read
+        as_user: outsider
+        expect_error:
+          type: AccessError
+        args:
+          - - name
+      - step: Outsider verifies the file
+        action: call
+        target: file_a
+        method: action_verify
+        as_user: outsider
+        expect_error:
+          type: AccessError
+      - step: Create attachment att_outsider
+        action: create
+        model: ir.attachment
+        save_as: att_outsider
+        values:
+          name: att_outsider.txt
+          datas: Y29udGVudC1i
+        as_user: outsider
+      - step: Outsider adds a file
+        action: create
+        model: client_permanent_file.item
+        as_user: outsider
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_outsider.id"
+        expect_error:
+          type: AccessError
+      - step: Create attachment att_reviewer
+        action: create
+        model: ir.attachment
+        save_as: att_reviewer
+        values:
+          name: att_reviewer.txt
+          datas: Y29udGVudC1j
+        as_user: reviewer
+      - step: Member without the user group adds a file
+        action: create
+        model: client_permanent_file.item
+        as_user: reviewer
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_reviewer.id"
+        expect_error:
+          type: AccessError
+  - name: Access - actions require the validator or reviewer role
+    steps:
+      - step: Team member without role verifies
+        action: call
+        target: file_a
+        method: action_verify
+        as_user: auditor
+        expect_error:
+          type: AccessError
+          message_contains: neither a validator
+      - step: Reviewer verifies
+        action: call
+        target: file_a
+        method: action_verify
+        as_user: reviewer
+      - step: Assert verified by the reviewer
+        action: assert
+        target: file_a
+        asserts:
+          state:
+            type: value
+            expected: verified
+          verified_by_id:
+            type: m2o
+            expected: "REC: reviewer"
+          self_verified:
+            type: value
+            expected: false
+      - step: Team member without role retires
+        action: call
+        target: file_a
+        method: action_retire
+        as_user: auditor
+        expect_error:
+          type: AccessError
+          message_contains: neither a validator
+        args:
+          - No longer used
+          - 2026-12-31
+      - step: Team member without role voids
+        action: call
+        target: file_a
+        method: action_void
+        as_user: auditor
+        expect_error:
+          type: AccessError
+          message_contains: neither a validator
+        args:
+          - Wrong file
+      - step: Create attachment att_new
+        action: create
+        model: ir.attachment
+        save_as: att_new
+        values:
+          name: att_new.txt
+          datas: Y29udGVudC1i
+        as_user: reviewer
+      - step: Reviewer replaces the file
+        action: call
+        target: file_a
+        method: action_replace
+        as_user: reviewer
+        args:
+          - "REC: att_new.id"
+          - 2027-01-01
+      - step: Find the new version
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - replaces_id
+            - "="
+            - "REC: file_a.id"
+        save_as: file_new
+        expect_count: 1
+      - step: Reviewer is the only verifier of the own upload
+        action: call
+        target: file_new
+        method: action_verify
+        as_user: reviewer
+      - step: Assert self verified
+        action: assert
+        target: file_new
+        asserts:
+          state:
+            type: value
+            expected: verified
+          self_verified:
+            type: value
+            expected: true
+  - name: Access - uploader cannot verify when another verifier exists
+    steps:
+      - step: Make the validator responsible
+        action: write
+        target: audit
+        values:
+          user_id: "REC: validator.id"
+      - step: Create attachment att_validator
+        action: create
+        model: ir.attachment
+        save_as: att_validator
+        values:
+          name: att_validator.txt
+          datas: Y29udGVudC1i
+        as_user: validator
+      - step: Create file file_v
+        action: create
+        model: client_permanent_file.item
+        save_as: file_v
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_validator.id"
+        as_user: validator
+      - step: Uploader verifies the own file
+        action: call
+        target: file_v
+        method: action_verify
+        as_user: validator
+        expect_error:
+          type: UserError
+          message_contains: another verifier
+      - step: Other verifier verifies
+        action: call
+        target: file_v
+        method: action_verify
+        as_user: reviewer
+      - step: Assert not self verified
+        action: assert
+        target: file_v
+        asserts:
+          state:
+            type: value
+            expected: verified
+          self_verified:
+            type: value
+            expected: false
+  - name: Access - sole verifier may verify the own upload
+    steps:
+      - step: Leave the validator as the only verifier
+        action: write
+        target: audit
+        values:
+          user_id: "REC: validator.id"
+          reviewer_id: false
+      - step: Create attachment att_validator
+        action: create
+        model: ir.attachment
+        save_as: att_validator
+        values:
+          name: att_validator.txt
+          datas: Y29udGVudC1i
+        as_user: validator
+      - step: Create file file_v
+        action: create
+        model: client_permanent_file.item
+        save_as: file_v
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_validator.id"
+        as_user: validator
+      - step: Uploader verifies the own file
+        action: call
+        target: file_v
+        method: action_verify
+        as_user: validator
+      - step: Assert self verified
+        action: assert
+        target: file_v
+        asserts:
+          state:
+            type: value
+            expected: verified
+          self_verified:
+            type: value
+            expected: true
+  - name: Access - the allowed users follow the audits of the client
+    steps:
+      - step: Finish the audit
+        action: write
+        target: audit
+        values:
+          state: done
+      - step: Assert nobody is allowed
+        action: assert
+        target: repo
+        asserts:
+          allowed_user_ids:
+            type: m2m
+            check: exact
+            expected_records: []
+      - step: Former member reads the file
+        action: call
+        target: file_a
+        method: read
+        as_user: auditor
+        expect_error:
+          type: AccessError
+        args:
+          - - name
+      - step: Restart the audit
+        action: write
+        target: audit
+        values:
+          state: draft
+      - step: Assert the team is allowed again
+        action: assert
+        target: repo
+        asserts:
+          allowed_user_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: auditor"
+              - "REC: reviewer"
+      - step: Cancel the audit
+        action: write
+        target: audit
+        values:
+          state: cancel
+      - step: Assert nobody is allowed after cancel
+        action: assert
+        target: repo
+        asserts:
+          allowed_user_ids:
+            type: m2m
+            check: exact
+            expected_records: []
+      - step: Create next_audit
+        action: create
+        model: general_audit
+        save_as: next_audit
+        as_user: base.user_admin
+        values:
+          title: PF Audit next_audit
+          partner_id: "REC: client.id"
+          accountant_id: "REC: accountant.id"
+          account_type_set_id: "REC: account_type_set.id"
+          financial_accounting_standard_id: "REC: standard.id"
+          date_start: 2027-01-01
+          date_end: 2027-12-31
+          need_interim: false
+          need_previous: false
+          num_of_consecutive_audit_firm: 1
+          num_of_consecutive_audit_accountant: 1
+          user_id: "REC: outsider.id"
+      - step: Assert the next team is allowed
+        action: assert
+        target: repo
+        asserts:
+          allowed_user_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: outsider"
+      - step: Next team reads the former file
+        action: call
+        target: file_a
+        method: read
+        as_user: outsider
+        args:
+          - - name
+      - step: Change the responsible user
+        action: write
+        target: next_audit
+        values:
+          user_id: "REC: validator.id"
+      - step: Assert the new responsible user is allowed
+        action: assert
+        target: repo
+        asserts:
+          allowed_user_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: validator"
+      - step: Create another client
+        action: create
+        model: res.partner
+        save_as: other_client
+        values:
+          name: PF Other Client
+          is_company: true
+      - step: Move the audit to the other client
+        action: write
+        target: next_audit
+        values:
+          partner_id: "REC: other_client.id"
+      - step: Assert nobody is allowed after the move
+        action: assert
+        target: repo
+        asserts:
+          allowed_user_ids:
+            type: m2m
+            check: exact
+            expected_records: []
+  - name: Access - the worksheet team is allowed
+    steps:
+      - step: Create user preparer
+        action: create
+        model: res.users
+        save_as: preparer
+        values:
+          name: PF preparer
+          login:
+            "EVAL: 'pf_preparer_%d' %
+            env['res.users'].with_context(active_test=False).search_count([])"
+          groups_id:
+            - - 6
+              - 0
+              - - "REF: base.group_user"
+      - step: Create user ws_reviewer
+        action: create
+        model: res.users
+        save_as: ws_reviewer
+        values:
+          name: PF ws_reviewer
+          login:
+            "EVAL: 'pf_ws_reviewer_%d' %
+            env['res.users'].with_context(active_test=False).search_count([])"
+          groups_id:
+            - - 6
+              - 0
+              - - "REF: base.group_user"
+      - step: Open the audit
+        action: call
+        target: audit
+        method: action_open
+        as_user: base.user_admin
+      - step: Get worksheet type
+        action: ref
+        xml_id: ssi_general_audit_worksheet_client_package.worksheet_type_f5a3cee
+        save_as: ws_type
+      - step: Create the Data Collection worksheet
+        action: create
+        model: general_audit_ws_f5a3cee
+        save_as: worksheet
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type.id"
+          user_id: "REC: preparer.id"
+      - step: Assert the preparer is allowed
+        action: assert
+        target: repo
+        asserts:
+          allowed_user_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: auditor"
+              - "REC: reviewer"
+              - "REC: preparer"
+      - step: Set the worksheet reviewer
+        action: write
+        target: worksheet
+        values:
+          reviewer_id: "REC: ws_reviewer.id"
+      - step: Assert the worksheet reviewer is allowed
+        action: assert
+        target: repo
+        asserts:
+          allowed_user_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: auditor"
+              - "REC: reviewer"
+              - "REC: preparer"
+              - "REC: ws_reviewer"
+      - step: Worksheet reviewer verifies
+        action: call
+        target: file_a
+        method: action_verify
+        as_user: ws_reviewer
+      - step: Assert verified by the worksheet reviewer
+        action: assert
+        target: file_a
+        asserts:
+          state:
+            type: value
+            expected: verified
+          verified_by_id:
+            type: m2o
+            expected: "REC: ws_reviewer"
