@@ -1,0 +1,422 @@
+# Copyright 2026 OpenSynergy Indonesia
+# Copyright 2026 PT. Simetri Sinergi Indonesia
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
+options:
+  auto_refresh: true
+setup:
+  steps:
+    - step: Get config parameter model
+      action: search
+      model: ir.config_parameter
+      domain: []
+      save_as: config_parameter
+      limit: 1
+    - step: Allow enough CPA licenses
+      action: call
+      target: config_parameter
+      method: set_param
+      args:
+        - ssi_general_audit.max_number_of_cpa_license
+        - "100"
+    - step: Create client
+      action: create
+      model: res.partner
+      save_as: client
+      values:
+        name: PF756 Client
+        is_company: true
+    - step: Create accountant
+      action: create
+      model: res.partner
+      save_as: accountant
+      values:
+        name: PF756 Accountant
+    - step: Get CPA category
+      action: ref
+      save_as: cpa_category
+      xml_id: ssi_partner_identification_cpa_license.partner_identification_accountant_cpa_license
+    - step: Grant CPA license
+      action: create
+      model: res.partner.id_number
+      as_user: base.user_admin
+      values:
+        partner_id: "REC: accountant.id"
+        category_id: "REC: cpa_category.id"
+        name: CPA-PF756
+    - step: Create account type set
+      action: create
+      model: client_account_type_set
+      save_as: account_type_set
+      as_user: base.user_admin
+      values:
+        name: PF756 Set
+        code: /
+    - step: Create standard
+      action: create
+      model: accountant.financial_accounting_standard
+      save_as: standard
+      as_user: base.user_admin
+      values:
+        name: PF756 Standard
+        code: /
+    - step: Get worksheet type
+      action: ref
+      save_as: ws_type
+      xml_id: ssi_general_audit_worksheet_client_package.worksheet_type_f5a3cee
+    - step: Create conclusion
+      action: create
+      model: general_audit_worksheet_conclusion
+      save_as: conclusion
+      as_user: base.user_admin
+      values:
+        name: PF756 complete
+        code: /
+        type_id: "REC: ws_type.id"
+    - step: Get category
+      action: ref
+      save_as: category
+      xml_id: ssi_general_audit_worksheet_client_package.general_audit_data_collection_category_1_ffbc1f1d
+    - step: Create master item
+      action: create
+      model: general_audit_data_collection
+      save_as: master
+      values:
+        name: PF756 master
+        code: /
+        type: permanent_file
+        category_id: "REC: category.id"
+    - step: Create user old_member
+      action: create
+      model: res.users
+      save_as: old_member
+      values:
+        name: PF756 old_member
+        login:
+          "EVAL: 'pf756_old_member_%d' %
+          env['res.users'].with_context(active_test=False).search_count([])"
+        groups_id:
+          - - 6
+            - 0
+            - - "REF: base.group_user"
+              - "REF:
+                ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_user_group"
+    - step: Create user new_member
+      action: create
+      model: res.users
+      save_as: new_member
+      values:
+        name: PF756 new_member
+        login:
+          "EVAL: 'pf756_new_member_%d' %
+          env['res.users'].with_context(active_test=False).search_count([])"
+        groups_id:
+          - - 6
+            - 0
+            - - "REF: base.group_user"
+              - "REF:
+                ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_user_group"
+    - step: Create audit 25
+      action: create
+      model: general_audit
+      save_as: audit_25
+      as_user: base.user_admin
+      values:
+        title: PF756 Audit 25
+        partner_id: "REC: client.id"
+        accountant_id: "REC: accountant.id"
+        account_type_set_id: "REC: account_type_set.id"
+        financial_accounting_standard_id: "REC: standard.id"
+        date_start: 2025-01-01
+        date_end: 2025-12-31
+        need_interim: false
+        need_previous: false
+        num_of_consecutive_audit_firm: 1
+        num_of_consecutive_audit_accountant: 1
+        user_id: "REC: old_member.id"
+    - step: Open audit 25
+      action: call
+      target: audit_25
+      method: action_open
+      as_user: base.user_admin
+    - step: Audit 25 is open
+      action: assert
+      target: audit_25
+      refresh: true
+      asserts:
+        state:
+          type: value
+          expected: open
+    - step: Create worksheet 25
+      action: create
+      model: general_audit_ws_f5a3cee
+      save_as: ws_25
+      as_user: base.user_admin
+      values:
+        general_audit_id: "REC: audit_25.id"
+        type_id: "REC: ws_type.id"
+        user_id: "REC: old_member.id"
+    - step: Worksheet 25 is draft
+      action: assert
+      target: ws_25
+      refresh: true
+      asserts:
+        state:
+          type: value
+          expected: draft
+    - step: Open worksheet 25
+      action: call
+      target: ws_25
+      method: action_open
+      as_user: base.user_admin
+      context:
+        bypass_policy_check: true
+    - step: Worksheet 25 is open
+      action: assert
+      target: ws_25
+      refresh: true
+      asserts:
+        state:
+          type: value
+          expected: open
+    - step: Create repository line 25
+      action: create
+      model: general_audit_ws_f5a3cee.permanent
+      save_as: line_25
+      as_user: base.user_admin
+      values:
+        worksheet_id: "REC: ws_25.id"
+        data_collection_id: "REC: master.id"
+        description: PF756 line
+scenarios:
+  - name: Archive access - old team reads only archived files
+    steps:
+      - step: Create file a
+        action: create
+        model: ir.attachment
+        save_as: att_a
+        as_user: base.user_admin
+        values:
+          name: pf756_a.txt
+          datas: UEY3NTYtYQ==
+      - step: Upload file a from line_25
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_a.id"
+        method: action_submit
+      - step: Find repository file a
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: item_a
+        expect_count: 1
+      - step: Verify file a
+        action: call
+        target: item_a
+        method: action_verify
+      - step: Create file b
+        action: create
+        model: ir.attachment
+        save_as: att_b
+        as_user: base.user_admin
+        values:
+          name: pf756_b.txt
+          datas: UEY3NTYtYg==
+      - step: Find the repository
+        action: search
+        model: client_permanent_file
+        domain:
+          - - partner_id
+            - "="
+            - "REC: client.id"
+          - - data_collection_id
+            - "="
+            - "REC: master.id"
+        save_as: repo
+        expect_count: 1
+      - step: Create draft file b
+        action: create
+        model: client_permanent_file.item
+        save_as: item_b
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_b.id"
+          date_start: 2027-01-01
+          date_end: false
+      - step: Fill the conclusion of ws_25
+        action: write
+        target: ws_25
+        values:
+          conclusion_id: "REC: conclusion.id"
+          conclusion: Complete.
+        as_user: base.user_admin
+      - step: Confirm ws_25
+        action: call
+        target: ws_25
+        method: action_confirm
+        as_user: base.user_admin
+        context:
+          bypass_policy_check: true
+      - step: Assert state after Confirm ws_25
+        action: assert
+        target: ws_25
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: confirm
+      - step: Approve
+        action: call
+        target: ws_25
+        method: action_approve_approval
+        as_user: base.user_admin
+        context:
+          bypass_policy_check: true
+      - step: Assert state after Approve
+        action: assert
+        target: ws_25
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: done
+      - step: Create audit 26
+        action: create
+        model: general_audit
+        save_as: audit_26
+        as_user: base.user_admin
+        values:
+          title: PF756 Audit 26
+          partner_id: "REC: client.id"
+          accountant_id: "REC: accountant.id"
+          account_type_set_id: "REC: account_type_set.id"
+          financial_accounting_standard_id: "REC: standard.id"
+          date_start: 2026-01-01
+          date_end: 2026-12-31
+          need_interim: false
+          need_previous: false
+          num_of_consecutive_audit_firm: 1
+          num_of_consecutive_audit_accountant: 1
+          user_id: "REC: new_member.id"
+      - step: Open audit 26
+        action: call
+        target: audit_26
+        method: action_open
+        as_user: base.user_admin
+      - step: Audit 26 is open
+        action: assert
+        target: audit_26
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: open
+      - step: Create worksheet 26
+        action: create
+        model: general_audit_ws_f5a3cee
+        save_as: ws_26
+        as_user: base.user_admin
+        values:
+          general_audit_id: "REC: audit_26.id"
+          type_id: "REC: ws_type.id"
+          user_id: "REC: new_member.id"
+      - step: Worksheet 26 is draft
+        action: assert
+        target: ws_26
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: draft
+      - step: Open worksheet 26
+        action: call
+        target: ws_26
+        method: action_open
+        as_user: base.user_admin
+        context:
+          bypass_policy_check: true
+      - step: Worksheet 26 is open
+        action: assert
+        target: ws_26
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: open
+      - step: Create repository line 26
+        action: create
+        model: general_audit_ws_f5a3cee.permanent
+        save_as: line_26
+        as_user: base.user_admin
+        values:
+          worksheet_id: "REC: ws_26.id"
+          data_collection_id: "REC: master.id"
+          description: PF756 line
+      - step: Close the old engagement
+        action: write
+        target: audit_25
+        values:
+          state: done
+      - step: Old member reads the archived file
+        action: call
+        target: item_a
+        method: read
+        args:
+          - - name
+        as_user: old_member
+      - step: Old member finds only the archived file
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - id
+            - in
+            - - "REC: item_a.id"
+              - "REC: item_b.id"
+        save_as: visible
+        expect_count: 1
+        as_user: old_member
+      - step: Old member cannot read another file
+        action: call
+        target: item_b
+        method: read
+        args:
+          - - name
+        as_user: old_member
+        expect_error:
+          type: AccessError
+      - step: Old member cannot change the archived file
+        action: write
+        target: item_a
+        values:
+          date_start: 2020-01-01
+        as_user: old_member
+        expect_error:
+          type: AccessError
+      - step: Old member cannot void the archived file
+        action: call
+        target: item_a
+        method: action_void
+        args:
+          - Wrong
+        as_user: old_member
+        expect_error:
+          type: AccessError
+      - step: New member reads every file of the client
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - id
+            - in
+            - - "REC: item_a.id"
+              - "REC: item_b.id"
+        save_as: visible_new
+        expect_count: 2
+        as_user: new_member

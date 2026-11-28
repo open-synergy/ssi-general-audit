@@ -12,9 +12,9 @@ _LOCKED_KEYS = _CONTENT_KEYS | {"res_model", "res_id"}
 
 
 class IrAttachment(models.Model):
-    # Extension of the attachment: the files of verified Permanent File items
-    # cannot be deleted or overwritten, and the checksum kept on an item
-    # follows the content of its attachment.
+    # Extension of the attachment: the files of verified or archived Permanent
+    # File items cannot be deleted or overwritten, and the checksum kept on an
+    # item follows the content of its attachment.
 
     _name = "ir.attachment"
     _inherit = [
@@ -57,16 +57,20 @@ class IrAttachment(models.Model):
         Item = self.env["client_permanent_file.item"].sudo()
         item = Item.search(Item._get_locked_item_domain(self.ids), limit=1)
         if item:
+            if item.state == "verified":
+                problem = _("The file %s belongs to a verified Permanent File item")
+            else:
+                problem = _("The file %s belongs to an archived Permanent File item")
             error_message = (
                 _(
                     """
 Context: Change or delete an attachment
 Database ID: %s
-Problem: The file %s belongs to a verified Permanent File item
+Problem: %s
 Solution: Replace or void the item instead of changing its file
 """
                 )
-                % (item.attachment_id.id, item.name)
+                % (item.attachment_id.id, problem % item.name)
             )
             raise UserError(error_message)
 

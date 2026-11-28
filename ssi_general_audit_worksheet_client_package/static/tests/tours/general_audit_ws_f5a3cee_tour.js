@@ -270,6 +270,18 @@ odoo.define(
                         // Assertion only; do not trigger the default click action.
                     },
                 },
+                // Flow 7 - a line with a Data Collection item gives access to
+                // the repository of the client.
+                {
+                    content: "The repository of the line can be opened",
+                    trigger:
+                        ".tab-pane.active .o_field_widget[name='permanent_ids'] " +
+                        ".o_data_row:contains(Tour permanent item) " +
+                        "button[name='action_open_permanent_file']",
+                    run: function () {
+                        // Assertion only; do not trigger the default click action.
+                    },
+                },
                 {
                     content: "The expired Permanent File item is not listed",
                     trigger:

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 OpenSynergy Indonesia
+     Copyright 2026 PT. Simetri Sinergi Indonesia
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html). -->
+<odoo>
+    <record id="client_permanent_file_item_action_view_form" model="ir.ui.view">
+        <field name="name">client_permanent_file_item_action form</field>
+        <field name="model">client_permanent_file_item_action</field>
+        <field name="arch" type="xml">
+            <form>
+                <group name="group_main" colspan="4" col="2">
+                    <field name="action" invisible="1" />
+                    <field name="item_id" options="{'no_open': True}" />
+                </group>
+                <group
+                    name="group_retire"
+                    colspan="4"
+                    col="2"
+                    attrs="{'invisible': [('action', '!=', 'retire')]}"
+                >
+                    <field
+                        name="date_end"
+                        attrs="{'required': [('action', '=', 'retire')]}"
+                    />
+                </group>
+                <group
+                    name="group_replace"
+                    colspan="4"
+                    col="2"
+                    attrs="{'invisible': [('action', '!=', 'replace')]}"
+                >
+                    <field name="file_name" invisible="1" />
+                    <field
+                        name="datas"
+                        filename="file_name"
+                        attrs="{'required': [('action', '=', 'replace')]}"
+                    />
+                    <field name="name" />
+                    <field
+                        name="date_start"
+                        attrs="{'required': [('action', '=', 'replace')]}"
+                    />
+                </group>
+                <group
+                    name="group_reason"
+                    colspan="4"
+                    col="2"
+                    attrs="{'invisible': [('action', '=', 'replace')]}"
+                >
+                    <field
+                        name="reason"
+                        attrs="{'required': [('action', '!=', 'replace')]}"
+                    />
+                </group>
+                <footer>
+                    <button
+                        name="action_submit"
+                        type="object"
+                        string="Submit"
+                        class="btn-primary"
+                    />
+                    or
+                    <button special="cancel" string="Cancel" class="oe_link" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

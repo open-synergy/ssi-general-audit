@@ -15,4 +15,5 @@ from . import (
     ir_attachment,
     res_partner,
     general_audit_worksheet,
+    general_audit,
 )

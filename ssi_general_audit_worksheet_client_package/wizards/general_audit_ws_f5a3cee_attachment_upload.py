@@ -12,6 +12,10 @@ class GeneralAuditWSf5a3ceeAttachmentUpload(models.TransientModel):
     Opened from a button in the list of a data line, a Permanent File line,
     a Current File line or a Primary line.  Uploaded files are linked to the
     line and, through the attachment mixin, to the worksheet record itself.
+
+    On a Permanent File line with a master item each file becomes a draft
+    document of the repository of the client instead, valid from the first
+    day of the audit period.
     """
 
     _name = "general_audit_ws_f5a3cee_attachment_upload"
@@ -50,15 +54,60 @@ class GeneralAuditWSf5a3ceeAttachmentUpload(models.TransientModel):
         return line
 
     def action_submit(self):
-        """Link the uploaded files to the line.
+        """Add the uploaded files to the line.
 
-        The attachment mixin binds the files to the worksheet record.
+        On a line with a repository the files are added to it as drafts.  On
+        any other line they are linked to the line, and the attachment mixin
+        binds them to the worksheet record.
 
         :return: action closing the wizard
         :rtype: dict
         """
         self.ensure_one()
         line = self._get_line()
-        if self.attachment_ids:
+        if not self.attachment_ids:
+            return {"type": "ir.actions.act_window_close"}
+        if (
+            line._name == "general_audit_ws_f5a3cee.permanent"
+            and line.sudo().permanent_file_id
+        ):
+            self._upload_to_repository(line)
+        else:
             line.write({"attachment_ids": [(4, att.id) for att in self.attachment_ids]})
         return {"type": "ir.actions.act_window_close"}
+
+    def _upload_to_repository(self, line):
+        """Create one draft document per uploaded file in the repository.
+
+        The documents are created as the current user, so only a user who
+        may access the repository can add them.
+
+        :param line: Permanent File line with a repository
+        :raises UserError: if the worksheet is not On Progress
+        """
+        self.ensure_one()
+        line.check_access_rights("write")
+        line.check_access_rule("write")
+        worksheet = line.worksheet_id
+        if worksheet.state != "open":
+            raise UserError(
+                _(
+                    """
+Context: Upload a Permanent File document
+Database ID: %s
+Problem: The worksheet is not On Progress
+Solution: Upload the files while the worksheet is On Progress
+"""
+                )
+                % (worksheet.id,)
+            )
+        self.env["client_permanent_file.item"].create(
+            [
+                {
+                    "file_id": line.sudo().permanent_file_id.id,
+                    "attachment_id": attachment.id,
+                    "date_start": worksheet.date_start,
+                }
+                for attachment in self.attachment_ids
+            ]
+        )

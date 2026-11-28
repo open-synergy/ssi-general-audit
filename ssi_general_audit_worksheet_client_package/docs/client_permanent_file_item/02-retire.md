@@ -1,0 +1,33 @@
+# Retire — Permanent File Document
+
+> **Module:** `ssi_general_audit_worksheet_client_package`\
+> **Model:** `client_permanent_file_item`\
+> **Menu:** Risk Assessment > Client Assistance Package > Data Collection\
+> **Actor:** validator, or reviewer of a current engagement of the client
+
+## Pre-Condition
+
+- **Record:** The document is **Verified** and not retired.
+- **Access:** User may access the Permanent File repository of the client (team of a
+  current engagement, or a data ownership group of Data Collection) and is a member of
+  group _Data Collection (f5a3cee) — Validator_ or the reviewer of a current engagement
+  or worksheet of the client.
+
+## Flow
+
+1. Open the **Risk Assessment > Client Assistance Package > Data Collection** menu.
+2. Open a worksheet of the client and open the **Permanent/Current** tab.
+3. Click the **Open Permanent File** button at the end of the **Permanent File** line.
+4. Click the **Retire** button of the document.
+5. Fill in **Valid Until** _(required)_, the last day the document applies.
+6. Fill in **Reason** _(required)_.
+7. Click **Submit**.
+8. To cancel a retirement made by mistake, click the **Cancel Retirement** button of the
+   document and click **Ok**.
+
+## Post-Condition
+
+- After step 7 the document stays **Verified** and has the chosen **Valid Until**.
+  Worksheets whose audit period starts after that day no longer show it.
+- After step 8 the document applies again without **Valid Until**.
+- The archive of confirmed worksheets does not change.

@@ -9,6 +9,18 @@
         <field name="groups" eval="[(4, ref('base.group_user'))]" />
         <field name="domain_force">[('file_id.allowed_user_ids','in',[user.id])]</field>
     </record>
+    <record id="client_permanent_file_item_archive_rule" model="ir.rule">
+        <field
+            name="name"
+        >Client Permanent File Document - Archive of readable worksheets</field>
+        <field name="model_id" ref="model_client_permanent_file_item" />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field name="domain_force">[('snapshot_reader_ids','in',[user.id])]</field>
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="False" />
+        <field name="perm_create" eval="False" />
+        <field name="perm_unlink" eval="False" />
+    </record>
     <record id="client_permanent_file_item_company_rule" model="ir.rule">
         <field
             name="name"

@@ -4,3 +4,4 @@
 
 from . import general_audit_ws_f5a3cee_attachment_upload
 from . import base_partner_merge_automatic_wizard
+from . import client_permanent_file_item_action

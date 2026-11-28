@@ -1,0 +1,33 @@
+# Replace — Permanent File Document
+
+> **Module:** `ssi_general_audit_worksheet_client_package`\
+> **Model:** `client_permanent_file_item`\
+> **Menu:** Risk Assessment > Client Assistance Package > Data Collection\
+> **Actor:** validator, or reviewer of a current engagement of the client
+
+## Pre-Condition
+
+- **Record:** The document is **Verified** and no newer version replaces it.
+- **Access:** User may access the Permanent File repository of the client (team of a
+  current engagement, or a data ownership group of Data Collection) and is a member of
+  group _Data Collection (f5a3cee) — Validator_ or the reviewer of a current engagement
+  or worksheet of the client.
+
+## Flow
+
+1. Open the **Risk Assessment > Client Assistance Package > Data Collection** menu.
+2. Open a worksheet of the client and open the **Permanent/Current** tab.
+3. Click the **Open Permanent File** button at the end of the **Permanent File** line.
+4. Click the **Replace** button of the document.
+5. Upload **New File** _(required)_.
+6. Optionally fill in **Document Name**; the file name is used when empty.
+7. Fill in **Valid From** _(required)_, a day after **Valid From** of the replaced
+   document.
+8. Click **Submit**.
+
+## Post-Condition
+
+- A new **Draft** document is listed, valid from the chosen day.
+- The replaced document ends the day before it. Worksheets whose audit period covers
+  both days show both versions.
+- The archive of confirmed worksheets does not change.

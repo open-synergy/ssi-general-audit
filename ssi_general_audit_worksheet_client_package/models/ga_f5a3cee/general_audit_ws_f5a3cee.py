@@ -3,6 +3,9 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
 from odoo import _, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import html_escape
+
+from odoo.addons.ssi_decorator import ssi_decorator
 
 
 class GeneralAuditWSf5a3cee(models.Model):
@@ -24,6 +27,12 @@ class GeneralAuditWSf5a3cee(models.Model):
     This worksheet gives the engagement team a consolidated view of outstanding
     data requests and ensures no account type is overlooked before fieldwork
     begins.
+
+    Permanent File lines with a master item show the files of the repository
+    of the client.  Confirming is refused while one of those files is a
+    draft; it keeps the list of files and the completion of every such line.
+    Rejecting or restarting the worksheet drops that archive, cancelling
+    keeps it.
 
     ISA/SA references: ISA 500/SA 500 (Audit Evidence);
     ISA 315/SA 315 (Identifying and Assessing Risks).
@@ -111,6 +120,7 @@ class GeneralAuditWSf5a3cee(models.Model):
         for record in self:
             record._create_details()
             record._populate_detail_lines()
+            record.permanent_ids._sync_permanent_file()
             record._populate_file_lines("permanent_file", "permanent_ids")
             record._populate_file_lines("current_file", "current_ids")
             record._populate_primary_lines()
@@ -273,3 +283,78 @@ Solution: Populate the worksheet while its status is On Progress
             lambda line: line.data_collection_id
             and line.data_collection_id not in masters
         ).unlink()
+
+    @ssi_decorator.pre_confirm_check()
+    def _10_check_draft_permanent_files(self):
+        """Refuse to confirm while an applicable Permanent File is a draft.
+
+        :raises UserError: naming the draft files of the Permanent File lines
+        """
+        self.ensure_one()
+        names = []
+        for line in self.sudo().permanent_ids:
+            if not line.permanent_file_id or line.snapshot_taken:
+                continue
+            drafts = line._get_applicable_items().filtered(
+                lambda item: item.state == "draft"
+            )
+            names += ["- %s: %s" % (line.description, item.name) for item in drafts]
+        if names:
+            error_message = (
+                _(
+                    """
+Context: Confirm a Data Collection worksheet
+Database ID: %s
+Problem: These Permanent File documents are not verified yet:
+%s
+Solution: Verify or void the documents, then confirm the worksheet
+"""
+                )
+                % (self.id, "\n".join(names))
+            )
+            raise UserError(error_message)
+
+    @ssi_decorator.post_confirm_action()
+    def _10_take_permanent_file_snapshot(self):
+        """Keep the files and completion of the Permanent File lines."""
+        self.ensure_one()
+        self.permanent_ids._take_snapshot()
+
+    @ssi_decorator.post_reject_action()
+    def _10_clear_permanent_file_snapshot_on_reject(self):
+        """Drop the archive of the Permanent File lines once rejected."""
+        self.ensure_one()
+        if self.state == "reject":
+            self._clear_permanent_file_snapshot()
+
+    @ssi_decorator.post_restart_action()
+    def _10_clear_permanent_file_snapshot_on_restart(self):
+        """Drop the archive of the Permanent File lines once restarted."""
+        self.ensure_one()
+        self._clear_permanent_file_snapshot()
+
+    def _clear_permanent_file_snapshot(self):
+        """Drop the archived files and record their list in the chatter."""
+        self.ensure_one()
+        lines = self.sudo().permanent_ids.filtered("snapshot_taken")
+        if not lines:
+            return
+        entries = [
+            "<li>%s: %s</li>"
+            % (
+                html_escape(line.description),
+                html_escape(
+                    ", ".join(
+                        name for _item_id, name in line.snapshot_item_ids.name_get()
+                    )
+                    or "-"
+                ),
+            )
+            for line in lines
+        ]
+        body = "<p>%s</p><ul>%s</ul>" % (
+            html_escape(_("Archived Permanent Files removed from the worksheet:")),
+            "".join(entries),
+        )
+        self.message_post(body=body, subtype_xmlid="mail.mt_note")
+        lines._clear_snapshot()

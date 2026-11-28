@@ -2696,19 +2696,69 @@ scenarios:
         save_as: "line_current"
         expect_count: 1
 
-      - step: "Complete the line: done expired"
-        action: "write"
+      - step: "Create the file of the line: done expired"
+        action: "create"
+        model: "ir.attachment"
+        save_as: "att_done_expired"
+        as_user: "base.user_admin"
+        values:
+          name: "Evidence done expired"
+          type: "url"
+          url: "https://example.com/done_expired"
+
+      - step: "Upload the file from the line: done expired"
+        action: "wizard"
+        model: "general_audit_ws_f5a3cee_attachment_upload"
         target: "line_done_expired"
         as_user: "base.user_admin"
         values:
-          complete_ok: true
+          attachment_ids: [[6, 0, ["REC: att_done_expired.id"]]]
+        method: "action_submit"
 
-      - step: "Complete the line: done archived"
-        action: "write"
+      - step: "Find the repository file: done expired"
+        action: "search"
+        model: "client_permanent_file.item"
+        domain:
+          - ["attachment_id", "=", "REC: att_done_expired.id"]
+        save_as: "item_done_expired"
+        expect_count: 1
+
+      - step: "Verify the file, which completes the line: done expired"
+        action: "call"
+        target: "item_done_expired"
+        method: "action_verify"
+
+      - step: "Create the file of the line: done archived"
+        action: "create"
+        model: "ir.attachment"
+        save_as: "att_done_archived"
+        as_user: "base.user_admin"
+        values:
+          name: "Evidence done archived"
+          type: "url"
+          url: "https://example.com/done_archived"
+
+      - step: "Upload the file from the line: done archived"
+        action: "wizard"
+        model: "general_audit_ws_f5a3cee_attachment_upload"
         target: "line_done_archived"
         as_user: "base.user_admin"
         values:
-          complete_ok: true
+          attachment_ids: [[6, 0, ["REC: att_done_archived.id"]]]
+        method: "action_submit"
+
+      - step: "Find the repository file: done archived"
+        action: "search"
+        model: "client_permanent_file.item"
+        domain:
+          - ["attachment_id", "=", "REC: att_done_archived.id"]
+        save_as: "item_done_archived"
+        expect_count: 1
+
+      - step: "Verify the file, which completes the line: done archived"
+        action: "call"
+        target: "item_done_archived"
+        method: "action_verify"
 
       - step: "Complete the Current File line"
         action: "write"
@@ -2717,39 +2767,59 @@ scenarios:
         values:
           complete_ok: true
 
-      - step: "Create the attachment of the expired item"
+      - step: "Create the file of the line: attached expired"
         action: "create"
         model: "ir.attachment"
         save_as: "att_expired"
         as_user: "base.user_admin"
         values:
-          name: "Evidence expired"
+          name: "Evidence attached expired"
           type: "url"
           url: "https://example.com/expired"
 
-      - step: "Attach a file to the line: expired"
-        action: "write"
+      - step: "Upload the file from the line: attached expired"
+        action: "wizard"
+        model: "general_audit_ws_f5a3cee_attachment_upload"
         target: "line_attached_expired"
         as_user: "base.user_admin"
         values:
           attachment_ids: [[6, 0, ["REC: att_expired.id"]]]
+        method: "action_submit"
 
-      - step: "Create the attachment of the archived item"
+      - step: "Find the repository file: attached expired"
+        action: "search"
+        model: "client_permanent_file.item"
+        domain:
+          - ["attachment_id", "=", "REC: att_expired.id"]
+        save_as: "item_expired"
+        expect_count: 1
+
+      - step: "Create the file of the line: attached archived"
         action: "create"
         model: "ir.attachment"
         save_as: "att_archived"
         as_user: "base.user_admin"
         values:
-          name: "Evidence archived"
+          name: "Evidence attached archived"
           type: "url"
           url: "https://example.com/archived"
 
-      - step: "Attach a file to the line: archived"
-        action: "write"
+      - step: "Upload the file from the line: attached archived"
+        action: "wizard"
+        model: "general_audit_ws_f5a3cee_attachment_upload"
         target: "line_attached_archived"
         as_user: "base.user_admin"
         values:
           attachment_ids: [[6, 0, ["REC: att_archived.id"]]]
+        method: "action_submit"
+
+      - step: "Find the repository file: attached archived"
+        action: "search"
+        model: "client_permanent_file.item"
+        domain:
+          - ["attachment_id", "=", "REC: att_archived.id"]
+        save_as: "item_archived"
+        expect_count: 1
 
       - step: "End the master: empty expired"
         action: "write"
@@ -2884,11 +2954,11 @@ scenarios:
         action: "assert"
         target: "after_attached_expired"
         asserts:
-          attachment_ids:
+          item_ids:
             type: "m2m"
             check: "exact"
-            expected:
-              - "REC: att_expired"
+            expected_records:
+              - "REC: item_expired"
 
   # ------------------------------------------------------------------
   # action_populate_details - rejected outside On Progress

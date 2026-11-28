@@ -8,7 +8,8 @@ from odoo import fields, models
 class GeneralAuditWorksheet(models.Model):
     # Extension of the base worksheet: the inverse of the Data Collection
     # worksheet link, so the team allowed on a Permanent File repository
-    # follows the responsible user and reviewer of that worksheet.
+    # follows the responsible user and reviewer of that worksheet, and the
+    # repository of its lines follows the General Audit.
 
     _name = "general_audit_worksheet"
     _inherit = [
@@ -25,3 +26,17 @@ class GeneralAuditWorksheet(models.Model):
             "up to date."
         ),
     )
+
+    def write(self, vals):
+        """Relink the Permanent File lines when the General Audit changes.
+
+        :param dict vals: values to write
+        :return: result of the parent ``write``
+        :rtype: bool
+        """
+        result = super().write(vals)
+        if "general_audit_id" in vals:
+            self.sudo().mapped(
+                "permanent_file_ws_ids.permanent_ids"
+            )._sync_permanent_file()
+        return result

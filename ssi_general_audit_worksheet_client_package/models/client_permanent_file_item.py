@@ -28,7 +28,12 @@ _ACTION_FIELDS = (
     "end_before_replace",
 )
 # Fields that a direct write can never change.
-_PROTECTED_FIELDS = set(_ACTION_FIELDS) | {"state", "file_id", "checksum"}
+_PROTECTED_FIELDS = set(_ACTION_FIELDS) | {
+    "state",
+    "file_id",
+    "checksum",
+    "snapshot_line_ids",
+}
 # Fields locked once a file is verified.
 _VERIFIED_LOCKED_FIELDS = {"attachment_id", "name", "date_start"}
 
@@ -42,8 +47,11 @@ class ClientPermanentFileItem(models.Model):
     a newer version or voided.  Files are never deleted.
 
     The state, the verifier and the action dates change only through the
-    action methods; the attachment of a verified file cannot be deleted or
-    overwritten.
+    action methods; the attachment of a verified file, or of a file kept in
+    the archive of a confirmed worksheet, cannot be deleted or overwritten.
+
+    Users who may read such a worksheet may read its archived files, even
+    when they may not open the repository.
     """
 
     _name = "client_permanent_file.item"
@@ -183,6 +191,100 @@ class ClientPermanentFileItem(models.Model):
             "It is restored when this file is voided."
         ),
     )
+
+    snapshot_line_ids = fields.Many2many(
+        string="Archived In",
+        comodel_name="general_audit_ws_f5a3cee.permanent",
+        relation="rel_ga_f5a3cee_permanent_2_snapshot_item",
+        column1="item_id",
+        column2="f5a3cee_permanent_id",
+        readonly=True,
+        copy=False,
+        help="Worksheet lines that keep this file in their archive.",
+    )
+
+    @api.depends_context("uid")
+    @api.depends("snapshot_line_ids")
+    def _compute_snapshot_reader_ids(self):
+        """Add the current user when the user may read an archive of the file.
+
+        The value depends on the current user: it only tells whether that
+        user may read a worksheet that keeps the file.
+        """
+        user = self.env["res.users"].browse(self.env.uid)
+        worksheets = self.sudo().mapped("snapshot_line_ids.worksheet_id")
+        readable = self._get_readable_worksheets(user, worksheets)
+        for record in self:
+            result = self.env["res.users"]
+            if record.sudo().snapshot_line_ids.worksheet_id & readable:
+                result = user
+            record.snapshot_reader_ids = result
+
+    def _search_snapshot_reader_ids(self, operator, value):
+        """Search the files archived in a worksheet some users may read.
+
+        :param str operator: ``=`` or ``in``
+        :param value: user id, or list of user ids
+        :return: search domain on this model
+        :rtype: list
+        :raises UserError: if the operator is not supported
+        """
+        if operator not in ("=", "in"):
+            self._raise_user_error(
+                _("Search the readers of archived documents"),
+                _("Operator %s is not supported") % operator,
+                _("Use = or in"),
+            )
+        user_ids = value if isinstance(value, (list, tuple)) else [value]
+        lines = (
+            self.env["general_audit_ws_f5a3cee.permanent"]
+            .sudo()
+            .search([("snapshot_item_ids", "!=", False)])
+        )
+        worksheets = lines.mapped("worksheet_id")
+        readable = self.env["general_audit_ws_f5a3cee"]
+        for user in self.env["res.users"].browse([uid for uid in user_ids if uid]):
+            readable |= self._get_readable_worksheets(user, worksheets)
+        return [("snapshot_line_ids.worksheet_id", "in", readable.ids)]
+
+    snapshot_reader_ids = fields.Many2many(
+        string="Archive Readers",
+        comodel_name="res.users",
+        compute="_compute_snapshot_reader_ids",
+        search="_search_snapshot_reader_ids",
+        help="Technical field used to grant read access to archived files.",
+    )
+
+    @api.model
+    def _get_readable_worksheets(self, user, worksheets):
+        """Return the worksheets a user may read.
+
+        :param user: ``res.users`` record
+        :param worksheets: ``general_audit_ws_f5a3cee`` records
+        :return: the readable ones, as superuser
+        :rtype: recordset
+        """
+        Worksheet = self.env["general_audit_ws_f5a3cee"].with_user(user)
+        if not worksheets or not Worksheet.check_access_rights(
+            "read", raise_exception=False
+        ):
+            return worksheets.sudo().browse()
+        found = Worksheet.search([("id", "in", worksheets.ids)])
+        return worksheets.sudo().browse(found.ids)
+
+    def name_get(self):
+        """Mark void files in their display name.
+
+        :return: list of ``(id, display name)`` pairs
+        :rtype: list
+        """
+        return [
+            (
+                record.id,
+                _("%s (Void)") % record.name if record.state == "void" else record.name,
+            )
+            for record in self
+        ]
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -366,6 +468,64 @@ Solution: Set Valid Until on or after Valid From
         for record in self:
             record._check_action_access()
             record.sudo()._void(reason)
+
+    def action_download(self):
+        """Download the document of the file.
+
+        :return: URL action downloading the attachment
+        :rtype: dict
+        """
+        self.ensure_one()
+        self.check_access_rights("read")
+        self.check_access_rule("read")
+        return {
+            "type": "ir.actions.act_url",
+            "url": "/web/content/%s?download=true" % self.sudo().attachment_id.id,
+            "target": "self",
+        }
+
+    def action_open_retire_wizard(self):
+        """Ask for the reason and last validity day, then retire the file.
+
+        :return: window action opening the wizard
+        :rtype: dict
+        """
+        return self._open_action_wizard("retire", _("Retire Document"))
+
+    def action_open_replace_wizard(self):
+        """Ask for the new version of the document, then replace the file.
+
+        :return: window action opening the wizard
+        :rtype: dict
+        """
+        return self._open_action_wizard("replace", _("Replace Document"))
+
+    def action_open_void_wizard(self):
+        """Ask for the reason, then void the file.
+
+        :return: window action opening the wizard
+        :rtype: dict
+        """
+        return self._open_action_wizard("void", _("Void Document"))
+
+    def _open_action_wizard(self, action, title):
+        """Open the wizard that runs an action needing more data.
+
+        :param str action: ``retire``, ``replace`` or ``void``
+        :param str title: title of the dialog
+        :return: window action opening the wizard
+        :rtype: dict
+        """
+        self.ensure_one()
+        return {
+            "name": title,
+            "type": "ir.actions.act_window",
+            "res_model": "client_permanent_file_item_action",
+            "view_mode": "form",
+            "views": [(False, "form")],
+            "target": "new",
+            "context": {"default_item_id": self.id, "default_action": action},
+        }
 
     def _verify(self):
         """Set a draft file to verified and record who did it.
@@ -586,18 +746,20 @@ Solution: Set Valid Until on or after Valid From
         )
 
     def _check_action_access(self):
-        """Require read access to the file and the role of verifier.
+        """Require access to the repository file and the role of verifier.
 
-        The superuser is not restricted.
+        The superuser is not restricted.  Reading the file only through the
+        archive of a worksheet is not enough.
 
-        :raises AccessError: if the user cannot read the file or is not a
+        :raises AccessError: if the user may not change the file or is not a
             verifier of the repository
         """
         self.ensure_one()
         if self.env.su:
             return
         self.check_access_rights("read")
-        self.check_access_rule("read")
+        # The write rules, because reading an archive must not allow actions.
+        self.check_access_rule("write")
         if not self.file_id.sudo()._is_verifier(self.env.user):
             error_message = (
                 _(
@@ -694,6 +856,12 @@ Solution: %s
                 _("The file, its name and Valid From are locked once verified"),
                 _("Replace or void the file"),
             )
+        if "attachment_id" in keys and self.sudo().filtered("snapshot_line_ids"):
+            self._raise_user_error(
+                context,
+                _("The file of an archived document is locked"),
+                _("Void the document and upload the new file"),
+            )
         if "date_end" in keys and self.filtered(lambda record: record.state != "draft"):
             self._raise_user_error(
                 context,
@@ -713,7 +881,8 @@ Solution: %s
         :raises UserError: if a state or an action field was given
         """
         for record in self.sudo():
-            filled = [name for name in _ACTION_FIELDS if record[name]]
+            fields_to_check = _ACTION_FIELDS + ("snapshot_line_ids",)
+            filled = [name for name in fields_to_check if record[name]]
             if record.state != "draft" or filled:
                 record._raise_user_error(
                     _("Create a Permanent File document"),
@@ -764,5 +933,7 @@ Solution: %s
         """
         return [
             ("attachment_id", "in", attachment_ids),
+            "|",
             ("state", "=", "verified"),
+            ("snapshot_line_ids", "!=", False),
         ]

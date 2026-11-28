@@ -14,3 +14,7 @@ class TestPermanentFileAccess(YamlTransactionCase):
     def test_permanent_file_access(self):
         """Run the team access and verifier role scenarios."""
         self.run_yaml_scenario("test_data_permanent_file_access.yaml")
+
+    def test_permanent_file_archive_access(self):
+        """Run the read only access to archived documents scenarios."""
+        self.run_yaml_scenario("test_data_permanent_file_archive_access.yaml")
