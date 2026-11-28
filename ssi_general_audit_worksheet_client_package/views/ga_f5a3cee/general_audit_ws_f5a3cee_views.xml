@@ -57,6 +57,7 @@
                 <xpath expr="//page[@name='note']" position='before'>
                     <page name="primary" string="Primary">
                         <group
+                            class="o_ssi_table_group"
                             name="client_assistance_package"
                             string="Client Assistance Package"
                         >
@@ -137,6 +138,7 @@
                                         <field name="state" invisible="1" />
                                     </group>
                                     <group
+                                        class="o_ssi_table_group"
                                         name="group_files"
                                         string="Files"
                                         attrs="{'invisible': [('id', '=', False)]}"
@@ -238,6 +240,7 @@
                             </field>
                         </group>
                         <group
+                            class="o_ssi_table_group"
                             name="reporting_timetable"
                             string="Reporting Timetable to be Followed by the Entity"
                         >
@@ -261,7 +264,11 @@
                         </group>
                     </page>
                     <page name="permanent_current" string="Permanent/Current">
-                        <group name="permanent_file" string="Permanent File">
+                        <group
+                            class="o_ssi_table_group"
+                            name="permanent_file"
+                            string="Permanent File"
+                        >
                             <field
                                 name="permanent_ids"
                                 nolabel="1"
@@ -345,6 +352,7 @@
                                         <field name="state" invisible="1" />
                                     </group>
                                     <group
+                                        class="o_ssi_table_group"
                                         name="group_files"
                                         string="Files"
                                         attrs="{'invisible': [('permanent_file_id', '=', False)]}"
@@ -505,7 +513,11 @@
                                 </form>
                             </field>
                         </group>
-                        <group name="current_file" string="Current File">
+                        <group
+                            class="o_ssi_table_group"
+                            name="current_file"
+                            string="Current File"
+                        >
                             <field
                                 name="current_ids"
                                 nolabel="1"
@@ -589,6 +601,7 @@
                                         <field name="state" invisible="1" />
                                     </group>
                                     <group
+                                        class="o_ssi_table_group"
                                         name="group_files"
                                         string="Files"
                                         attrs="{'invisible': [('id', '=', False)]}"
@@ -726,10 +739,14 @@
                                         <field name="complete_ok" invisible="1" />
                                         <field name="state" invisible="1" />
                                     </group>
-                                    <group string="Data Collection">
+                                    <group
+                                        class="o_ssi_table_group"
+                                        string="Data Collection"
+                                    >
                                         <field
                                             name="line_ids"
                                             nolabel="1"
+                                            colspan="2"
                                             context="{'data_collection_code_only': True}"
                                             attrs="{'readonly': [('state', '!=', 'open')]}"
                                         >
@@ -815,6 +832,7 @@
                                                     <field name="state" invisible="1" />
                                                 </group>
                                     <group
+                                                    class="o_ssi_table_group"
                                                     name="group_files"
                                                     string="Files"
                                                     attrs="{'invisible': [('id', '=', False)]}"

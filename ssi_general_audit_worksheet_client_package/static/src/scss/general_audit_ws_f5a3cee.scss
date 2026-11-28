@@ -1,0 +1,23 @@
+// Copyright 2026 OpenSynergy Indonesia
+// Copyright 2026 PT. Simetri Sinergi Indonesia
+// License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
+
+// A group is a table: by default it is sized by the list it holds, so a wide
+// list leaves the sheet or the dialog. With a fixed layout and the full width
+// the group keeps the available width, the list columns are computed against it,
+// and a list that is still wider (e.g. a column resized by hand) scrolls inside.
+.o_form_view .o_group.o_inner_group.o_ssi_table_group {
+    table-layout: fixed;
+    width: 100%;
+}
+
+// The `width` of a field in the view is ignored once a list has records, so a
+// date column may end up too narrow for the full date. As a style it takes part
+// in the column computation.
+.o_form_view .o_group.o_ssi_table_group .o_list_view {
+    th[data-name="date"],
+    th[data-name="date_start"],
+    th[data-name="date_end"] {
+        width: 110px;
+    }
+}
