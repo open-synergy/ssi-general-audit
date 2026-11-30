@@ -10,9 +10,10 @@
 ## Pre-Condition
 
 - **Record:** The file is a **Draft** and the worksheet is **On Progress**.
-- **Access:** User may change the worksheet and is a member of group _Data Collection
-  (f5a3cee) — User_ or _Validator_, so may upload files. The reviewer of the worksheet
-  or of its General Audit may verify without these groups.
+- **Access:** User may change the worksheet, or is in the audit team of its General
+  Audit, and is a member of group _Data Collection (f5a3cee) — User_ or _Validator_, so
+  may upload files. The reviewer of the worksheet or of its General Audit may verify
+  without these groups.
 
 ## Flow
 

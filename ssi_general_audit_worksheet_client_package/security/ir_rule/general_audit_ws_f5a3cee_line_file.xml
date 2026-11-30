@@ -21,6 +21,8 @@
         <field name="perm_read" eval="1" />
         <field name="perm_create" eval="1" />
     </record>
+    <!-- The audit team may add and verify files, not delete them; the
+         worksheet itself stays read-only for the team. -->
     <record
         id="general_audit_ws_f5a3cee_line_file_internal_user_team_rule"
         model="ir.rule"
@@ -34,9 +36,9 @@
         ("worksheet_id.general_audit_id.team_allocation_user_ids", "in", [user.id])
     ]</field>
         <field name="perm_unlink" eval="0" />
-        <field name="perm_write" eval="0" />
+        <field name="perm_write" eval="1" />
         <field name="perm_read" eval="1" />
-        <field name="perm_create" eval="0" />
+        <field name="perm_create" eval="1" />
     </record>
     <record id="general_audit_ws_f5a3cee_line_file_company_rule" model="ir.rule">
         <field
