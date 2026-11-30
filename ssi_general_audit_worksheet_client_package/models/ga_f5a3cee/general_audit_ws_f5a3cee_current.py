@@ -18,6 +18,7 @@ class GeneralAuditWsF5a3ceeCurrent(models.Model):
     _inherit = [
         "general_audit_ws_f5a3cee.file_owner_mixin",
         "general_audit_ws_f5a3cee.file_line_mixin",
+        "general_audit_ws_f5a3cee.line_guard_mixin",
     ]
     _description = "Data Collection (f5a3cee) - Current File"
     _worksheet_field = "current_ids"

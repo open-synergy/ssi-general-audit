@@ -511,8 +511,8 @@ Solution: Ask a user of the engagement who may upload files
     def _check_no_verified_file(self):
         """Refuse an operation that would delete a verified file.
 
-        The files are only named to a user who may read them: the lines have
-        no record rule of their own.
+        The files are only named to a user who may read them: the check can
+        run before the access to the deleted record is checked.
 
         :raises AccessError: if the user may not read a verified file
         :raises UserError: naming the verified files

@@ -22,6 +22,7 @@ _ACTION_FIELDS = (
     "retire_reason",
     "retired_by_id",
     "retired_date",
+    "end_before_retire",
     "void_reason",
     "voided_by_id",
     "voided_date",
@@ -181,6 +182,15 @@ class ClientPermanentFileItem(models.Model):
         index=True,
         ondelete="restrict",
         help="Previous version of the document that this file replaces.",
+    )
+    end_before_retire = fields.Date(
+        string="Valid Until Before Retirement",
+        readonly=True,
+        copy=False,
+        help=(
+            "Last validity day the document had before it was retired. "
+            "Cancel Retirement restores it."
+        ),
     )
     end_before_replace = fields.Date(
         string="Previous End Date",
@@ -477,7 +487,11 @@ Solution: Set Valid Until on or after Valid From
             record.sudo()._retire(reason, date_end)
 
     def action_unretire(self):
-        """Cancel the retirement of files: they apply without end date."""
+        """Cancel the retirement of files.
+
+        Each file gets back the last validity day it had before it was
+        retired.
+        """
         for record in self:
             record._check_action_access()
             record.sudo()._unretire()
@@ -630,6 +644,13 @@ Solution: Set Valid Until on or after Valid From
                 _("Set Valid Until on or after Valid From"),
             )
         successor = self._get_successor()
+        end_before_retire = self.end_before_retire
+        if not self.retired_date:
+            # A replaced file was already shortened: keep the day it had
+            # before that, which applies again once the newer version is void.
+            end_before_retire = (
+                successor.end_before_replace if successor else self.date_end
+            )
         if successor.date_start and date_end >= successor.date_start:
             self._raise_user_error(
                 context,
@@ -643,13 +664,14 @@ Solution: Set Valid Until on or after Valid From
                 "retire_reason": reason,
                 "retired_by_id": self.env.user.id,
                 "retired_date": fields.Datetime.now(),
+                "end_before_retire": end_before_retire,
             }
         )
         if successor:
             successor._system_write({"end_before_replace": date_end})
 
     def _unretire(self):
-        """Clear the end date and the retirement data of a retired file.
+        """Restore the end date and clear the retirement data of a file.
 
         :raises UserError: if the file is not a retired verified file, or a
             newer version replaces it
@@ -670,7 +692,8 @@ Solution: Set Valid Until on or after Valid From
             )
         self._system_write(
             {
-                "date_end": False,
+                "date_end": self.end_before_retire,
+                "end_before_retire": False,
                 "retire_reason": False,
                 "retired_by_id": False,
                 "retired_date": False,

@@ -39,6 +39,7 @@
         "security/ir_rule/general_audit_ws_abd82ed.xml",
         "security/ir_rule/general_audit_ws_e301171.xml",
         "security/ir_rule/general_audit_ws_f5a3cee.xml",
+        "security/ir_rule/general_audit_ws_f5a3cee_line.xml",
         "security/ir_rule/general_audit_ws_f5a3cee_line_file.xml",
         "security/ir_rule/general_audit_ws_d209914.xml",
         "security/ir_rule/general_audit_ws_b5e3d9f.xml",

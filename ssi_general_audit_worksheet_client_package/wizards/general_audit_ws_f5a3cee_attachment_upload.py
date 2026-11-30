@@ -115,14 +115,15 @@ class GeneralAuditWSf5a3ceeAttachmentUpload(models.TransientModel):
     def _upload_to_line(self, line):
         """Create one draft file per uploaded file on a line.
 
-        The files are created as the current user, so only a user who may
-        change the worksheet can add them.
+        The files are created as the current user, so the record rules of
+        the files decide who may add them.  The audit team may, although it
+        only reads the line.
 
         :param line: Primary, Current File or data line
         """
         self.ensure_one()
         line.check_access_rights("write")
-        line.check_access_rule("write")
+        line.check_access_rule("read")
         existing = line.sudo().file_ids.mapped("attachment_id")
         vals_list = [
             {line._file_inverse_name: line.id, "attachment_id": attachment.id}
@@ -146,7 +147,7 @@ class GeneralAuditWSf5a3ceeAttachmentUpload(models.TransientModel):
         """
         self.ensure_one()
         line.check_access_rights("write")
-        line.check_access_rule("write")
+        line.check_access_rule("read")
         if not line.sudo().permanent_file_id:
             line._raise_user_error(
                 _("Upload a Permanent File document"),

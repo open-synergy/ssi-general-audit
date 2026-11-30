@@ -18,10 +18,12 @@ class GeneralAuditWSf5a3ceeDetailLine(models.Model):
     _inherit = [
         "general_audit_ws_f5a3cee.file_owner_mixin",
         "general_audit_ws_f5a3cee.attachment_mixin",
+        "general_audit_ws_f5a3cee.line_guard_mixin",
     ]
     _description = "Data Collection (f5a3cee) - Detail Lines"
     _order = "data_collection_code_sort, id"
     _file_inverse_name = "detail_line_id"
+    _parent_field = "detail_id"
 
     detail_id = fields.Many2one(
         string="# Detail",
@@ -138,6 +140,16 @@ class GeneralAuditWSf5a3ceeDetailLine(models.Model):
             self.name = self.data_collection_id.name
             self.category_id = self.data_collection_id.category_id
 
+    @api.model
+    def _get_name_key(self, name):
+        """Return the form of a name used to tell two names apart.
+
+        :param str name: name of a line, may be empty
+        :return: the name without outer spaces, in lower case
+        :rtype: str
+        """
+        return (name or "").strip().lower()
+
     @api.constrains("detail_id", "data_collection_id", "name")
     def _check_duplicate(self):
         """Reject a repeated Data Collection item or name.
@@ -165,7 +177,7 @@ class GeneralAuditWSf5a3ceeDetailLine(models.Model):
             if detail.id not in by_name:
                 by_name[detail.id] = {}
                 for line in detail.line_ids:
-                    key = (line.name or "").strip().lower()
+                    key = self._get_name_key(line.name)
                     by_name[detail.id].setdefault(key, []).append(line)
             if record.data_collection_id:
                 sharing = by_master[worksheet.id][record.data_collection_id.id]
@@ -182,7 +194,7 @@ class GeneralAuditWSf5a3ceeDetailLine(models.Model):
                             "account_type": other_type.name,
                         }
                     )
-            name = (record.name or "").strip().lower()
+            name = self._get_name_key(record.name)
             sharing = by_name[detail.id].get(name, [])
             if any(line != record for line in sharing):
                 raise ValidationError(

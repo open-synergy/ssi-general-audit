@@ -48,7 +48,10 @@ class GeneralAuditWsF5a3ceePermanent(models.Model):
     """
 
     _name = "general_audit_ws_f5a3cee.permanent"
-    _inherit = ["general_audit_ws_f5a3cee.file_line_mixin"]
+    _inherit = [
+        "general_audit_ws_f5a3cee.file_line_mixin",
+        "general_audit_ws_f5a3cee.line_guard_mixin",
+    ]
     _description = "Data Collection (f5a3cee) - Permanent File"
     _worksheet_field = "permanent_ids"
 

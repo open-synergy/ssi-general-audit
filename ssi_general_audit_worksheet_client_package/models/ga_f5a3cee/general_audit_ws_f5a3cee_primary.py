@@ -19,6 +19,7 @@ class GeneralAuditWsF5a3ceePrimary(models.Model):
     _inherit = [
         "general_audit_ws_f5a3cee.file_owner_mixin",
         "general_audit_ws_f5a3cee.attachment_mixin",
+        "general_audit_ws_f5a3cee.line_guard_mixin",
     ]
     _description = "Data Collection (f5a3cee) - Primary"
     _order = "data_collection_code_sort, id"

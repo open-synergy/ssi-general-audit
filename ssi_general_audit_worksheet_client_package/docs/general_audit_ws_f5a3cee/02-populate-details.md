@@ -9,6 +9,10 @@
 
 - **Record:** Status is **On Progress** (`open`). In any other status the button is
   hidden and Populate is refused.
+- **Lines:** Lines are added, changed and deleted only while the status is **On
+  Progress**, by users who may change the worksheet. A line cannot be moved to another
+  worksheet or detail. The audit team only reads the lines, but may upload and verify
+  their files.
 - **Data:** The General Audit of the worksheet has a Client Account Mapping with account
   types; mappings of other General Audits are not used. Data Collection master items
   exist (Configuration > Standard & Regulation > Data Collections > Data Collections),
@@ -68,12 +72,15 @@
 ## Post-Condition
 
 - The **Details** tab has one line for every account type in the account mapping of the
-  General Audit; existing lines are kept and lines whose account type is no longer
-  mapped are removed. The list shows the account type only.
+  General Audit; existing lines are kept. A line whose account type is no longer mapped
+  is removed, unless it holds a completed data line, a data line with files or a data
+  line without master item. The list shows the account type only.
 - Opening a **Details** line shows one data line for every active master item of type
   **Account Type** with that account type. The name is filled from the master item;
   Date, files and completion are filled in on these data lines. You can also add a line
-  yourself by typing its name. Data lines without a master item are kept.
+  yourself by typing its name. Data lines without a master item are kept. A master item
+  is not added when a kept data line of the worksheet already uses it, or when the
+  **Details** line already has a data line with the same name.
 - A **Details** line is marked **Completed** automatically once all of its data lines
   are completed.
 - A data line, a **Current File** line and a **Client Assistance Package** line with

@@ -150,8 +150,9 @@ class GeneralAuditWSf5a3cee(models.Model):
     def _check_populate_access(self):
         """Allow Populate only to users who may change the worksheets.
 
-        The lines have no record rule of their own and the account mapping is
-        read with elevated rights, so the worksheet is checked here.
+        The account mapping is read with elevated rights, and the audit team
+        only reads the worksheet and its lines, so the worksheet is checked
+        before anything is changed.
 
         :raises AccessError: if the user may not change one of the worksheets.
         """
@@ -181,6 +182,10 @@ Solution: Populate the worksheet while its status is On Progress
     def _create_details(self):
         """Create one detail per account type mapped for the General Audit.
 
+        A detail whose account type is no longer mapped is deleted, unless
+        it holds a completed line, a line with files or a line without
+        master item.
+
         The mapping is read with elevated rights, so Populate does not require
         access to Client Account Mapping.  Mappings of other General Audits
         are ignored.
@@ -208,6 +213,7 @@ Solution: Populate the worksheet while its status is On Progress
                     chk.account_client_type_id.id not in acc_mapping_type_ids.ids
                     and not chk.sudo().line_ids.file_ids
                     and not chk.line_ids.filtered("complete_ok")
+                    and all(line.data_collection_id for line in chk.line_ids)
                 ):
                     chk.unlink()
 
@@ -218,27 +224,21 @@ Solution: Populate the worksheet while its status is On Progress
         ``account_type``, of the detail's account type and valid over the
         audit period.  Lines without a master, completed lines and lines
         with files are never deleted.
+
+        Obsolete lines of every detail are deleted before lines are added,
+        so a master item can move to another account type.  A master item
+        is not added when a kept line of the worksheet already uses it, or
+        when its detail already has a line with the same name.
         """
         self.ensure_one()
         Master = self.env["general_audit_data_collection"]
         Line = self.env["general_audit_ws_f5a3cee.detail_line"]
+        plan = []
         for detail in self.detail_ids:
             masters = Master.search(
                 self._prepare_file_master_domain("account_type")
                 + [("account_type_id", "=", detail.account_client_type_id.id)]
             )
-            existing = detail.line_ids.mapped("data_collection_id")
-            vals_list = [
-                {
-                    "detail_id": detail.id,
-                    "data_collection_id": master.id,
-                    "name": master.name,
-                    "category_id": master.category_id.id,
-                }
-                for master in masters - existing
-            ]
-            if vals_list:
-                Line.create(vals_list)
             detail.line_ids._fill_from_master()
             obsolete = detail.line_ids.filtered(
                 lambda line: line.data_collection_id
@@ -247,6 +247,26 @@ Solution: Populate the worksheet while its status is On Progress
                 and not line.sudo().file_ids
             )
             obsolete.unlink()
+            plan.append((detail, masters))
+        used = self.detail_ids.line_ids.mapped("data_collection_id")
+        vals_list = []
+        for detail, masters in plan:
+            names = {Line._get_name_key(line.name) for line in detail.line_ids}
+            for master in masters - used:
+                key = Line._get_name_key(master.name)
+                if key in names:
+                    continue
+                names.add(key)
+                vals_list.append(
+                    {
+                        "detail_id": detail.id,
+                        "data_collection_id": master.id,
+                        "name": master.name,
+                        "category_id": master.category_id.id,
+                    }
+                )
+        if vals_list:
+            Line.create(vals_list)
 
     def _populate_file_lines(self, item_type, field_name):
         """Sync one list of file lines with the master items of one type.
