@@ -13,8 +13,8 @@ class GeneralAuditWSf5a3cee(models.Model):
 
     Tracks the receipt and completeness of client-provided data.  Details
     (``detail_ids``) are auto-populated via ``action_populate_details`` from
-    the client's account mapping, one per account type, each holding the data
-    lines of the matching Data Collection master items.  ``permanent_ids``
+    the account mapping of the General Audit, one per account type, each
+    holding the data lines of the matching Data Collection master items.  ``permanent_ids``
     and ``current_ids`` hold the master items of type Permanent File and
     Current File; Permanent File items are limited to those valid for the
     audit period.  Populate runs only while the worksheet is On Progress.
@@ -133,8 +133,11 @@ class GeneralAuditWSf5a3cee(models.Model):
 
         Every worksheet is checked before any of them is changed.
 
+        :raises AccessError: if the user may not change one of the
+            worksheets.
         :raises UserError: if one of the worksheets is not On Progress.
         """
+        self._check_populate_access()
         self._check_populate_state()
         for record in self:
             record._create_details()
@@ -143,6 +146,17 @@ class GeneralAuditWSf5a3cee(models.Model):
             record._populate_file_lines("permanent_file", "permanent_ids")
             record._populate_file_lines("current_file", "current_ids")
             record._populate_primary_lines()
+
+    def _check_populate_access(self):
+        """Allow Populate only to users who may change the worksheets.
+
+        The lines have no record rule of their own and the account mapping is
+        read with elevated rights, so the worksheet is checked here.
+
+        :raises AccessError: if the user may not change one of the worksheets.
+        """
+        self.check_access_rights("write")
+        self.check_access_rule("write")
 
     def _check_populate_state(self):
         """Allow Populate only on worksheets that are On Progress.
@@ -165,14 +179,21 @@ Solution: Populate the worksheet while its status is On Progress
                 raise UserError(error_message)
 
     def _create_details(self):
-        """Create one detail per account type in the client's mapping."""
+        """Create one detail per account type mapped for the General Audit.
+
+        The mapping is read with elevated rights, so Populate does not require
+        access to Client Account Mapping.  Mappings of other General Audits
+        are ignored.
+        """
         self.ensure_one()
         Detail = self.env["general_audit_ws_f5a3cee.detail"]
         AccMapping = self.env["client_account_mapping"]
 
-        criteria = [("partner_id", "=", self.partner_id.id)]
+        criteria = [("general_audit_id", "=", self.general_audit_id.id)]
 
-        acc_mapping_type_ids = AccMapping.search(criteria).mapped("detail_ids").type_id
+        acc_mapping_type_ids = (
+            AccMapping.sudo().search(criteria).mapped("detail_ids").type_id.sudo(False)
+        )
         mapping = {chk.account_client_type_id.id: chk for chk in self.detail_ids}
 
         if acc_mapping_type_ids:

@@ -9,13 +9,16 @@
 
 - **Record:** Status is **On Progress** (`open`). In any other status the button is
   hidden and Populate is refused.
-- **Data:** The client of the General Audit has an account mapping with account types.
-  Data Collection master items exist (Configuration > Standard & Regulation > Data
-  Collections > Data Collections), each with type **Account Type**, **Permanent File**,
-  **Current File** or **Primary**. An item is used only when its **Valid From** and
-  **Valid Until** overlap the audit period; lines that are completed or have files are
-  kept.
-- **Access:** User is in group _Data Collection (f5a3cee) — User_ (or higher).
+- **Data:** The General Audit of the worksheet has a Client Account Mapping with account
+  types; mappings of other General Audits are not used. Data Collection master items
+  exist (Configuration > Standard & Regulation > Data Collections > Data Collections),
+  each with type **Account Type**, **Permanent File**, **Current File** or **Primary**.
+  An item is used only when its **Valid From** and **Valid Until** overlap the audit
+  period; lines that are completed or have files are kept.
+- **Access:** User is in group _Data Collection (f5a3cee) — User_ (or higher) and may
+  change the worksheet (responsible or reviewer of the worksheet or of its General
+  Audit, or a company-level data group). Being in the audit team only is not enough. No
+  Client Account Mapping group is needed.
 
 ## Flow
 
@@ -64,9 +67,9 @@
 
 ## Post-Condition
 
-- The **Details** tab has one line for every account type in the client's account
-  mapping; existing lines are kept and lines whose account type is no longer mapped are
-  removed. The list shows the account type only.
+- The **Details** tab has one line for every account type in the account mapping of the
+  General Audit; existing lines are kept and lines whose account type is no longer
+  mapped are removed. The list shows the account type only.
 - Opening a **Details** line shows one data line for every active master item of type
   **Account Type** with that account type. The name is filled from the master item;
   Date, files and completion are filled in on these data lines. You can also add a line
