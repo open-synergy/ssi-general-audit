@@ -11,13 +11,13 @@
 - **Access:** User may access the Permanent File repository of the client (team of a
   current engagement, or a data ownership group of Data Collection) and is a member of
   group _Data Collection (f5a3cee) — Validator_ or the reviewer of a current engagement
-  or worksheet of the client. The **Permanent File Repositories** menu also needs the
-  group _Permanent File Repository_.
+  or Data Collection of the client. The **Permanent File Repositories** menu also needs
+  the group _Permanent File Repository_.
 
 ## Flow
 
 1. Open the **Risk Assessment > Client Assistance Package > Data Collection** menu.
-2. Open a worksheet of the client and open the **Permanent/Current** tab.
+2. Open a Data Collection of the client and open the **Permanent/Current** tab.
 3. Click the **Permanent File** line to open it. **Files** lists the documents that
    apply over the audit period. A document outside that period is reached through
    **Configuration > Standard & Regulation > Data Collections > Permanent File
@@ -35,7 +35,9 @@
   that day falls inside the audit period.
 - The replaced document ends the day before it. A document that already ends earlier,
   for instance a retired one, keeps its **Valid Until** and its retirement data.
-- Worksheets whose audit period covers both days of the change show both versions.
-- The archive of confirmed worksheets does not change.
-- **Date** of running worksheets follows the verified documents that apply to their
-  period; uploading the new version, which is a draft, adds no verification day.
+- Data Collection documents whose audit period covers both days of the change show both
+  versions.
+- The archive of confirmed Data Collection documents does not change.
+- **Date** of running Data Collection documents follows the verified documents that
+  apply to their period; uploading the new version, which is a draft, adds no
+  verification day.

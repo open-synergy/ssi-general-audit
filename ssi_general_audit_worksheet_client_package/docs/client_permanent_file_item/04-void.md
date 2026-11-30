@@ -11,13 +11,13 @@
 - **Access:** User may access the Permanent File repository of the client (team of a
   current engagement, or a data ownership group of Data Collection) and is a member of
   group _Data Collection (f5a3cee) — Validator_ or the reviewer of a current engagement
-  or worksheet of the client. The **Permanent File Repositories** menu also needs the
-  group _Permanent File Repository_.
+  or Data Collection of the client. The **Permanent File Repositories** menu also needs
+  the group _Permanent File Repository_.
 
 ## Flow
 
 1. Open the **Risk Assessment > Client Assistance Package > Data Collection** menu.
-2. Open a worksheet of the client and open the **Permanent/Current** tab.
+2. Open a Data Collection of the client and open the **Permanent/Current** tab.
 3. Click the **Permanent File** line to open it. **Files** lists the documents that
    apply over the audit period. A document outside that period is reached through
    **Configuration > Standard & Regulation > Data Collections > Permanent File
@@ -32,10 +32,11 @@
 ## Post-Condition
 
 - The document is **Void**, leaves **Files** of the line and is no longer shown by
-  running worksheets.
+  running Data Collection documents.
 - Voiding a newer version gives the validity back to the document it replaced. That
   document is never extended beyond the **Valid Until** set with **Retire**.
-- Confirmed worksheets that archived the document still list it with the mark
-  **(Void)**. The document is never deleted.
-- **Date** of running worksheets follows the verified documents that still apply, and is
-  empty when none is left. Confirmed worksheets keep their **Date**.
+- Confirmed Data Collection documents that archived the document still list it with the
+  mark **(Void)**. The document is never deleted.
+- **Date** of running Data Collection documents follows the verified documents that
+  still apply, and is empty when none is left. Confirmed Data Collection documents keep
+  their **Date**.

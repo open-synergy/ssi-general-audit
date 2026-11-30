@@ -7,15 +7,15 @@
 
 ## Pre-Condition
 
-- **Record:** The file is a **Draft** and the worksheet is **On Progress**. A
+- **Record:** The file is a **Draft** and the Data Collection is **On Progress**. A
   **Verified** file cannot be deleted; cancel its verification first.
-- **Access:** User may change the worksheet and is in group _Data Collection (f5a3cee) —
-  User_ (or higher).
+- **Access:** User may change the Data Collection and is in group _Data Collection
+  (f5a3cee) — User_ (or higher).
 
 ## Flow
 
 1. Open the **Risk Assessment > Client Assistance Package > Data Collection** menu.
-2. Open the worksheet to work on.
+2. Open the Data Collection to work on.
 3. Open the line that holds the file: a **Client Assistance Package** line in the
    **Primary** tab, a **Current File** line in the **Permanent/Current** tab, or, in the
    **Details** tab, open the account type and then click its data line. **Files** lists

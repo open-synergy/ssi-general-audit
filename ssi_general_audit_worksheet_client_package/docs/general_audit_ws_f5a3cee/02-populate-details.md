@@ -10,37 +10,38 @@
 - **Record:** Status is **On Progress** (`open`). In any other status the button is
   hidden and Populate is refused.
 - **Lines:** Lines are added, changed and deleted only while the status is **On
-  Progress**, by users who may change the worksheet. A line cannot be moved to another
-  worksheet or detail. The audit team only reads the lines, but may upload and verify
-  their files.
-- **Data:** The General Audit of the worksheet has a Client Account Mapping with account
-  types; mappings of other General Audits are not used. Data Collection master items
-  exist (Configuration > Standard & Regulation > Data Collections > Data Collections),
-  each with type **Account Type**, **Permanent File**, **Current File** or **Primary**.
-  An item is used only when its **Valid From** and **Valid Until** overlap the audit
-  period; lines that are completed or have files are kept.
+  Progress**, by users who may change the Data Collection. A line cannot be moved to
+  another Data Collection or detail. The audit team only reads the lines, but may upload
+  and verify their files.
+- **Data:** The General Audit of the Data Collection has a Client Account Mapping with
+  account types; mappings of other General Audits are not used. Data Collection master
+  items exist (Configuration > Standard & Regulation > Data Collections > Data
+  Collections), each with type **Account Type**, **Permanent File**, **Current File** or
+  **Primary**. An item is used only when its **Valid From** and **Valid Until** overlap
+  the audit period; lines that are completed or have files are kept.
 - **Access:** User is in group _Data Collection (f5a3cee) — User_ (or higher) and may
-  change the worksheet (responsible or reviewer of the worksheet or of its General
-  Audit, or a company-level data group). Being in the audit team only is not enough. No
-  Client Account Mapping group is needed.
+  change the Data Collection (responsible or reviewer of the Data Collection or of its
+  General Audit, or a company-level data group). Being in the audit team only is not
+  enough. No Client Account Mapping group is needed.
 
 ## Flow
 
 1. Open the **Risk Assessment > Client Assistance Package > Data Collection** menu.
-2. Open the worksheet to work on.
+2. Open the Data Collection to work on.
 3. Click the **Populate** button above the tabs. The button is shown only while the
    status is **On Progress**.
-4. Open the **Details** tab. The tabs of the worksheet are **Primary**,
+4. Open the **Details** tab. The tabs of the Data Collection are **Primary**,
    **Permanent/Current** and **Details**, in that order.
 5. Click a line in **Details** to open it and review the data requested for that account
    type.
 6. To add files to a data line, click the **Upload Attachment** button at the end of the
    line, choose the files and click **Submit**. Each file is added to the line as a
-   **Draft** file and kept as an attachment of the worksheet. The button is shown for
-   saved lines while the status is **On Progress**. Click the data line to open it:
+   **Draft** file and kept as an attachment of the Data Collection. The button is shown
+   for saved lines while the status is **On Progress**. Click the data line to open it:
    **Files** lists its files, each with **Download**, **Verify**, **Cancel
    Verification** and **Delete**. **Verify** is shown to users who may upload or review
-   the files of the worksheet, **Cancel Verification** to a validator or the reviewer.
+   the files of the Data Collection, **Cancel Verification** to a validator or the
+   reviewer.
 7. Open the **Permanent/Current** tab to review the data that is not tied to an account
    type, listed under **Permanent File** and **Current File**. A **Permanent File** line
    shows the documents of the client in **Files**. To add a **Permanent File** line
@@ -79,9 +80,9 @@
   **Account Type** with that account type. The name is filled from the master item;
   Date, files and completion are filled in on these data lines. You can also add a line
   yourself by typing its name. Data lines without a master item are kept. A master item
-  is not added when a kept data line of the worksheet already uses it, or when the
+  is not added when a kept data line of the Data Collection already uses it, or when the
   **Details** line already has a data line with the same name. The items left out for
-  either reason are listed in a log note of the worksheet.
+  either reason are listed in a log note of the Data Collection.
 - A **Details** line is marked **Completed** automatically once all of its data lines
   are completed.
 - A data line, a **Current File** line and a **Client Assistance Package** line with
@@ -93,10 +94,10 @@
   its verified files (for **Permanent File**: the verified documents that apply), in the
   time zone of the verifier. It is empty when no file is verified any more, and cannot
   be changed by hand. Uploading a draft file does not change it. A line without files is
-  dated by hand. A confirmed worksheet keeps its **Date**.
-- Confirming the worksheet is refused while it has no line at all, or while a file of
-  one of these lines is a **Draft**; the message names the files. A line with a verified
-  file cannot be deleted.
+  dated by hand. A confirmed Data Collection keeps its **Date**.
+- Confirming the Data Collection is refused while it has no line at all, or while a file
+  of one of these lines is a **Draft**; the message names the files. A line with a
+  verified file cannot be deleted.
 - The **Primary** tab holds **Client Assistance Package** above **Reporting Timetable to
   be Followed by the Entity**.
 - **Client Assistance Package** has the columns **Code**, **Name**, **Date**, **Files**
@@ -122,18 +123,18 @@
   received in earlier engagements are shown without uploading them again.
 - A **Permanent File** line is **Completed** automatically when it has at least one
   document and all of them are verified; **Completed** cannot be changed by hand.
-- Confirming the worksheet is refused while one of the shown documents is a draft. When
-  the worksheet is confirmed, the documents and the completion of these lines are kept
-  as an archive that later changes of the repository do not affect. Rejecting or
-  restarting the worksheet removes the archive and records the removed list in the
-  chatter; cancelling keeps it. Cancelling a worksheet that was not confirmed archives
-  the verified documents of that moment. A document voided later stays listed with the
-  mark **(Void)**, and approving the worksheet is refused until it is rejected,
-  restarted and confirmed again.
+- Confirming the Data Collection is refused while one of the shown documents is a draft.
+  When the Data Collection is confirmed, the documents and the completion of these lines
+  are kept as an archive that later changes of the repository do not affect. Rejecting
+  or restarting the Data Collection removes the archive and records the removed list in
+  the chatter; cancelling keeps it. Cancelling a Data Collection that was not confirmed
+  archives the verified documents of that moment. A document voided later stays listed
+  with the mark **(Void)**, and approving the Data Collection is refused until it is
+  rejected, restarted and confirmed again.
 - A draft file or draft document is renamed or its content changed only by its uploader,
   a validator or the reviewer. A file of a line cannot take an attachment that belongs
   to another record, and a line cannot hold two files with the same content.
-- **Completed** can be switched only by users who may change the worksheet.
+- **Completed** can be switched only by users who may change the Data Collection.
 - Lines you already filled in (date, files, completion) are not changed.
 - Data lines, **Current File** lines and **Client Assistance Package** lines whose
   master item was deactivated or changed to a type that no longer belongs there are

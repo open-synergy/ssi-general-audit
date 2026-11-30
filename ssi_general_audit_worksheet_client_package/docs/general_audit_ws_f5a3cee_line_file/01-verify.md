@@ -3,22 +3,22 @@
 > **Module:** `ssi_general_audit_worksheet_client_package`\
 > **Model:** `general_audit_ws_f5a3cee.line_file`\
 > **Menu:** Risk Assessment > Client Assistance Package > Data Collection\
-> **Actor:** user who may upload files to the worksheet, or validator or reviewer of the
-> worksheet or of its General Audit\
+> **Actor:** user who may upload files to the Data Collection, or validator or reviewer of
+> the Data Collection or of its General Audit\
 > **Inline Actions:** `action_download`
 
 ## Pre-Condition
 
-- **Record:** The file is a **Draft** and the worksheet is **On Progress**.
-- **Access:** User may change the worksheet, or is in the audit team of its General
-  Audit, and is a member of group _Data Collection (f5a3cee) — User_ or _Validator_, so
-  may upload files. The reviewer of the worksheet or of its General Audit may verify
-  without these groups.
+- **Record:** The file is a **Draft** and the Data Collection is **On Progress**.
+- **Access:** User may change the Data Collection, or is in the audit team of its
+  General Audit, and is a member of group _Data Collection (f5a3cee) — User_ or
+  _Validator_, so may upload files. The reviewer of the Data Collection or of its
+  General Audit may verify without these groups.
 
 ## Flow
 
 1. Open the **Risk Assessment > Client Assistance Package > Data Collection** menu.
-2. Open the worksheet to work on.
+2. Open the Data Collection to work on.
 3. Open the line that holds the file: a **Client Assistance Package** line in the
    **Primary** tab, a **Current File** line in the **Permanent/Current** tab, or, in the
    **Details** tab, open the account type and then click its data line. **Files** lists

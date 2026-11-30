@@ -13,14 +13,14 @@
 - **Access:** User may access the Permanent File repository of the client (team of a
   current engagement, or a data ownership group of Data Collection) and is a member of
   group _Data Collection (f5a3cee) — User_ or _Validator_, so may upload documents. The
-  reviewer of a current engagement or worksheet of the client may verify without these
-  groups. The **Permanent File Repositories** menu also needs the group _Permanent File
-  Repository_.
+  reviewer of a current engagement or Data Collection of the client may verify without
+  these groups. The **Permanent File Repositories** menu also needs the group _Permanent
+  File Repository_.
 
 ## Flow
 
 1. Open the **Risk Assessment > Client Assistance Package > Data Collection** menu.
-2. Open a worksheet of the client and open the **Permanent/Current** tab.
+2. Open a Data Collection of the client and open the **Permanent/Current** tab.
 3. Click the **Permanent File** line to open it. **Files** lists the documents that
    apply over the audit period. A document outside that period is reached through
    **Configuration > Standard & Regulation > Data Collections > Permanent File
@@ -35,8 +35,9 @@
 - Verifying gives no right to **Retire**, **Cancel Retirement**, **Replace** or
   **Void**; these stay with a validator or a reviewer.
 - The file, its name and **Valid From** of the document can no longer be changed.
-- Running worksheets whose line shows only verified documents mark the line
-  **Completed**.
+- Running Data Collection documents whose line shows only verified documents mark the
+  line **Completed**.
 - **Date** of those lines shows the day of the latest verification among the verified
-  documents that apply, in the time zone of the verifier. Worksheets of later periods
-  show the same original day. Confirmed worksheets keep their **Date**.
+  documents that apply, in the time zone of the verifier. Data Collection documents of
+  later periods show the same original day. Confirmed Data Collection documents keep
+  their **Date**.
