@@ -643,6 +643,16 @@ scenarios:
         args:
           - No longer used
           - 2026-06-30
+      - step: Retiring onto the first day of the newer version is refused
+        action: call
+        target: file_a
+        method: action_retire
+        args:
+          - No longer used
+          - 2027-01-01
+        expect_error:
+          type: UserError
+          message_contains: reaches the newer version
       - step: Unretiring a replaced file is refused
         action: call
         target: file_a

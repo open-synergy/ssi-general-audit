@@ -6,6 +6,7 @@ from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools.misc import format_date
 
 # Context keys honoured only when they hold SYSTEM_TOKEN.  An object cannot
 # be sent over RPC, so a client cannot forge these keys.
@@ -603,7 +604,8 @@ Solution: Set Valid Until on or after Valid From
         :param str reason: why the document stops applying
         :param date_end: last day the document applies
         :raises UserError: if the file is not verified, the reason or date is
-            missing, or the date precedes the start date
+            missing, the date precedes the start date, or it reaches the
+            first day of the newer version
         """
         self.ensure_one()
         context = _("Retire a Permanent File document")
@@ -627,6 +629,14 @@ Solution: Set Valid Until on or after Valid From
                 _("Valid Until is before Valid From"),
                 _("Set Valid Until on or after Valid From"),
             )
+        successor = self._get_successor()
+        if successor.date_start and date_end >= successor.date_start:
+            self._raise_user_error(
+                context,
+                _("Valid Until reaches the newer version, which starts on %s")
+                % format_date(self.env, successor.date_start),
+                _("Set Valid Until before that day"),
+            )
         self._system_write(
             {
                 "date_end": date_end,
@@ -635,7 +645,6 @@ Solution: Set Valid Until on or after Valid From
                 "retired_date": fields.Datetime.now(),
             }
         )
-        successor = self._get_successor()
         if successor:
             successor._system_write({"end_before_replace": date_end})
 
