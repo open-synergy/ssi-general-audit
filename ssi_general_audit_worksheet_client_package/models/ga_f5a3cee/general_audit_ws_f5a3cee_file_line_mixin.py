@@ -129,7 +129,9 @@ class GeneralAuditWsF5a3ceeFileLineMixin(models.AbstractModel):
             siblings = record.worksheet_id[record._worksheet_field] - record
             if record.data_collection_id in siblings.data_collection_id:
                 raise ValidationError(
-                    _("Data Collection %s is already used in this worksheet.")
+                    _(
+                        "Data Collection item %s is already used in this Data Collection."
+                    )
                     % record.data_collection_id.code
                 )
 

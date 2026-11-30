@@ -98,8 +98,8 @@ class GeneralAuditWsF5a3ceeLineGuardMixin(models.AbstractModel):
             if record.worksheet_id.state != "open":
                 record._raise_line_guard_error(
                     operation,
-                    _("The worksheet is not On Progress"),
-                    _("Change the lines while the worksheet is On Progress"),
+                    _("The Data Collection is not On Progress"),
+                    _("Change the lines while the Data Collection is On Progress"),
                 )
 
     def _check_lines_not_moved(self, operation, vals):

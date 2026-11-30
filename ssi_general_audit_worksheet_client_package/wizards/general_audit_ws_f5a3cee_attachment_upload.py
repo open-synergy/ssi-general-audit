@@ -161,8 +161,8 @@ class GeneralAuditWSf5a3ceeAttachmentUpload(models.TransientModel):
                     """
 Context: Upload a Permanent File document
 Database ID: %s
-Problem: The worksheet is not On Progress
-Solution: Upload the files while the worksheet is On Progress
+Problem: The Data Collection is not On Progress
+Solution: Upload the files while the Data Collection is On Progress
 """
                 )
                 % (worksheet.id,)

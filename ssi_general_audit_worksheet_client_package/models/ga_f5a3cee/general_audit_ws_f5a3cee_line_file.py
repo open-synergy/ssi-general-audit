@@ -544,7 +544,7 @@ Solution: Use the existing file
                     """
 Context: Cancel the verification of a Data Collection file
 Database ID: %s
-Problem: You are neither a validator nor a reviewer of this worksheet
+Problem: You are neither a validator nor a reviewer of this Data Collection
 Solution: Ask a validator or the reviewer of the engagement
 """
                 )
@@ -574,7 +574,7 @@ Solution: Ask a validator or the reviewer of the engagement
                     """
 Context: Verify a file of a Data Collection line
 Database ID: %s
-Problem: You may not upload files to this worksheet
+Problem: You may not upload files to this Data Collection
 Solution: Ask a user of the engagement who may upload files
 """
                 )
@@ -591,8 +591,8 @@ Solution: Ask a user of the engagement who may upload files
             if record.worksheet_id.state != "open":
                 record._raise_user_error(
                     operation,
-                    _("The worksheet is not On Progress"),
-                    _("Change the files while the worksheet is On Progress"),
+                    _("The Data Collection is not On Progress"),
+                    _("Change the files while the Data Collection is On Progress"),
                 )
 
     def _check_no_verified_file(self):
@@ -631,8 +631,8 @@ Solution: Ask a user of the engagement who may upload files
         if vals.get("worksheet_id"):
             self._raise_user_error(
                 _("Add a file to a Data Collection line"),
-                _("The worksheet is taken from the line"),
-                _("Leave the worksheet empty"),
+                _("The Data Collection is taken from the line"),
+                _("Leave the Data Collection empty"),
             )
 
     def _check_direct_write(self, vals):
@@ -719,7 +719,7 @@ Solution: Ask a user of the engagement who may upload files
 Context: Change a file of a Data Collection line
 Database ID: %s
 Problem: You did not upload this file and are neither a validator nor a \
-reviewer of this worksheet
+reviewer of this Data Collection
 Solution: Ask the uploader, a validator or the reviewer of the engagement
 """
                     )

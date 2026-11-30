@@ -170,10 +170,10 @@ class GeneralAuditWSf5a3cee(models.Model):
                 error_message = (
                     _(
                         """
-Context: Populate a Data Collection worksheet
+Context: Populate a Data Collection
 Database ID: %s
-Problem: The worksheet is not On Progress
-Solution: Populate the worksheet while its status is On Progress
+Problem: The Data Collection is not On Progress
+Solution: Populate the Data Collection while its status is On Progress
 """
                     )
                     % (record.id,)
@@ -228,7 +228,7 @@ Solution: Populate the worksheet while its status is On Progress
 
         Obsolete lines of every detail are deleted before lines are added,
         so a master item can move to another account type.  A master item
-        is not added when a kept line of the worksheet already uses it, or
+        is not added when a kept line of the Data Collection already uses it, or
         when its detail already has a line with the same name.
         """
         self.ensure_one()
@@ -292,7 +292,7 @@ Solution: Populate the worksheet while its status is On Progress
             html_escape(
                 _(
                     "Populate did not add these Data Collection items because a "
-                    "line of the worksheet already uses the item or the name:"
+                    "line of the Data Collection already uses the item or the name:"
                 )
             ),
             "".join(entries),
@@ -401,7 +401,7 @@ Solution: Populate the worksheet while its status is On Progress
             error_message = (
                 _(
                     """
-Context: Confirm a Data Collection worksheet
+Context: Confirm a Data Collection
 Database ID: %s
 Problem: These Permanent File documents are not verified yet:
 %s
@@ -439,7 +439,7 @@ Solution: Verify or void the documents, then confirm the Data Collection
             error_message = (
                 _(
                     """
-Context: Confirm a Data Collection worksheet
+Context: Confirm a Data Collection
 Database ID: %s
 Problem: These files are not verified yet:
 %s
@@ -468,9 +468,9 @@ Solution: Verify or delete the files, then confirm the Data Collection
             error_message = (
                 _(
                     """
-Context: Confirm a Data Collection worksheet
+Context: Confirm a Data Collection
 Database ID: %s
-Problem: The worksheet has no lines
+Problem: The Data Collection has no lines
 Solution: Use Populate or add lines, then confirm the Data Collection
 """
                 )
@@ -494,11 +494,11 @@ Solution: Use Populate or add lines, then confirm the Data Collection
             error_message = (
                 _(
                     """
-Context: Approve a Data Collection worksheet
+Context: Approve a Data Collection
 Database ID: %s
 Problem: These archived Permanent File documents were voided:
 %s
-Solution: Reject the worksheet, then restart and confirm it again
+Solution: Reject the Data Collection, then restart and confirm it again
 """
                 )
                 % (self.id, "\n".join(names))
@@ -555,7 +555,9 @@ Solution: Reject the worksheet, then restart and confirm it again
             for line in lines
         ]
         body = "<p>%s</p><ul>%s</ul>" % (
-            html_escape(_("Archived Permanent Files removed from the worksheet:")),
+            html_escape(
+                _("Archived Permanent Files removed from the Data Collection:")
+            ),
             "".join(entries),
         )
         self.message_post(body=body, subtype_xmlid="mail.mt_note")

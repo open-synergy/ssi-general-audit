@@ -121,6 +121,6 @@ class GeneralAuditWSf5a3ceeDetail(models.Model):
             siblings = record.worksheet_id.detail_ids - record
             if record.account_client_type_id in siblings.account_client_type_id:
                 raise ValidationError(
-                    _("Account type %s is already used in this worksheet.")
+                    _("Account type %s is already used in this Data Collection.")
                     % record.account_client_type_id.name
                 )

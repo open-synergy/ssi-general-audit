@@ -528,7 +528,7 @@ Solution: Choose a Data Collection item of type Permanent File
                     record._raise_user_error(
                         _("Edit a Permanent File line"),
                         _("The files of this line are archived"),
-                        _("Restart the worksheet before changing the line"),
+                        _("Restart the Data Collection before changing the line"),
                     )
 
     def _is_x2many_change(self, value, current_ids):
