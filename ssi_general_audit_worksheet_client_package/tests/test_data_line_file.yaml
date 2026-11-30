@@ -833,13 +833,15 @@ scenarios:
           has_file:
             type: value
             expected: false
-      - step: Assert the attachment is kept
-        action: assert
-        target: att_a
-        asserts:
-          name:
-            type: value
-            expected: att_a.txt
+      - step: Assert the unused attachment is deleted
+        action: search
+        model: ir.attachment
+        domain:
+          - - id
+            - "="
+            - "REC: att_a.id"
+        save_as: removed_attachments
+        expect_count: 0
   - name: Line file - completion and attachments cannot be written by hand
     steps:
       - step: Write legacy attachments

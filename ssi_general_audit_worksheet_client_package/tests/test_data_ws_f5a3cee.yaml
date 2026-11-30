@@ -594,6 +594,13 @@ scenarios:
             type: "value"
             expected: "open"
 
+      - step: "Add a line so the worksheet can be confirmed"
+        action: "create"
+        model: "general_audit_ws_f5a3cee.primary"
+        values:
+          worksheet_id: "REC: worksheet.id"
+          description: "Engagement letter"
+
       - step: "Fill required conclusion fields before confirm"
         action: "write"
         target: "worksheet"

@@ -837,15 +837,15 @@ scenarios:
           attachment_id: "REC: att_a.id"
           date_start: 2026-01-01
           date_end: false
-      - step: Cancelled unconfirmed worksheet stays live
+      - step: Cancelled unconfirmed worksheet keeps its empty archive
         action: assert
         target: line_26
+        refresh: true
         asserts:
           snapshot_taken:
             type: value
-            expected: false
+            expected: true
           item_ids:
             type: m2m
             check: exact
-            expected_records:
-              - "REC: item_a"
+            expected_records: []
