@@ -343,9 +343,8 @@ scenarios:
           date_start: 2026-04-01
           date_end: 2026-03-31
 
-  # Positive: the form clears the validity period of an item that is no
-  # longer of type Permanent File.
-  - name: "Changing the type clears the validity period"
+  # Positive: every type has a validity period, so changing the type keeps it.
+  - name: "Changing the type keeps the validity period"
     steps:
       - step: "Create a Permanent File item with a validity period"
         action: "form"
@@ -367,13 +366,13 @@ scenarios:
         values:
           type: "current_file"
 
-      - step: "Assert the validity period was cleared"
+      - step: "Assert the validity period is kept"
         action: "assert"
         target: "item_period"
         asserts:
           date_start:
             type: "value"
-            operator: "is_falsy"
+            expected: "EVAL: date(2026, 1, 1)"
           date_end:
             type: "value"
-            operator: "is_falsy"
+            expected: "EVAL: date(2026, 12, 31)"

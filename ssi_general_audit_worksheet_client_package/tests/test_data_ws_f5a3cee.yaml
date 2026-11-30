@@ -1523,12 +1523,33 @@ scenarios:
         method: "action_populate_details"
         as_user: "base.user_admin"
 
-      - step: "Assert only the line without master survived"
+      - step: "Assert the completed line and the line without master survived"
         action: "search"
         model: "general_audit_ws_f5a3cee.detail_line"
         domain:
           - ["detail_id", "=", "REC: detail.id"]
         save_as: "found_4"
+        expect_count: 2
+
+      - step: "Reopen the line of the inactive master"
+        action: "write"
+        target: "line_a"
+        as_user: "base.user_admin"
+        values:
+          complete_ok: false
+
+      - step: "Populate removes the line that is no longer completed"
+        action: "call"
+        target: "worksheet"
+        method: "action_populate_details"
+        as_user: "base.user_admin"
+
+      - step: "Assert only one line survived"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.detail_line"
+        domain:
+          - ["detail_id", "=", "REC: detail.id"]
+        save_as: "found_4b"
         expect_count: 1
 
       - step: "Assert the surviving line has no master"

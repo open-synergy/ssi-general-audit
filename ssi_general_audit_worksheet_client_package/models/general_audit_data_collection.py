@@ -67,15 +67,15 @@ class GeneralAuditDataCollection(models.Model):
     date_start = fields.Date(
         string="Valid From",
         help=(
-            "First day the item is requested; only used for type Permanent "
-            "File. Empty: no lower limit."
+            "First day the item is requested; Populate uses the item only for "
+            "audit periods that overlap its validity. Empty: no lower limit."
         ),
     )
     date_end = fields.Date(
         string="Valid Until",
         help=(
-            "Last day the item is requested; only used for type Permanent "
-            "File. Empty: no upper limit."
+            "Last day the item is requested; Populate uses the item only for "
+            "audit periods that overlap its validity. Empty: no upper limit."
         ),
     )
 
@@ -183,15 +183,3 @@ Solution: Set Valid Until on or after Valid From
         """Clear the category when the type is Primary."""
         if self.type == "primary":
             self.category_id = False
-
-    @api.onchange("type")
-    def onchange_date_start(self):
-        """Clear the start date when the type is not Permanent File."""
-        if self.type != "permanent_file":
-            self.date_start = False
-
-    @api.onchange("type")
-    def onchange_date_end(self):
-        """Clear the end date when the type is not Permanent File."""
-        if self.type != "permanent_file":
-            self.date_end = False

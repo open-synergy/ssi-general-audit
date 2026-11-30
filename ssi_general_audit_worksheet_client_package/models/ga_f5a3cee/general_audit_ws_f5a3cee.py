@@ -186,6 +186,7 @@ Solution: Populate the worksheet while its status is On Progress
                 if (
                     chk.account_client_type_id.id not in acc_mapping_type_ids.ids
                     and not chk.sudo().line_ids.file_ids
+                    and not chk.line_ids.filtered("complete_ok")
                 ):
                     chk.unlink()
 
@@ -193,18 +194,17 @@ Solution: Populate the worksheet while its status is On Progress
         """Sync the data lines of every detail with the master items.
 
         A line is kept when its master is still active, of type
-        ``account_type`` and of the detail's account type.  Lines without a
-        master and lines with files are never deleted.
+        ``account_type``, of the detail's account type and valid over the
+        audit period.  Lines without a master, completed lines and lines
+        with files are never deleted.
         """
         self.ensure_one()
         Master = self.env["general_audit_data_collection"]
         Line = self.env["general_audit_ws_f5a3cee.detail_line"]
         for detail in self.detail_ids:
             masters = Master.search(
-                [
-                    ("type", "=", "account_type"),
-                    ("account_type_id", "=", detail.account_client_type_id.id),
-                ]
+                self._prepare_file_master_domain("account_type")
+                + [("account_type_id", "=", detail.account_client_type_id.id)]
             )
             existing = detail.line_ids.mapped("data_collection_id")
             vals_list = [
@@ -222,6 +222,7 @@ Solution: Populate the worksheet while its status is On Progress
             obsolete = detail.line_ids.filtered(
                 lambda line: line.data_collection_id
                 and line.data_collection_id not in masters
+                and not line.complete_ok
                 and not line.sudo().file_ids
             )
             obsolete.unlink()
@@ -260,36 +261,35 @@ Solution: Populate the worksheet while its status is On Progress
     def _prepare_file_master_domain(self, item_type):
         """Return the domain of the master items that fill a file list.
 
-        Permanent File items are also limited to those whose validity
-        period overlaps the audit period of the worksheet, limits included.
+        Only the items whose validity period overlaps the audit period of
+        the worksheet are returned, limits included.
 
         :param str item_type: type of the master items to use
         :return: search domain on ``general_audit_data_collection``
         :rtype: list
         """
         self.ensure_one()
-        domain = [("type", "=", item_type)]
-        if item_type == "permanent_file":
-            domain += [
-                "|",
-                ("date_start", "=", False),
-                ("date_start", "<=", self.date_end),
-                "|",
-                ("date_end", "=", False),
-                ("date_end", ">=", self.date_start),
-            ]
-        return domain
+        return [
+            ("type", "=", item_type),
+            "|",
+            ("date_start", "=", False),
+            ("date_start", "<=", self.date_end),
+            "|",
+            ("date_end", "=", False),
+            ("date_end", ">=", self.date_start),
+        ]
 
     def _populate_primary_lines(self):
         """Sync the Primary lines with the Primary master items.
 
-        Only active master items of type Primary are used.  Lines without
-        a master item and lines with files are never deleted.
+        Only active master items of type Primary that are valid over the
+        audit period are used.  Lines without a master item, completed
+        lines and lines with files are never deleted.
         """
         self.ensure_one()
         Master = self.env["general_audit_data_collection"]
         Primary = self.env["general_audit_ws_f5a3cee.primary"]
-        masters = Master.search([("type", "=", "primary")])
+        masters = Master.search(self._prepare_file_master_domain("primary"))
         existing = self.primary_ids.mapped("data_collection_id")
         vals_list = [
             {
@@ -305,6 +305,7 @@ Solution: Populate the worksheet while its status is On Progress
         self.primary_ids.filtered(
             lambda line: line.data_collection_id
             and line.data_collection_id not in masters
+            and not line.complete_ok
             and not line.sudo().file_ids
         ).unlink()
 

@@ -31,10 +31,9 @@
    - **Category**: select the data collection category. It is shown and required only
      when **Type** is not **Primary**; it is cleared when **Type** is changed to
      **Primary**.
-   - **Valid From** and **Valid Until** (optional): first and last day the item is
-     requested. They are shown only when **Type** is **Permanent File** and are cleared
-     when **Type** is changed to another value. **Valid Until** cannot be before **Valid
-     From**. An empty date means no limit.
+   - **Valid From** and **Valid Until** (optional, every type): first and last day the
+     item is requested. Populate uses the item only for audit periods that overlap them.
+     **Valid Until** cannot be before **Valid From**. An empty date means no limit.
 4. Click **Save**.
 
 ## Post-Condition
@@ -42,4 +41,4 @@
 - A new Data Collection is created and is **Active**.
 - The record shows the chosen **Type**, **Account Type** (for type **Account Type**) and
   **Category** (for every type except **Primary**).
-- **Valid From** and **Valid Until** are shown only for type **Permanent File**.
+- **Valid From** and **Valid Until** are shown for every type.

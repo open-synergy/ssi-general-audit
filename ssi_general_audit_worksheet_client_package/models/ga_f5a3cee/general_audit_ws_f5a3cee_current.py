@@ -48,11 +48,13 @@ class GeneralAuditWsF5a3ceeCurrent(models.Model):
     )
 
     def _filter_removable(self):
-        """Keep the lines that have files.
+        """Keep the lines that are completed or have files.
 
-        :return: the lines without files
+        :return: the lines that are neither completed nor have files
         :rtype: recordset
         """
         return (
-            super()._filter_removable().filtered(lambda line: not line.sudo().file_ids)
+            super()
+            ._filter_removable()
+            .filtered(lambda line: not line.complete_ok and not line.sudo().file_ids)
         )

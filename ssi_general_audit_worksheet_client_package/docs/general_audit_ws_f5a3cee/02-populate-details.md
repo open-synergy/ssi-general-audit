@@ -12,7 +12,9 @@
 - **Data:** The client of the General Audit has an account mapping with account types.
   Data Collection master items exist (Configuration > Standard & Regulation > Data
   Collections > Data Collections), each with type **Account Type**, **Permanent File**,
-  **Current File** or **Primary**.
+  **Current File** or **Primary**. An item is used only when its **Valid From** and
+  **Valid Until** overlap the audit period; lines that are completed or have files are
+  kept.
 - **Access:** User is in group _Data Collection (f5a3cee) — User_ (or higher).
 
 ## Flow
