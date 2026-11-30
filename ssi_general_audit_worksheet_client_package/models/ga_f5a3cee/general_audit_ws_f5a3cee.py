@@ -405,7 +405,7 @@ Context: Confirm a Data Collection worksheet
 Database ID: %s
 Problem: These Permanent File documents are not verified yet:
 %s
-Solution: Verify or void the documents, then confirm the worksheet
+Solution: Verify or void the documents, then confirm the Data Collection
 """
                 )
                 % (self.id, "\n".join(names))
@@ -443,7 +443,7 @@ Context: Confirm a Data Collection worksheet
 Database ID: %s
 Problem: These files are not verified yet:
 %s
-Solution: Verify or delete the files, then confirm the worksheet
+Solution: Verify or delete the files, then confirm the Data Collection
 """
                 )
                 % (self.id, "\n".join(names))
@@ -471,7 +471,7 @@ Solution: Verify or delete the files, then confirm the worksheet
 Context: Confirm a Data Collection worksheet
 Database ID: %s
 Problem: The worksheet has no lines
-Solution: Use Populate or add lines, then confirm the worksheet
+Solution: Use Populate or add lines, then confirm the Data Collection
 """
                 )
                 % (self.id,)
