@@ -124,14 +124,13 @@ odoo.define(
                     in_modal: false,
                 },
 
-                // Flow 3 - Valid From and Valid Until are shown only for type
-                // Permanent File, so they stay hidden here.
+                // Flow 3 - Valid From and Valid Until are shown for every type.
                 {
-                    content: "The validity period is hidden",
+                    content: "The validity period is shown",
                     trigger:
                         ".o_form_view" +
-                        ":has(.o_field_widget[name='date_start'].o_invisible_modifier)" +
-                        ":has(.o_field_widget[name='date_end'].o_invisible_modifier)",
+                        ":has(.o_field_widget[name='date_start']:not(.o_invisible_modifier))" +
+                        ":has(.o_field_widget[name='date_end']:not(.o_invisible_modifier))",
                     run: function () {
                         // Assertion only; do not trigger the default click action.
                     },

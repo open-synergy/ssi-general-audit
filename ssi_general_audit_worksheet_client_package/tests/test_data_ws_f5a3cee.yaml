@@ -1166,9 +1166,9 @@ scenarios:
             expected: "EVAL: registry['worksheet'].id"
 
   # ------------------------------------------------------------------
-  # Attachment link (already linked record untouched)
+  # Attachment link (already linked record refused)
   # ------------------------------------------------------------------
-  - name: "Worksheet f5a3cee - Attachment link (already linked record untouched)"
+  - name: "Worksheet f5a3cee - Attachment link (already linked record refused)"
     steps:
       - step: "Create worksheet"
         action: "create"
@@ -1229,20 +1229,26 @@ scenarios:
         values:
           worksheet_id: "REC: worksheet.id"
           description: "Draft report"
-      - step: "Add the owned attachment to the data line"
+      - step: "Refuse the owned attachment to the data line"
         action: "create"
         model: "general_audit_ws_f5a3cee.line_file"
         as_user: "base.user_admin"
         values:
           detail_line_id: "REC: detail_line.id"
           attachment_id: "REC: att_owned.id"
-      - step: "Add the owned attachment to the Current File line"
+        expect_error:
+          type: "UserError"
+          message_contains: "already belongs to another record"
+      - step: "Refuse the owned attachment to the Current File line"
         action: "create"
         model: "general_audit_ws_f5a3cee.line_file"
         as_user: "base.user_admin"
         values:
           current_id: "REC: current_line.id"
           attachment_id: "REC: att_owned.id"
+        expect_error:
+          type: "UserError"
+          message_contains: "already belongs to another record"
       - step: "Assert the attachment kept its original model"
         action: "assert"
         target: "att_owned"
@@ -2689,14 +2695,14 @@ scenarios:
         save_as: "found_master_future"
         expect_count: 0
 
-      - step: "Assert the validity period does not limit Current File"
+      - step: "Assert 0 line: Current item with a past end date"
         action: "search"
         model: "general_audit_ws_f5a3cee.current"
         domain:
           - ["worksheet_id", "=", "REC: worksheet.id"]
           - ["data_collection_id", "=", "REC: master_current.id"]
         save_as: "found_master_current"
-        expect_count: 1
+        expect_count: 0
 
   # ------------------------------------------------------------------
   # permanent_ids - Populate keeps the lines that hold work
@@ -3112,14 +3118,14 @@ scenarios:
         save_as: "after_attached_archived"
         expect_count: 1
 
-      - step: "Assert the Current File line is still removed"
+      - step: "Assert the completed Current File line is kept"
         action: "search"
         model: "general_audit_ws_f5a3cee.current"
         domain:
           - ["worksheet_id", "=", "REC: worksheet.id"]
           - ["data_collection_id", "=", "REC: master_current.id"]
         save_as: "after_current"
-        expect_count: 0
+        expect_count: 1
 
       - step: "Assert the completed line is unchanged"
         action: "assert"

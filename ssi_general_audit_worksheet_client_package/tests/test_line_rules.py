@@ -10,7 +10,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 
 from ..models.client_permanent_file_item import MERGE_CONTEXT_KEY, SYSTEM_TOKEN
-from .ui_fixture import create_populate_worksheet
+from .ui_fixture import create_open_general_audit, create_populate_worksheet
 
 _MODULE = "ssi_general_audit_worksheet_client_package."
 _BYPASS = {"bypass_policy_check": True}
@@ -123,6 +123,27 @@ class TestLineRules(YamlTransactionCase):
         self.worksheet.write({"conclusion_id": conclusion.id, "conclusion": "Done"})
         self.worksheet.with_context(**_BYPASS).action_confirm()
 
+    def _empty_worksheet(self, number):
+        """Create an open Data Collection without any line.
+
+        :param str number: number of its General Audit
+        :return: the ``general_audit_ws_f5a3cee`` record
+        :rtype: recordset
+        """
+        admin = self.env.ref("base.user_admin")
+        worksheet = (
+            self.env["general_audit_ws_f5a3cee"]
+            .with_user(admin)
+            .create(
+                {
+                    "general_audit_id": create_open_general_audit(self.env, number).id,
+                    "type_id": self.env.ref(_MODULE + "worksheet_type_f5a3cee").id,
+                }
+            )
+        )
+        worksheet.action_open()
+        return worksheet.sudo()
+
     def test_responsible_changes_lines(self):
         """Let the responsible user add, change and delete lines.
 
@@ -174,7 +195,7 @@ class TestLineRules(YamlTransactionCase):
         Python-only test, trigger P10 (limitation L-09): the fixture encodes
         files and builds the users of the engagement.
         """
-        other = create_populate_worksheet(self.env, "F5A3CEE-RULES-B")
+        other = self._empty_worksheet("F5A3CEE-RULES-B")
         other.write({"user_id": self.responsible.id})
         line = self.primary.with_user(self.responsible)
         with self.assertRaises(UserError):
@@ -250,7 +271,7 @@ class TestLineRules(YamlTransactionCase):
         Python-only test, trigger P10 (limitation L-09): the fixture encodes
         files and builds the users of the engagement.
         """
-        worksheet = create_populate_worksheet(self.env, "F5A3CEE-RULES-C")
+        worksheet = self._empty_worksheet("F5A3CEE-RULES-C")
         conclusion = self.env["general_audit_worksheet_conclusion"].search([], limit=1)
         worksheet.write({"conclusion_id": conclusion.id, "conclusion": "Done"})
         with self.assertRaisesRegex(UserError, "no lines"):
@@ -346,4 +367,6 @@ class TestLineRules(YamlTransactionCase):
             }
         )
         self.worksheet.with_user(self.responsible).action_populate_details()
-        self.assertIn("0-RULES-SKIP", self.worksheet.message_ids[0].body)
+        body = self.worksheet.message_ids[0].body
+        self.assertIn("Populate did not add", body)
+        self.assertIn(line.name, body)

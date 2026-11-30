@@ -381,6 +381,11 @@ scenarios:
             expected: true
   - name: Access - the uploader may verify the own upload
     steps:
+      - step: Add the validator to the audit team
+        action: write
+        target: audit
+        values:
+          reviewer_id: "REC: validator.id"
       - step: Create attachment att_validator
         action: create
         model: ir.attachment
