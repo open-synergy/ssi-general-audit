@@ -37,7 +37,8 @@ class GeneralAuditWSf5a3cee(models.Model):
     of the client.  Confirming is refused while one of those files is a
     draft; it keeps the list of files and the completion of every such line.
     Rejecting or restarting the worksheet drops that archive, cancelling
-    keeps it.
+    keeps it.  Cancelling a worksheet without archive keeps the verified files
+    of that moment.  Confirming is refused while the worksheet has no line.
 
     ISA/SA references: ISA 500/SA 500 (Audit Evidence);
     ISA 315/SA 315 (Identifying and Assessing Risks).
@@ -250,11 +251,13 @@ Solution: Populate the worksheet while its status is On Progress
             plan.append((detail, masters))
         used = self.detail_ids.line_ids.mapped("data_collection_id")
         vals_list = []
+        skipped = []
         for detail, masters in plan:
             names = {Line._get_name_key(line.name) for line in detail.line_ids}
-            for master in masters - used:
+            for master in masters - detail.line_ids.mapped("data_collection_id"):
                 key = Line._get_name_key(master.name)
-                if key in names:
+                if master in used or key in names:
+                    skipped.append((detail, master))
                     continue
                 names.add(key)
                 vals_list.append(
@@ -267,6 +270,35 @@ Solution: Populate the worksheet while its status is On Progress
                 )
         if vals_list:
             Line.create(vals_list)
+        self._post_skipped_masters(skipped)
+
+    def _post_skipped_masters(self, skipped):
+        """Record in the chatter the master items Populate did not add.
+
+        :param list skipped: pairs of detail and master item
+        """
+        self.ensure_one()
+        if not skipped:
+            return
+        entries = [
+            "<li>%s: %s</li>"
+            % (
+                html_escape(detail.account_client_type_id.display_name),
+                html_escape(master.display_name),
+            )
+            for detail, master in skipped
+        ]
+        body = "<p>%s</p><ul>%s</ul>" % (
+            html_escape(
+                _(
+                    "Populate did not add these Data Collection items because a "
+                    "line of the worksheet already uses the item or the name:"
+                )
+            ),
+            "".join(entries),
+        )
+        # A log note, so Populate does not need an email address of the user.
+        self._message_log(body=body)
 
     def _populate_file_lines(self, item_type, field_name):
         """Sync one list of file lines with the master items of one type.
@@ -418,6 +450,34 @@ Solution: Verify or delete the files, then confirm the worksheet
             )
             raise UserError(error_message)
 
+    @ssi_decorator.pre_confirm_check()
+    def _30_check_has_lines(self):
+        """Refuse to confirm a worksheet without any line.
+
+        :raises UserError: if there is no Primary, Permanent File, Current
+            File or data line
+        """
+        self.ensure_one()
+        record = self.sudo()
+        if not (
+            record.primary_ids
+            or record.permanent_ids
+            or record.current_ids
+            or record.detail_ids.line_ids
+        ):
+            error_message = (
+                _(
+                    """
+Context: Confirm a Data Collection worksheet
+Database ID: %s
+Problem: The worksheet has no lines
+Solution: Use Populate or add lines, then confirm the worksheet
+"""
+                )
+                % (self.id,)
+            )
+            raise UserError(error_message)
+
     @ssi_decorator.pre_approve_check()
     def _10_check_void_archived_files(self):
         """Refuse to approve while the archive holds a void document.
@@ -450,6 +510,17 @@ Solution: Reject the worksheet, then restart and confirm it again
         """Keep the files and completion of the Permanent File lines."""
         self.ensure_one()
         self.permanent_ids._take_snapshot()
+
+    @ssi_decorator.post_cancel_action()
+    def _10_take_permanent_file_snapshot_on_cancel(self):
+        """Archive the verified files of a worksheet cancelled unconfirmed.
+
+        Draft files are left out, so cancelling does not lock them.
+        """
+        self.ensure_one()
+        self.permanent_ids.filtered(
+            lambda line: not line.snapshot_taken
+        )._take_snapshot(verified_only=True)
 
     @ssi_decorator.post_reject_action()
     def _10_clear_permanent_file_snapshot_on_reject(self):

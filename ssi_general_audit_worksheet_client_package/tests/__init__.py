@@ -11,6 +11,7 @@ from . import test_migration_14_0_1_14_0
 from . import test_migration_14_0_1_15_0
 from . import test_line_file
 from . import test_line_date
+from . import test_line_rules
 from . import test_ws_checklist
 from . import test_permanent_file
 from . import test_permanent_file_access

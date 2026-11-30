@@ -25,6 +25,7 @@
 
 ## Post-Condition
 
-- The file leaves **Files** of the line. The attachment is kept on the worksheet.
+- The file leaves **Files** of the line. Its attachment is deleted when no other file,
+  line, Permanent File document or message uses it.
 - A line that keeps only verified files is **Completed**; a line without files is not
   **Completed** and can be marked by hand again.

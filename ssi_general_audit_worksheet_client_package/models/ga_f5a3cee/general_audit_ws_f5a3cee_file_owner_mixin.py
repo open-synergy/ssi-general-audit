@@ -159,8 +159,15 @@ class GeneralAuditWsF5a3ceeFileOwnerMixin(models.AbstractModel):
         """
         self.check_access_rights("unlink")
         self.check_access_rule("unlink")
-        self.sudo().mapped("file_ids")._check_no_verified_file()
-        return super().unlink()
+        files = self.sudo().mapped("file_ids")
+        files._check_no_verified_file()
+        attachments = files.mapped("attachment_id")
+        result = super().unlink()
+        # The files went with their line in the database, without their unlink.
+        self.env["general_audit_ws_f5a3cee.line_file"]._remove_unused_attachments(
+            attachments
+        )
+        return result
 
     def _is_linked_change(self, value, current_ids):
         """Tell whether a value would change a list of linked records.

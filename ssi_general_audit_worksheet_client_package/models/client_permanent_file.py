@@ -204,6 +204,12 @@ Solution: Select a Data Collection of type Permanent File
             limit=1,
         )
         if not record:
+            # Touch the client row: a concurrent transaction creating the same
+            # repository then fails to serialize and is retried by Odoo.
+            self.env.cr.execute(
+                "UPDATE res_partner SET write_date = write_date WHERE id = %s",
+                (partner.id,),
+            )
             record = self.sudo().create(
                 {
                     "company_id": company.id,

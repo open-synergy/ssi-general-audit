@@ -399,7 +399,7 @@ class ClientPermanentFileItem(models.Model):
 
         Void files are ignored.  An empty date is unbounded and the limits
         are included.  The check is skipped while repositories are merged,
-        because no file may be lost then.
+        because no file may be lost then, and while a file is retired.
 
         :raises ValidationError: if another file of the repository has the
             same content over an overlapping period
@@ -591,10 +591,10 @@ Solution: Set Valid Until on or after Valid From
         :raises UserError: if the file is not a draft
         """
         self.ensure_one()
-        context = _("Verify a Permanent File document")
+        operation = _("Verify a Permanent File document")
         if self.state != "draft":
             self._raise_user_error(
-                context,
+                operation,
                 _("Only a draft file can be verified"),
                 _("Select a draft file"),
             )
@@ -623,24 +623,24 @@ Solution: Set Valid Until on or after Valid From
             end date, or it reaches the first day of the newer version
         """
         self.ensure_one()
-        context = _("Retire a Permanent File document")
+        operation = _("Retire a Permanent File document")
         date_end = fields.Date.to_date(date_end)
         if self.state != "verified":
             self._raise_user_error(
-                context,
+                operation,
                 _("Only a verified file can be retired"),
                 _("Verify the file first, or void it"),
             )
-        self._check_reason(context, reason)
+        self._check_reason(operation, reason)
         if not date_end:
             self._raise_user_error(
-                context,
+                operation,
                 _("The last validity day is missing"),
                 _("Fill in Valid Until"),
             )
         if self.date_start and date_end < self.date_start:
             self._raise_user_error(
-                context,
+                operation,
                 _("Valid Until is before Valid From"),
                 _("Set Valid Until on or after Valid From"),
             )
@@ -654,14 +654,14 @@ Solution: Set Valid Until on or after Valid From
             )
         if successor.date_start and date_end >= successor.date_start:
             self._raise_user_error(
-                context,
+                operation,
                 _("Valid Until reaches the newer version, which starts on %s")
                 % format_date(self.env, successor.date_start),
                 _("Set Valid Until before that day"),
             )
         if self.date_end and date_end > self.date_end:
             self._raise_user_error(
-                context,
+                operation,
                 _("Valid Until is after the current one, %s")
                 % format_date(self.env, self.date_end),
                 _(
@@ -669,7 +669,9 @@ Solution: Set Valid Until on or after Valid From
                     "document"
                 ),
             )
-        self._system_write(
+        # Retiring only shortens the period, so it adds no overlap; duplicates
+        # left by a merge of clients must stay retirable.
+        self.with_context(**{MERGE_CONTEXT_KEY: SYSTEM_TOKEN})._system_write(
             {
                 "date_end": date_end,
                 "retire_reason": reason,
@@ -688,16 +690,16 @@ Solution: Set Valid Until on or after Valid From
             newer version replaces it
         """
         self.ensure_one()
-        context = _("Cancel the retirement of a Permanent File document")
+        operation = _("Cancel the retirement of a Permanent File document")
         if self.state != "verified" or not self.retired_date:
             self._raise_user_error(
-                context,
+                operation,
                 _("The file is not a retired verified file"),
                 _("Select a retired file"),
             )
         if self._get_successor():
             self._raise_user_error(
-                context,
+                operation,
                 _("A newer version replaces this file"),
                 _("Void the newer version first"),
             )
@@ -728,29 +730,29 @@ Solution: Set Valid Until on or after Valid From
             new version is missing or invalid
         """
         self.ensure_one()
-        context = _("Replace a Permanent File document")
+        operation = _("Replace a Permanent File document")
         date_start = fields.Date.to_date(date_start)
         if self.state != "verified":
             self._raise_user_error(
-                context,
+                operation,
                 _("Only a verified file can be replaced"),
                 _("Verify the file first, or void it"),
             )
         if self._get_successor():
             self._raise_user_error(
-                context,
+                operation,
                 _("A newer version already replaces this file"),
                 _("Replace the newer version instead"),
             )
         if not attachment or not date_start:
             self._raise_user_error(
-                context,
+                operation,
                 _("The new attachment or its first validity day is missing"),
                 _("Provide both the attachment and Valid From"),
             )
         if self.date_start and date_start <= self.date_start:
             self._raise_user_error(
-                context,
+                operation,
                 _("The new version must start after the replaced file"),
                 _("Choose a later Valid From"),
             )
@@ -788,14 +790,14 @@ Solution: Set Valid Until on or after Valid From
             missing
         """
         self.ensure_one()
-        context = _("Void a Permanent File document")
+        operation = _("Void a Permanent File document")
         if self.state == "void":
             self._raise_user_error(
-                context,
+                operation,
                 _("The file is already void"),
                 _("Select a file that is not void"),
             )
-        self._check_reason(context, reason)
+        self._check_reason(operation, reason)
         previous = self.replaces_id
         paired = bool(
             previous
@@ -948,24 +950,24 @@ Solution: Ask a user of the engagement who may upload documents
             )
             raise AccessError(error_message)
 
-    def _check_reason(self, context, reason):
+    def _check_reason(self, operation, reason):
         """Require a non-blank reason.
 
-        :param str context: operation shown in the error message
+        :param str operation: operation shown in the error message
         :param str reason: reason given by the user
         :raises UserError: if the reason is empty
         """
         if not reason or not reason.strip():
             self._raise_user_error(
-                context,
+                operation,
                 _("The reason is missing"),
                 _("Fill in the reason"),
             )
 
-    def _raise_user_error(self, context, problem, solution):
+    def _raise_user_error(self, operation, problem, solution):
         """Raise a structured ``UserError`` about these files.
 
-        :param str context: operation the user was doing
+        :param str operation: operation the user was doing
         :param str problem: what is wrong
         :param str solution: how to fix it
         :raises UserError: always
@@ -980,7 +982,7 @@ Solution: %s
 """
             )
             % (
-                context,
+                operation,
                 ", ".join(str(item_id) for item_id in self.ids),
                 problem,
                 solution,
@@ -1014,10 +1016,10 @@ Solution: %s
         :raises UserError: if one of the fields may not be changed
         """
         keys = set(vals)
-        context = _("Edit a Permanent File document")
+        operation = _("Edit a Permanent File document")
         if keys & _PROTECTED_FIELDS:
             self._raise_user_error(
-                context,
+                operation,
                 _("These fields are managed by the system: %s")
                 % ", ".join(sorted(keys & _PROTECTED_FIELDS)),
                 _("Use the Verify, Retire, Replace or Void action"),
@@ -1026,25 +1028,25 @@ Solution: %s
             lambda record: record.state == "verified"
         ):
             self._raise_user_error(
-                context,
+                operation,
                 _("The file, its name and Valid From are locked once verified"),
                 _("Replace or void the file"),
             )
         if "attachment_id" in keys and self.sudo().filtered("snapshot_line_ids"):
             self._raise_user_error(
-                context,
+                operation,
                 _("The file of an archived document is locked"),
                 _("Void the document and upload the new file"),
             )
         if "date_end" in keys and self.filtered(lambda record: record.state != "draft"):
             self._raise_user_error(
-                context,
+                operation,
                 _("Valid Until of this file only changes through an action"),
                 _("Use the Retire or Replace action"),
             )
         if "date_start" in keys and self.filtered("replaces_id"):
             self._raise_user_error(
-                context,
+                operation,
                 _("Valid From of a replacement is set by the Replace action"),
                 _("Void the replacement and replace the file again"),
             )

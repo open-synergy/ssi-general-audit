@@ -107,11 +107,12 @@
                                         icon="fa-upload"
                                         attrs="{'invisible': ['|', ('id', '=', False), ('state', '!=', 'open')]}"
                                     />
+                                    <field name="line_edit_ok" invisible="1" />
                                     <field
                                         name="complete_ok"
                                         width="60px"
                                         widget="boolean_toggle"
-                                        attrs="{'readonly': ['|', ('has_file', '=', True), ('state', '!=', 'open')]}"
+                                        attrs="{'readonly': ['|', '|', ('has_file', '=', True), ('state', '!=', 'open'), ('line_edit_ok', '=', False)]}"
                                     />
                                     <field name="state" invisible="1" />
                                 </tree>
@@ -130,10 +131,11 @@
                                         />
                                         <field name="id" invisible="1" />
                                         <field name="has_file" invisible="1" />
+                                        <field name="line_edit_ok" invisible="1" />
                                         <field
                                             name="complete_ok"
                                             widget="boolean_toggle"
-                                            attrs="{'readonly': ['|', ('has_file', '=', True), ('state', '!=', 'open')]}"
+                                            attrs="{'readonly': ['|', '|', ('has_file', '=', True), ('state', '!=', 'open'), ('line_edit_ok', '=', False)]}"
                                         />
                                         <field name="state" invisible="1" />
                                     </group>
@@ -574,11 +576,12 @@
                                         icon="fa-upload"
                                         attrs="{'invisible': ['|', ('id', '=', False), ('state', '!=', 'open')]}"
                                     />
+                                    <field name="line_edit_ok" invisible="1" />
                                     <field
                                         name="complete_ok"
                                         width="60px"
                                         widget="boolean_toggle"
-                                        attrs="{'readonly': ['|', ('has_file', '=', True), ('state', '!=', 'open')]}"
+                                        attrs="{'readonly': ['|', '|', ('has_file', '=', True), ('state', '!=', 'open'), ('line_edit_ok', '=', False)]}"
                                     />
                                     <field name="state" invisible="1" />
                                 </tree>
@@ -601,10 +604,11 @@
                                         />
                                         <field name="id" invisible="1" />
                                         <field name="has_file" invisible="1" />
+                                        <field name="line_edit_ok" invisible="1" />
                                         <field
                                             name="complete_ok"
                                             widget="boolean_toggle"
-                                            attrs="{'readonly': ['|', ('has_file', '=', True), ('state', '!=', 'open')]}"
+                                            attrs="{'readonly': ['|', '|', ('has_file', '=', True), ('state', '!=', 'open'), ('line_edit_ok', '=', False)]}"
                                         />
                                         <field name="state" invisible="1" />
                                     </group>
@@ -807,10 +811,14 @@
                                                     attrs="{'invisible': ['|', ('id', '=', False), ('state', '!=', 'open')]}"
                                                 />
                                                 <field
+                                                    name="line_edit_ok"
+                                                    invisible="1"
+                                                />
+                                                <field
                                                     name="complete_ok"
                                                     width="60px"
                                                     widget="boolean_toggle"
-                                                    attrs="{'readonly': ['|', ('has_file', '=', True), ('state', '!=', 'open')]}"
+                                                    attrs="{'readonly': ['|', '|', ('has_file', '=', True), ('state', '!=', 'open'), ('line_edit_ok', '=', False)]}"
                                                 />
                                                 <field name="state" invisible="1" />
                                             </tree>
@@ -836,10 +844,11 @@
                                                     />
                                                     <field name="id" invisible="1" />
                                         <field name="has_file" invisible="1" />
+                                        <field name="line_edit_ok" invisible="1" />
                                         <field
                                                         name="complete_ok"
                                                         widget="boolean_toggle"
-                                                        attrs="{'readonly': ['|', ('has_file', '=', True), ('state', '!=', 'open')]}"
+                                                        attrs="{'readonly': ['|', '|', ('has_file', '=', True), ('state', '!=', 'open'), ('line_edit_ok', '=', False)]}"
                                                     />
                                                     <field name="state" invisible="1" />
                                                 </group>

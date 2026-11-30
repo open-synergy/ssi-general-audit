@@ -80,7 +80,8 @@
   Date, files and completion are filled in on these data lines. You can also add a line
   yourself by typing its name. Data lines without a master item are kept. A master item
   is not added when a kept data line of the worksheet already uses it, or when the
-  **Details** line already has a data line with the same name.
+  **Details** line already has a data line with the same name. The items left out for
+  either reason are listed in a log note of the worksheet.
 - A **Details** line is marked **Completed** automatically once all of its data lines
   are completed.
 - A data line, a **Current File** line and a **Client Assistance Package** line with
@@ -93,8 +94,9 @@
   time zone of the verifier. It is empty when no file is verified any more, and cannot
   be changed by hand. Uploading a draft file does not change it. A line without files is
   dated by hand. A confirmed worksheet keeps its **Date**.
-- Confirming the worksheet is refused while a file of one of these lines is a **Draft**;
-  the message names the files. A line with a verified file cannot be deleted.
+- Confirming the worksheet is refused while it has no line at all, or while a file of
+  one of these lines is a **Draft**; the message names the files. A line with a verified
+  file cannot be deleted.
 - The **Primary** tab holds **Client Assistance Package** above **Reporting Timetable to
   be Followed by the Entity**.
 - **Client Assistance Package** has the columns **Code**, **Name**, **Date**, **Files**
@@ -112,6 +114,8 @@
   From** to **Valid Until**, limits included, empty meaning unlimited) overlaps the
   audit period. Items of type **Primary** are not added to them. **Current File** lines
   you added without a Data Collection item are kept.
+- A **Primary** or **Current File** line accepts only a Data Collection item of its own
+  type.
 - Every **Permanent File** line requires a Data Collection item of type **Permanent
   File** and has no attachments of its own. **Files** lists the documents of the client
   that are not void and whose validity period overlaps the audit period, so documents
@@ -122,12 +126,14 @@
   the worksheet is confirmed, the documents and the completion of these lines are kept
   as an archive that later changes of the repository do not affect. Rejecting or
   restarting the worksheet removes the archive and records the removed list in the
-  chatter; cancelling keeps it. A document voided later stays listed with the mark
-  **(Void)**, and approving the worksheet is refused until it is rejected, restarted and
-  confirmed again.
+  chatter; cancelling keeps it. Cancelling a worksheet that was not confirmed archives
+  the verified documents of that moment. A document voided later stays listed with the
+  mark **(Void)**, and approving the worksheet is refused until it is rejected,
+  restarted and confirmed again.
 - A draft file or draft document is renamed or its content changed only by its uploader,
   a validator or the reviewer. A file of a line cannot take an attachment that belongs
-  to another record.
+  to another record, and a line cannot hold two files with the same content.
+- **Completed** can be switched only by users who may change the worksheet.
 - Lines you already filled in (date, files, completion) are not changed.
 - Data lines, **Current File** lines and **Client Assistance Package** lines whose
   master item was deactivated or changed to a type that no longer belongs there are

@@ -17,6 +17,13 @@ _PROTECTED_FIELDS = (
 )
 # Fields locked once a file is verified.
 _VERIFIED_LOCKED_FIELDS = {"attachment_id", "name"}
+# Line models that still keep links to attachments from before the files.
+_LEGACY_MODELS = (
+    "general_audit_ws_f5a3cee.primary",
+    "general_audit_ws_f5a3cee.current",
+    "general_audit_ws_f5a3cee.permanent",
+    "general_audit_ws_f5a3cee.detail_line",
+)
 _VALIDATOR_GROUP = (
     "ssi_general_audit_worksheet_client_package."
     "general_audit_ws_f5a3cee_validator_group"
@@ -34,12 +41,13 @@ class GeneralAuditWsF5a3ceeLineFile(models.Model):
 
     Anyone who may upload files to the worksheet may verify them, the own
     uploads included; cancelling a verification needs a validator or the
-    reviewer.  Only the uploader, a validator or the reviewer may rename a
-    file or change its content.  A file cannot take an attachment that belongs
-    to another record.  The state and the verifier change only through the
-    action methods.  A verified file cannot be deleted, and its attachment cannot be deleted or
-    overwritten.  Read and write access follows the record rules of the
-    worksheet.
+    reviewer.  Only the uploader, a validator or the reviewer may rename a file
+    or change its content.  A file cannot take an attachment that belongs to
+    another record.  The state and the verifier change only through the action
+    methods.  A verified file cannot be deleted, and its attachment cannot be
+    deleted or overwritten.  A line cannot hold the same content twice, and
+    deleting a file also deletes its attachment when nothing else uses it.
+    Read and write access follows the record rules of the worksheet.
     """
 
     _name = "general_audit_ws_f5a3cee.line_file"
@@ -268,6 +276,7 @@ Solution: Use the existing file
         records = super().create(vals_list)
         if not system:
             records._check_worksheet_open(_("Add a file to a Data Collection line"))
+            records._check_duplicate_content()
         return records
 
     def write(self, vals):
@@ -294,7 +303,10 @@ Solution: Use the existing file
                 self._link_orphan_attachment(
                     attachment, {"worksheet_id": record.worksheet_id.id}
                 )
-        return super().write(vals)
+        result = super().write(vals)
+        if vals.get("attachment_id"):
+            self._check_duplicate_content()
+        return result
 
     def unlink(self):
         """Delete draft files of worksheets that are On Progress.
@@ -314,10 +326,78 @@ Solution: Use the existing file
             self._check_worksheet_open(_("Delete a file of a Data Collection line"))
         records = self.sudo()
         lines = [records.mapped(name) for name in _LINE_FIELDS]
+        attachments = records.mapped("attachment_id")
         result = super().unlink()
+        self._remove_unused_attachments(attachments)
         for line in lines:
             line._reset_completion_without_file()
         return result
+
+    def _check_duplicate_content(self):
+        """Refuse the same file content twice on one line.
+
+        Only the changes of users are checked, so files kept from before this
+        rule stay as they are.
+
+        :raises ValidationError: if the line holds another file with the same
+            content
+        """
+        for record in self.sudo():
+            checksum = record.attachment_id.checksum
+            if not checksum:
+                continue
+            duplicate = (record._get_line().file_ids - record).filtered(
+                lambda item: item.attachment_id.checksum == checksum
+            )[:1]
+            if duplicate:
+                error_message = (
+                    _(
+                        """
+Context: Save a file of a Data Collection line
+Database ID: %s
+Problem: The line already holds a file with the same content (%s)
+Solution: Use the existing file
+"""
+                    )
+                    % (record.id, duplicate.name)
+                )
+                raise ValidationError(error_message)
+
+    @api.model
+    def _remove_unused_attachments(self, attachments):
+        """Delete worksheet attachments that nothing uses any more.
+
+        An attachment is kept when another file, a Permanent File document, a
+        line or a message still uses it, or when it belongs to anything else
+        than a Data Collection worksheet.
+
+        :param attachments: ``ir.attachment`` records of deleted files
+        """
+        attachments = attachments.sudo().exists()
+        attachments = attachments.filtered(
+            lambda item: item.res_model == "general_audit_ws_f5a3cee"
+            and not item.res_field
+        )
+        if not attachments:
+            return
+        domain = [("attachment_id", "in", attachments.ids)]
+        used = self.sudo().search(domain).mapped("attachment_id")
+        items = self.env["client_permanent_file.item"].sudo()
+        used |= items.search(domain).mapped("attachment_id")
+        for model in _LEGACY_MODELS:
+            lines = (
+                self.env[model]
+                .sudo()
+                .search([("attachment_ids", "in", attachments.ids)])
+            )
+            used |= lines.mapped("attachment_ids")
+        messages = (
+            self.env["mail.message"]
+            .sudo()
+            .search([("attachment_ids", "in", attachments.ids)])
+        )
+        used |= messages.mapped("attachment_ids")
+        (attachments - used).unlink()
 
     def action_verify(self):
         """Verify draft files.
@@ -391,10 +471,10 @@ Solution: Use the existing file
         :raises UserError: if the file is not a draft
         """
         self.ensure_one()
-        context = _("Verify a file of a Data Collection line")
+        operation = _("Verify a file of a Data Collection line")
         if self.state != "draft":
             self._raise_user_error(
-                context,
+                operation,
                 _("Only a draft file can be verified"),
                 _("Select a draft file"),
             )
@@ -501,16 +581,16 @@ Solution: Ask a user of the engagement who may upload files
                 % (self.id,)
             )
 
-    def _check_worksheet_open(self, context):
+    def _check_worksheet_open(self, operation):
         """Require the worksheet of every file to be On Progress.
 
-        :param str context: operation shown in the error message
+        :param str operation: operation shown in the error message
         :raises UserError: if a worksheet is not in state ``open``
         """
         for record in self.sudo():
             if record.worksheet_id.state != "open":
                 record._raise_user_error(
-                    context,
+                    operation,
                     _("The worksheet is not On Progress"),
                     _("Change the files while the worksheet is On Progress"),
                 )
@@ -562,10 +642,10 @@ Solution: Ask a user of the engagement who may upload files
         :raises UserError: if one of the fields may not be changed
         """
         keys = set(vals)
-        context = _("Edit a file of a Data Collection line")
+        operation = _("Edit a file of a Data Collection line")
         if keys & _PROTECTED_FIELDS:
             self._raise_user_error(
-                context,
+                operation,
                 _("These fields are managed by the system: %s")
                 % ", ".join(sorted(keys & _PROTECTED_FIELDS)),
                 _("Use the Verify or Cancel Verification action"),
@@ -573,11 +653,11 @@ Solution: Ask a user of the engagement who may upload files
         if keys & _VERIFIED_LOCKED_FIELDS:
             if self.sudo().filtered(lambda record: record.state == "verified"):
                 self._raise_user_error(
-                    context,
+                    operation,
                     _("A verified file is locked"),
                     _("Cancel the verification first"),
                 )
-            self._check_worksheet_open(context)
+            self._check_worksheet_open(operation)
 
     def _get_target_worksheet_id(self, vals):
         """Return the worksheet a file is being saved on.
@@ -664,10 +744,10 @@ Solution: Ask the uploader, a validator or the reviewer of the engagement
                 {"res_model": "general_audit_ws_f5a3cee", "res_id": worksheet_id}
             )
 
-    def _raise_user_error(self, context, problem, solution):
+    def _raise_user_error(self, operation, problem, solution):
         """Raise a structured ``UserError`` about these files.
 
-        :param str context: operation the user was doing
+        :param str operation: operation the user was doing
         :param str problem: what is wrong
         :param str solution: how to fix it
         :raises UserError: always
@@ -682,7 +762,7 @@ Solution: %s
 """
             )
             % (
-                context,
+                operation,
                 ", ".join(str(file_id) for file_id in self.ids),
                 problem,
                 solution,

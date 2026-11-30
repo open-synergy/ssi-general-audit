@@ -122,6 +122,27 @@ class GeneralAuditWsF5a3ceePrimary(models.Model):
                     % record.data_collection_id.code
                 )
 
+    @api.constrains("data_collection_id")
+    def _check_data_collection_type(self):
+        """Accept only a master item of type Primary, or none.
+
+        :raises ValidationError: if the master item has another type
+        """
+        for record in self.sudo().filtered("data_collection_id"):
+            if record.data_collection_id.type != "primary":
+                error_message = (
+                    _(
+                        """
+Context: Save a Primary line
+Database ID: %s
+Problem: The Data Collection item is not of type Primary
+Solution: Choose a Data Collection item of type Primary, or leave it empty
+"""
+                    )
+                    % (record.id,)
+                )
+                raise ValidationError(error_message)
+
     def _fill_from_master(self):
         """Fill the empty name from the Data Collection item.
 

@@ -397,16 +397,23 @@ Solution: Choose a Data Collection item of type Permanent File
             if record.permanent_file_id != repository:
                 record._system_write({"permanent_file_id": repository.id})
 
-    def _take_snapshot(self):
-        """Keep the applicable files and the completion of repository lines."""
+    def _take_snapshot(self, verified_only=False):
+        """Keep the applicable files and the completion of repository lines.
+
+        :param bool verified_only: leave draft files out of the kept list; the
+            completion still considers every applicable file
+        """
         # A date still to be computed must follow the files before the
         # snapshot freezes it.
         self.sudo().mapped("date")
         for record in self.sudo().filtered("permanent_file_id"):
             items = record._get_applicable_items()
+            kept = items
+            if verified_only:
+                kept = items.filtered(lambda item: item.state == "verified")
             record._system_write(
                 {
-                    "snapshot_item_ids": [(6, 0, items.ids)],
+                    "snapshot_item_ids": [(6, 0, kept.ids)],
                     "snapshot_taken": True,
                     "snapshot_complete_ok": record._are_items_verified(items),
                 }
@@ -444,20 +451,20 @@ Solution: Choose a Data Collection item of type Permanent File
             by the system, files or completion have a value
         """
         vals = dict(vals)
-        context = _("Create a Permanent File line")
+        operation = _("Create a Permanent File line")
         for name in _SYSTEM_FIELDS:
             if self._is_x2many_change(vals.get(name), []):
-                self._raise_system_field_error(context, name)
+                self._raise_system_field_error(operation, name)
             vals[name] = False
         vals["snapshot_item_ids"] = [(5, 0, 0)]
         default_master = self.env.context.get("default_data_collection_id")
         if not vals.get("data_collection_id", default_master):
-            self._raise_master_required_error(context)
+            self._raise_master_required_error(operation)
         if "attachment_ids" in vals:
             if self._is_x2many_change(vals.pop("attachment_ids"), []):
-                self._raise_repository_field_error(context, "attachment_ids")
+                self._raise_repository_field_error(operation, "attachment_ids")
         if "complete_ok" in vals and vals.pop("complete_ok"):
-            self._raise_repository_field_error(context, "complete_ok")
+            self._raise_repository_field_error(operation, "complete_ok")
         return vals
 
     def _check_write_values(self, vals):
@@ -470,20 +477,20 @@ Solution: Choose a Data Collection item of type Permanent File
             completion or the date of a line with files would change, or the
             master item would be emptied
         """
-        context = _("Edit a Permanent File line")
+        operation = _("Edit a Permanent File line")
         for name in _SYSTEM_FIELDS:
             if name in vals:
-                self._raise_system_field_error(context, name)
+                self._raise_system_field_error(operation, name)
         if any(name in vals for name in _SNAPSHOT_LOCKED_FIELDS):
             self._check_snapshot_locked(vals)
         if "data_collection_id" in vals and not vals["data_collection_id"]:
-            self._raise_master_required_error(context)
+            self._raise_master_required_error(operation)
         if "date" in vals:
             value = fields.Date.to_date(vals["date"]) or False
             for line in self:
                 if line.sudo()._get_line_items() and value != line.date:
                     line._raise_user_error(
-                        context,
+                        operation,
                         _("The date of a line with files follows their verification"),
                         _(
                             "Upload and verify the files in the Permanent File "
@@ -499,13 +506,13 @@ Solution: Choose a Data Collection item of type Permanent File
             for line in self:
                 current_ids = line.sudo().attachment_ids.ids
                 if self._is_x2many_change(value, current_ids):
-                    self._raise_repository_field_error(context, "attachment_ids")
+                    self._raise_repository_field_error(operation, "attachment_ids")
         if "complete_ok" in vals:
             value = bool(vals.pop("complete_ok"))
             for line in self:
                 old = False if master_changes else line.complete_ok
                 if value != old:
-                    self._raise_repository_field_error(context, "complete_ok")
+                    self._raise_repository_field_error(operation, "complete_ok")
         return vals
 
     def _check_snapshot_locked(self, vals):
@@ -549,48 +556,48 @@ Solution: Choose a Data Collection item of type Permanent File
                 result = set(command[2])
         return result != current
 
-    def _raise_system_field_error(self, context, name):
+    def _raise_system_field_error(self, operation, name):
         """Refuse a change of a field managed by the system.
 
-        :param str context: operation the user was doing
+        :param str operation: operation the user was doing
         :param str name: name of the field
         :raises UserError: always
         """
         self._raise_user_error(
-            context,
+            operation,
             _("These fields are managed by the system: %s") % name,
             _("Leave the field unchanged"),
         )
 
-    def _raise_master_required_error(self, context):
+    def _raise_master_required_error(self, operation):
         """Refuse a line without Data Collection item.
 
-        :param str context: operation the user was doing
+        :param str operation: operation the user was doing
         :raises UserError: always
         """
         self._raise_user_error(
-            context,
+            operation,
             _("A Data Collection item is required"),
             _("Choose a Data Collection item of type Permanent File"),
         )
 
-    def _raise_repository_field_error(self, context, name):
+    def _raise_repository_field_error(self, operation, name):
         """Refuse a change of a value that comes from the repository.
 
-        :param str context: operation the user was doing
+        :param str operation: operation the user was doing
         :param str name: name of the field
         :raises UserError: always
         """
         self._raise_user_error(
-            context,
+            operation,
             _("A Permanent File line takes %s from the repository") % name,
             _("Upload and verify the files in the Permanent File repository"),
         )
 
-    def _raise_user_error(self, context, problem, solution):
+    def _raise_user_error(self, operation, problem, solution):
         """Raise a structured ``UserError`` about these lines.
 
-        :param str context: operation the user was doing
+        :param str operation: operation the user was doing
         :param str problem: what is wrong
         :param str solution: how to fix it
         :raises UserError: always
@@ -605,7 +612,7 @@ Solution: %s
 """
             )
             % (
-                context,
+                operation,
                 ", ".join(str(line_id) for line_id in self.ids),
                 problem,
                 solution,

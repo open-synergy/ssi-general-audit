@@ -2,7 +2,8 @@
 # Copyright 2026 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
 
-from odoo import fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class GeneralAuditWsF5a3ceeCurrent(models.Model):
@@ -47,6 +48,27 @@ class GeneralAuditWsF5a3ceeCurrent(models.Model):
         inverse_name="current_id",
         help="Documents of the line, each verified on its own.",
     )
+
+    @api.constrains("data_collection_id")
+    def _check_data_collection_type(self):
+        """Accept only a master item of type Current File, or none.
+
+        :raises ValidationError: if the master item has another type
+        """
+        for record in self.sudo().filtered("data_collection_id"):
+            if record.data_collection_id.type != "current_file":
+                error_message = (
+                    _(
+                        """
+Context: Save a Current File line
+Database ID: %s
+Problem: The Data Collection item is not of type Current File
+Solution: Choose a Data Collection item of type Current File, or leave it empty
+"""
+                    )
+                    % (record.id,)
+                )
+                raise ValidationError(error_message)
 
     def _filter_removable(self):
         """Keep the lines that are completed or have files.

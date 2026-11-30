@@ -2,8 +2,8 @@
 # Copyright 2026 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
 
-from odoo import _, api, models
-from odoo.exceptions import UserError
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError
 
 
 class GeneralAuditWsF5a3ceeLineGuardMixin(models.AbstractModel):
@@ -37,6 +37,27 @@ class GeneralAuditWsF5a3ceeLineGuardMixin(models.AbstractModel):
             records._check_lines_editable(_("Add a Data Collection line"))
         return records
 
+    @api.depends_context("uid")
+    def _compute_line_edit_ok(self):
+        """Tell whether the current user may change the line."""
+        for record in self:
+            parent = record[record._parent_field]
+            parent = parent._origin or parent
+            result = True
+            if parent:
+                try:
+                    parent.check_access_rights("write")
+                    parent.check_access_rule("write")
+                except AccessError:
+                    result = False
+            record.line_edit_ok = result
+
+    line_edit_ok = fields.Boolean(
+        string="Can Edit Line",
+        compute="_compute_line_edit_ok",
+        help="The current user may change this line.",
+    )
+
     def write(self, vals):
         """Change lines of worksheets that are On Progress.
 
@@ -49,9 +70,9 @@ class GeneralAuditWsF5a3ceeLineGuardMixin(models.AbstractModel):
         if not self.env.su:
             self.check_access_rights("write")
             self.check_access_rule("write")
-            context = _("Edit a Data Collection line")
-            self._check_lines_editable(context)
-            self._check_lines_not_moved(context, vals)
+            operation = _("Edit a Data Collection line")
+            self._check_lines_editable(operation)
+            self._check_lines_not_moved(operation, vals)
         return super().write(vals)
 
     def unlink(self):
@@ -67,24 +88,24 @@ class GeneralAuditWsF5a3ceeLineGuardMixin(models.AbstractModel):
             self._check_lines_editable(_("Delete a Data Collection line"))
         return super().unlink()
 
-    def _check_lines_editable(self, context):
+    def _check_lines_editable(self, operation):
         """Require the worksheet of every line to be On Progress.
 
-        :param str context: operation shown in the error message
+        :param str operation: operation shown in the error message
         :raises UserError: if a worksheet is not in state ``open``
         """
         for record in self.sudo():
             if record.worksheet_id.state != "open":
                 record._raise_line_guard_error(
-                    context,
+                    operation,
                     _("The worksheet is not On Progress"),
                     _("Change the lines while the worksheet is On Progress"),
                 )
 
-    def _check_lines_not_moved(self, context, vals):
+    def _check_lines_not_moved(self, operation, vals):
         """Refuse to move lines to another parent.
 
-        :param str context: operation shown in the error message
+        :param str operation: operation shown in the error message
         :param dict vals: values the user wants to write
         :raises UserError: if the parent of a line would change
         """
@@ -94,15 +115,15 @@ class GeneralAuditWsF5a3ceeLineGuardMixin(models.AbstractModel):
         for record in self.sudo():
             if vals[name] != record[name].id:
                 record._raise_line_guard_error(
-                    context,
+                    operation,
                     _("A line cannot be moved"),
                     _("Add a new line instead"),
                 )
 
-    def _raise_line_guard_error(self, context, problem, solution):
+    def _raise_line_guard_error(self, operation, problem, solution):
         """Raise a structured ``UserError`` about these lines.
 
-        :param str context: operation the user was doing
+        :param str operation: operation the user was doing
         :param str problem: what is wrong
         :param str solution: how to fix it
         :raises UserError: always
@@ -117,7 +138,7 @@ Solution: %s
 """
             )
             % (
-                context,
+                operation,
                 ", ".join(str(line_id) for line_id in self.ids),
                 problem,
                 solution,
