@@ -370,6 +370,7 @@ class ClientPermanentFileItem(models.Model):
             self.check_access_rights("write")
             self.check_access_rule("write")
             self._check_direct_write(vals)
+            self._check_change_access()
         result = super().write(vals)
         if "attachment_id" in vals:
             self._bind_attachment()
@@ -618,8 +619,8 @@ Solution: Set Valid Until on or after Valid From
         :param str reason: why the document stops applying
         :param date_end: last day the document applies
         :raises UserError: if the file is not verified, the reason or date is
-            missing, the date precedes the start date, or it reaches the
-            first day of the newer version
+            missing, the date precedes the start date, it is after the current
+            end date, or it reaches the first day of the newer version
         """
         self.ensure_one()
         context = _("Retire a Permanent File document")
@@ -657,6 +658,16 @@ Solution: Set Valid Until on or after Valid From
                 _("Valid Until reaches the newer version, which starts on %s")
                 % format_date(self.env, successor.date_start),
                 _("Set Valid Until before that day"),
+            )
+        if self.date_end and date_end > self.date_end:
+            self._raise_user_error(
+                context,
+                _("Valid Until is after the current one, %s")
+                % format_date(self.env, self.date_end),
+                _(
+                    "Choose that day or an earlier one. Retiring never extends a "
+                    "document"
+                ),
             )
         self._system_write(
             {
@@ -847,6 +858,34 @@ Solution: Set Valid Until on or after Valid From
         return self.sudo().search(
             [("replaces_id", "=", self.id), ("state", "!=", "void")], limit=1
         )
+
+    def _check_change_access(self):
+        """Allow changes of a document to its uploader and to verifiers.
+
+        The superuser is not restricted.
+
+        :raises AccessError: if the user neither uploaded a document nor is a
+            validator or reviewer of the repository
+        """
+        if self.env.su:
+            return
+        for record in self:
+            if record.sudo().create_uid == self.env.user:
+                continue
+            if not record.file_id.sudo()._is_verifier(self.env.user):
+                error_message = (
+                    _(
+                        """
+Context: Change a Permanent File document
+Database ID: %s
+Problem: You did not upload this document and are neither a validator nor a \
+reviewer of this client
+Solution: Ask the uploader, a validator or a reviewer of the engagement
+"""
+                    )
+                    % (record.id,)
+                )
+                raise AccessError(error_message)
 
     def _check_action_access(self):
         """Require access to the repository file and the role of verifier.

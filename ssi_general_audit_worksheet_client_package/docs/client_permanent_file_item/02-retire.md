@@ -25,7 +25,8 @@
 4. Click the **Retire** button of the document.
 5. Fill in **Valid Until** _(required)_, the last day the document applies. When a newer
    version replaces the document, choose a day before the **Valid From** of that
-   version.
+   version. A day after the current **Valid Until** is refused: retiring never extends a
+   document.
 6. Fill in **Reason** _(required)_.
 7. Click **Submit**.
 8. To cancel a retirement made by mistake, click the **Cancel Retirement** button of the

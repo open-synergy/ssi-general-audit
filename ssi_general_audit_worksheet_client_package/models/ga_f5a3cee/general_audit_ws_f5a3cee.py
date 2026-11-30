@@ -418,6 +418,33 @@ Solution: Verify or delete the files, then confirm the worksheet
             )
             raise UserError(error_message)
 
+    @ssi_decorator.pre_approve_check()
+    def _10_check_void_archived_files(self):
+        """Refuse to approve while the archive holds a void document.
+
+        :raises UserError: naming the void documents of the Permanent File
+            lines
+        """
+        self.ensure_one()
+        names = []
+        for line in self.sudo().permanent_ids.filtered("snapshot_taken"):
+            voided = line.snapshot_item_ids.filtered(lambda item: item.state == "void")
+            names += ["- %s: %s" % (line.description, item.name) for item in voided]
+        if names:
+            error_message = (
+                _(
+                    """
+Context: Approve a Data Collection worksheet
+Database ID: %s
+Problem: These archived Permanent File documents were voided:
+%s
+Solution: Reject the worksheet, then restart and confirm it again
+"""
+                )
+                % (self.id, "\n".join(names))
+            )
+            raise UserError(error_message)
+
     @ssi_decorator.post_confirm_action()
     def _10_take_permanent_file_snapshot(self):
         """Keep the files and completion of the Permanent File lines."""

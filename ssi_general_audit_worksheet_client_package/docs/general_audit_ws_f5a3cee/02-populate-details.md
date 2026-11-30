@@ -123,7 +123,11 @@
   as an archive that later changes of the repository do not affect. Rejecting or
   restarting the worksheet removes the archive and records the removed list in the
   chatter; cancelling keeps it. A document voided later stays listed with the mark
-  **(Void)**.
+  **(Void)**, and approving the worksheet is refused until it is rejected, restarted and
+  confirmed again.
+- A draft file or draft document is renamed or its content changed only by its uploader,
+  a validator or the reviewer. A file of a line cannot take an attachment that belongs
+  to another record.
 - Lines you already filled in (date, files, completion) are not changed.
 - Data lines, **Current File** lines and **Client Assistance Package** lines whose
   master item was deactivated or changed to a type that no longer belongs there are

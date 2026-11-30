@@ -34,8 +34,10 @@ class GeneralAuditWsF5a3ceeLineFile(models.Model):
 
     Anyone who may upload files to the worksheet may verify them, the own
     uploads included; cancelling a verification needs a validator or the
-    reviewer.  The state and the verifier change only through the action
-    methods.  A verified file cannot be deleted, and its attachment cannot be deleted or
+    reviewer.  Only the uploader, a validator or the reviewer may rename a
+    file or change its content.  A file cannot take an attachment that belongs
+    to another record.  The state and the verifier change only through the
+    action methods.  A verified file cannot be deleted, and its attachment cannot be deleted or
     overwritten.  Read and write access follows the record rules of the
     worksheet.
     """
@@ -259,6 +261,7 @@ Solution: Use the existing file
                 attachment = self.env["ir.attachment"].browse(vals["attachment_id"])
                 if not system:
                     attachment.check("read")
+                    self._check_attachment_free(attachment, vals)
                 if not vals.get("name"):
                     vals["name"] = attachment.sudo().name
                 self._link_orphan_attachment(attachment, vals)
@@ -280,10 +283,14 @@ Solution: Use the existing file
         self.check_access_rights("write")
         self.check_access_rule("write")
         self._check_direct_write(vals)
+        self._check_change_access()
         if "attachment_id" in vals and vals["attachment_id"]:
             attachment = self.env["ir.attachment"].browse(vals["attachment_id"])
             attachment.check("read")
             for record in self:
+                record._check_attachment_free(
+                    attachment, {"worksheet_id": record.worksheet_id.id}
+                )
                 self._link_orphan_attachment(
                     attachment, {"worksheet_id": record.worksheet_id.id}
                 )
@@ -572,6 +579,73 @@ Solution: Ask a user of the engagement who may upload files
                 )
             self._check_worksheet_open(context)
 
+    def _get_target_worksheet_id(self, vals):
+        """Return the worksheet a file is being saved on.
+
+        :param dict vals: values naming the worksheet or the line
+        :return: id of the worksheet, ``False`` when no line is named
+        :rtype: int
+        """
+        worksheet_id = vals.get("worksheet_id")
+        for name in _LINE_FIELDS:
+            line_id = vals.get(name) or self.env.context.get("default_%s" % name)
+            if not worksheet_id and line_id:
+                model = self._fields[name].comodel_name
+                worksheet_id = self.env[model].sudo().browse(line_id).worksheet_id.id
+        return worksheet_id or False
+
+    def _check_attachment_free(self, attachment, vals):
+        """Refuse an attachment that belongs to another record.
+
+        An attachment without record is accepted, as is one already linked to
+        the same worksheet, so several lines of a worksheet may share it.
+
+        :param attachment: ``ir.attachment`` record
+        :param dict vals: values naming the worksheet or the line
+        :raises UserError: if the attachment belongs to another record
+        """
+        data = attachment.sudo()
+        if not data.res_field:
+            if not data.res_id:
+                return
+            if (
+                data.res_model == "general_audit_ws_f5a3cee"
+                and data.res_id == self._get_target_worksheet_id(vals)
+            ):
+                return
+        self._raise_user_error(
+            _("Add a file to a Data Collection line"),
+            _("The attachment already belongs to another record"),
+            _("Upload the file again"),
+        )
+
+    def _check_change_access(self):
+        """Allow changes of a file to its uploader and to verifiers.
+
+        The superuser is not restricted.
+
+        :raises AccessError: if the user neither uploaded a file nor is a
+            validator or reviewer of its worksheet
+        """
+        if self.env.su:
+            return
+        for record in self:
+            if record.sudo().create_uid == self.env.user:
+                continue
+            if not record._is_verifier(self.env.user):
+                raise AccessError(
+                    _(
+                        """
+Context: Change a file of a Data Collection line
+Database ID: %s
+Problem: You did not upload this file and are neither a validator nor a \
+reviewer of this worksheet
+Solution: Ask the uploader, a validator or the reviewer of the engagement
+"""
+                    )
+                    % (record.id,)
+                )
+
     def _link_orphan_attachment(self, attachment, vals):
         """Bind an attachment without record to the worksheet of the line.
 
@@ -584,12 +658,7 @@ Solution: Ask a user of the engagement who may upload files
         orphan = attachment.sudo()
         if orphan.res_id or orphan.res_field:
             return
-        worksheet_id = vals.get("worksheet_id")
-        for name in _LINE_FIELDS:
-            line_id = vals.get(name) or self.env.context.get("default_%s" % name)
-            if not worksheet_id and line_id:
-                model = self._fields[name].comodel_name
-                worksheet_id = self.env[model].sudo().browse(line_id).worksheet_id.id
+        worksheet_id = self._get_target_worksheet_id(vals)
         if worksheet_id:
             orphan.write(
                 {"res_model": "general_audit_ws_f5a3cee", "res_id": worksheet_id}

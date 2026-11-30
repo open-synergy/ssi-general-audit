@@ -9,6 +9,8 @@ from odoo.exceptions import UserError
 _CONTENT_KEYS = {"datas", "raw", "db_datas"}
 # Writing any of these keys on a locked attachment is refused.
 _LOCKED_KEYS = _CONTENT_KEYS | {"res_model", "res_id"}
+# Writing any of these keys changes a draft file in the eyes of its readers.
+_DRAFT_OWNER_KEYS = _LOCKED_KEYS | {"name"}
 
 
 class IrAttachment(models.Model):
@@ -23,17 +25,21 @@ class IrAttachment(models.Model):
     ]
 
     def write(self, vals):
-        """Protect locked files and keep the item checksum up to date.
+        """Protect files and keep the item checksum up to date.
 
         :param dict vals: values to write
         :return: result of the parent ``write``
         :rtype: bool
         :raises UserError: if a locked attachment would be overwritten
+        :raises AccessError: if the attachment of a draft file is changed by
+            someone who may not change that file
         """
         keys = set(vals)
         if keys & _LOCKED_KEYS:
             self._check_permanent_file_lock()
             self._check_line_file_lock()
+        if keys & _DRAFT_OWNER_KEYS:
+            self._check_draft_file_access()
         result = super().write(vals)
         if keys & _CONTENT_KEYS:
             self._sync_permanent_file_checksum()
@@ -105,6 +111,23 @@ Solution: Cancel the verification of the file first
                 % (item.attachment_id.id, item.name)
             )
             raise UserError(error_message)
+
+    def _check_draft_file_access(self):
+        """Allow changes on attachments of draft files to their owners.
+
+        A draft Permanent File document and a draft file of a line may only be
+        changed by the uploader, a validator or a reviewer.
+
+        :raises AccessError: if the user may not change one of those files
+        """
+        if not self or self.env.su:
+            return
+        domain = [("attachment_id", "in", self.ids), ("state", "=", "draft")]
+        for model in (
+            "client_permanent_file.item",
+            "general_audit_ws_f5a3cee.line_file",
+        ):
+            self.env[model].sudo().search(domain).sudo(False)._check_change_access()
 
     def _sync_permanent_file_checksum(self):
         """Copy the new checksum to the Permanent File items of the files."""

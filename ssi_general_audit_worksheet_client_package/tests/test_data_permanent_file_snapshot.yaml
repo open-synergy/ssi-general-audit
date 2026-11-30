@@ -367,15 +367,6 @@ scenarios:
           reason: Ended
           date_end: 2025-01-31
         method: action_submit
-      - step: Void after confirm
-        action: wizard
-        model: client_permanent_file_item_action
-        target: item_a
-        values:
-          item_id: "REC: item_a.id"
-          action: void
-          reason: Wrong
-        method: action_submit
       - step: Archive does not change
         action: assert
         target: line_25
@@ -403,6 +394,15 @@ scenarios:
           state:
             type: value
             expected: done
+      - step: Void after Approve
+        action: wizard
+        model: client_permanent_file_item_action
+        target: item_a
+        values:
+          item_id: "REC: item_a.id"
+          action: void
+          reason: Wrong
+        method: action_submit
       - step: Done keeps the archive
         action: assert
         target: line_25
