@@ -159,7 +159,7 @@ addon | version | maintainers | summary
 [ssi_general_audit_worksheet_audit_procedure_vouching](ssi_general_audit_worksheet_audit_procedure_vouching/) | 14.0.1.4.2 |  | General Audit Worksheet - Vouching Audit Procedure
 [ssi_general_audit_worksheet_audit_result](ssi_general_audit_worksheet_audit_result/) | 14.0.1.2.0 |  | General Audit Worksheet - Audit Result
 [ssi_general_audit_worksheet_audit_working_plan](ssi_general_audit_worksheet_audit_working_plan/) | 14.0.1.5.1 |  | General Audit Worksheet - Audit Working Plan
-[ssi_general_audit_worksheet_client_package](ssi_general_audit_worksheet_client_package/) | 14.0.1.11.0 |  | General Audit Worksheet - Client Assistance Package
+[ssi_general_audit_worksheet_client_package](ssi_general_audit_worksheet_client_package/) | 14.0.1.12.0 |  | General Audit Worksheet - Client Assistance Package
 [ssi_general_audit_worksheet_control_risk](ssi_general_audit_worksheet_control_risk/) | 14.0.2.8.3 |  | General Audit Worksheet - Control Risk
 [ssi_general_audit_worksheet_draft_reporting](ssi_general_audit_worksheet_draft_reporting/) | 14.0.1.9.1 |  | General Audit Worksheet - Draft Reporting
 [ssi_general_audit_worksheet_engagement_letter_checklist](ssi_general_audit_worksheet_engagement_letter_checklist/) | 14.0.1.2.1 |  | General Audit Worksheet - Engagement Letter Checklist
@@ -171,7 +171,7 @@ addon | version | maintainers | summary
 [ssi_general_audit_worksheet_inherent_risk](ssi_general_audit_worksheet_inherent_risk/) | 14.0.2.3.6 |  | General Audit Worksheet - Inherent Risk
 [ssi_general_audit_worksheet_lead_schedule](ssi_general_audit_worksheet_lead_schedule/) | 14.0.1.7.2 |  | General Audit Worksheet - Lead Schedule
 [ssi_general_audit_worksheet_physical_check](ssi_general_audit_worksheet_physical_check/) | 14.0.1.2.1 |  | General Audit Worksheet - Inspection
-[ssi_general_audit_worksheet_planning_memorandum](ssi_general_audit_worksheet_planning_memorandum/) | 14.0.1.11.0 |  | General Audit Worksheet - Planning Memorandum
+[ssi_general_audit_worksheet_planning_memorandum](ssi_general_audit_worksheet_planning_memorandum/) | 14.0.1.12.0 |  | General Audit Worksheet - Planning Memorandum
 [ssi_general_audit_worksheet_population](ssi_general_audit_worksheet_population/) | 14.0.1.3.0 |  | General Audit Worksheet - Population
 [ssi_general_audit_worksheet_preliminary_analytic_procedure](ssi_general_audit_worksheet_preliminary_analytic_procedure/) | 14.0.1.2.0 |  | General Audit Worksheet - Preliminary Analytic Procedure
 [ssi_general_audit_worksheet_preliminary_materiality](ssi_general_audit_worksheet_preliminary_materiality/) | 14.0.1.4.1 |  | General Audit Worksheet - Preliminary Materiality
