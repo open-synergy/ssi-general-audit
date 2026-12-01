@@ -57,8 +57,8 @@ def migrate(env, version):
     a verification date; Permanent File lines with a verified file are marked
     so that their date follows the repository from now on.
 
-    It runs after the scripts of the earlier versions, so the lines they
-    moved or created are included.
+    It runs after the other scripts, so the lines they moved or created are
+    included.
 
     :param env: the migration environment
     :param str version: version being migrated to (unused)

@@ -18,8 +18,8 @@ MODULE = "ssi_general_audit_worksheet_client_package"
 
 
 @tagged("post_install", "-at_install")
-class TestMigration140114(YamlTransactionCase):
-    """Move of the Permanent File attachments by migration 14.0.1.14.0."""
+class TestMigration140112Permanent(YamlTransactionCase):
+    """Move of the Permanent File attachments by migration 14.0.1.12.0."""
 
     def setUp(self):
         """Build Permanent File lines in the layout before the repository.
@@ -144,10 +144,12 @@ class TestMigration140114(YamlTransactionCase):
         path = os.path.join(
             get_module_path(MODULE),
             "migrations",
-            "14.0.1.14.0",
-            "%s-migrate.py" % stage,
+            "14.0.1.12.0",
+            "%s-10-permanent-%s.py" % (stage, {"pre": "lines", "post": "files"}[stage]),
         )
-        spec = importlib.util.spec_from_file_location("%s_migrate_1_14_0" % stage, path)
+        spec = importlib.util.spec_from_file_location(
+            "%s_migrate_permanent" % stage, path
+        )
         script = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(script)
         self.env["base"].flush()

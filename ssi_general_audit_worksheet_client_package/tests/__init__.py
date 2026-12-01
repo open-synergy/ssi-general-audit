@@ -7,8 +7,8 @@ from . import test_ws_f5a3cee
 from . import test_data_collection
 from . import test_migration_14_0_1_7_0
 from . import test_migration_14_0_1_9_0
-from . import test_migration_14_0_1_14_0
-from . import test_migration_14_0_1_15_0
+from . import test_migration_14_0_1_12_0_line_file
+from . import test_migration_14_0_1_12_0_permanent
 from . import test_line_file
 from . import test_line_date
 from . import test_line_rules

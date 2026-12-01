@@ -17,8 +17,8 @@ MODULE = "ssi_general_audit_worksheet_client_package"
 
 
 @tagged("post_install", "-at_install")
-class TestMigration140115(YamlTransactionCase):
-    """Creation of the line files by migration 14.0.1.15.0."""
+class TestMigration140112LineFile(YamlTransactionCase):
+    """Creation of the line files by migration 14.0.1.12.0."""
 
     def setUp(self):
         """Create lines of the three kinds and rebuild the old data.
@@ -113,10 +113,10 @@ class TestMigration140115(YamlTransactionCase):
         path = os.path.join(
             get_module_path(MODULE),
             "migrations",
-            "14.0.1.15.0",
-            "post-migrate.py",
+            "14.0.1.12.0",
+            "post-20-line-files.py",
         )
-        spec = importlib.util.spec_from_file_location("post_migrate_1_15_0", path)
+        spec = importlib.util.spec_from_file_location("post_migrate_line_files", path)
         script = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(script)
         return script
@@ -129,8 +129,8 @@ class TestMigration140115(YamlTransactionCase):
         its file, which a YAML scenario cannot do.
         """
         script = self._load_script()
-        script.migrate(self.env.cr, "14.0.1.14.0")
-        script.migrate(self.env.cr, "14.0.1.14.0")
+        script.migrate(self.env.cr, "14.0.1.11.0")
+        script.migrate(self.env.cr, "14.0.1.11.0")
         self.env["base"].invalidate_cache()
 
         expected = {
@@ -228,8 +228,8 @@ class TestMigration140115(YamlTransactionCase):
         self.env["base"].invalidate_cache()
 
         script = self._load_script()
-        script.migrate(self.env.cr, "14.0.1.14.0")
-        script.migrate(self.env.cr, "14.0.1.14.0")
+        script.migrate(self.env.cr, "14.0.1.11.0")
+        script.migrate(self.env.cr, "14.0.1.11.0")
         self.env["base"].invalidate_cache()
 
         self.assertEqual(empty.date, date(2026, 5, 20))
