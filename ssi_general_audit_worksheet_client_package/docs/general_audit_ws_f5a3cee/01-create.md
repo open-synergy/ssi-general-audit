@@ -9,8 +9,8 @@
 ## Pre-Condition
 
 - **Data:** A `general_audit` record exists and is in status **Open**.
-- **Data:** No `general_audit_ws_f5a3cee` worksheet exists yet for that General Audit
-  (only one worksheet of this kind is allowed per General Audit).
+- **Data:** No Data Collection (`general_audit_ws_f5a3cee`) exists yet for that General
+  Audit (only one Data Collection is allowed per General Audit).
 - **Access:** User is in group _Data Collection (f5a3cee) — User_ or higher.
 
 ## Flow
@@ -21,7 +21,7 @@
    Package** with its entries below it.
 2. Click the **Create** button. _(16.0 and later: "New")_
 3. Fill in the required field:
-   - **General Audit**: select the open `general_audit` engagement this worksheet
+   - **General Audit**: select the open `general_audit` engagement this Data Collection
      belongs to.
 4. **Accountant**, **Partner**, and **Title** are automatically filled from the selected
    **General Audit**.

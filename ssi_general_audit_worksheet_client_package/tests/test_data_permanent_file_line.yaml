@@ -1,0 +1,1550 @@
+# Copyright 2026 OpenSynergy Indonesia
+# Copyright 2026 PT. Simetri Sinergi Indonesia
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
+options:
+  auto_refresh: true
+setup:
+  steps:
+    - step: Get config parameter model
+      action: search
+      model: ir.config_parameter
+      domain: []
+      save_as: config_parameter
+      limit: 1
+    - step: Allow enough CPA licenses
+      action: call
+      target: config_parameter
+      method: set_param
+      args:
+        - ssi_general_audit.max_number_of_cpa_license
+        - "100"
+    - step: Create client
+      action: create
+      model: res.partner
+      save_as: client
+      values:
+        name: PF756 Client
+        is_company: true
+    - step: Create accountant
+      action: create
+      model: res.partner
+      save_as: accountant
+      values:
+        name: PF756 Accountant
+    - step: Get CPA category
+      action: ref
+      save_as: cpa_category
+      xml_id: ssi_partner_identification_cpa_license.partner_identification_accountant_cpa_license
+    - step: Grant CPA license
+      action: create
+      model: res.partner.id_number
+      as_user: base.user_admin
+      values:
+        partner_id: "REC: accountant.id"
+        category_id: "REC: cpa_category.id"
+        name: CPA-PF756
+    - step: Create account type set
+      action: create
+      model: client_account_type_set
+      save_as: account_type_set
+      as_user: base.user_admin
+      values:
+        name: PF756 Set
+        code: /
+    - step: Create standard
+      action: create
+      model: accountant.financial_accounting_standard
+      save_as: standard
+      as_user: base.user_admin
+      values:
+        name: PF756 Standard
+        code: /
+    - step: Get worksheet type
+      action: ref
+      save_as: ws_type
+      xml_id: ssi_general_audit_worksheet_client_package.worksheet_type_f5a3cee
+    - step: Create conclusion
+      action: create
+      model: general_audit_worksheet_conclusion
+      save_as: conclusion
+      as_user: base.user_admin
+      values:
+        name: PF756 complete
+        code: /
+        type_id: "REC: ws_type.id"
+    - step: Get category
+      action: ref
+      save_as: category
+      xml_id: ssi_general_audit_worksheet_client_package.general_audit_data_collection_category_1_ffbc1f1d
+    - step: Create master item
+      action: create
+      model: general_audit_data_collection
+      save_as: master
+      values:
+        name: PF756 master
+        code: /
+        type: permanent_file
+        category_id: "REC: category.id"
+    - step: Create audit 25
+      action: create
+      model: general_audit
+      save_as: audit_25
+      as_user: base.user_admin
+      values:
+        title: PF756 Audit 25
+        partner_id: "REC: client.id"
+        accountant_id: "REC: accountant.id"
+        account_type_set_id: "REC: account_type_set.id"
+        financial_accounting_standard_id: "REC: standard.id"
+        date_start: 2025-01-01
+        date_end: 2025-12-31
+        need_interim: false
+        need_previous: false
+        num_of_consecutive_audit_firm: 1
+        num_of_consecutive_audit_accountant: 1
+    - step: Open audit 25
+      action: call
+      target: audit_25
+      method: action_open
+      as_user: base.user_admin
+    - step: Audit 25 is open
+      action: assert
+      target: audit_25
+      refresh: true
+      asserts:
+        state:
+          type: value
+          expected: open
+    - step: Create worksheet 25
+      action: create
+      model: general_audit_ws_f5a3cee
+      save_as: ws_25
+      as_user: base.user_admin
+      values:
+        general_audit_id: "REC: audit_25.id"
+        type_id: "REC: ws_type.id"
+    - step: Worksheet 25 is draft
+      action: assert
+      target: ws_25
+      refresh: true
+      asserts:
+        state:
+          type: value
+          expected: draft
+    - step: Open worksheet 25
+      action: call
+      target: ws_25
+      method: action_open
+      as_user: base.user_admin
+      context:
+        bypass_policy_check: true
+    - step: Worksheet 25 is open
+      action: assert
+      target: ws_25
+      refresh: true
+      asserts:
+        state:
+          type: value
+          expected: open
+    - step: Create repository line 25
+      action: create
+      model: general_audit_ws_f5a3cee.permanent
+      save_as: line_25
+      as_user: base.user_admin
+      values:
+        worksheet_id: "REC: ws_25.id"
+        data_collection_id: "REC: master.id"
+        description: PF756 line
+scenarios:
+  - name: Repository line - upload, verify and reuse next period
+    steps:
+      - step: New client shows nothing
+        action: assert
+        target: line_25
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records: []
+          complete_ok:
+            type: value
+            expected: false
+      - step: Create file a
+        action: create
+        model: ir.attachment
+        save_as: att_a
+        as_user: base.user_admin
+        values:
+          name: pf756_a.txt
+          datas: UEY3NTYtYQ==
+      - step: Upload file a from line_25
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_a.id"
+        method: action_submit
+      - step: Find repository file a
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: item_a
+        expect_count: 1
+      - step: Upload makes a draft valid from the audit start
+        action: assert
+        target: item_a
+        asserts:
+          state:
+            type: value
+            expected: draft
+          date_start:
+            type: value
+            expected: 2025-01-01
+      - step: No attachment on the line
+        action: assert
+        target: line_25
+        asserts:
+          attachment_ids:
+            type: m2m
+            check: exact
+            expected_records: []
+      - step: Draft is shown but not completed
+        action: assert
+        target: line_25
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: item_a"
+          complete_ok:
+            type: value
+            expected: false
+      - step: Verify the file
+        action: call
+        target: item_a
+        method: action_verify
+      - step: Verified file completes the line
+        action: assert
+        target: line_25
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: item_a"
+          complete_ok:
+            type: value
+            expected: true
+      - step: Create audit 26
+        action: create
+        model: general_audit
+        save_as: audit_26
+        as_user: base.user_admin
+        values:
+          title: PF756 Audit 26
+          partner_id: "REC: client.id"
+          accountant_id: "REC: accountant.id"
+          account_type_set_id: "REC: account_type_set.id"
+          financial_accounting_standard_id: "REC: standard.id"
+          date_start: 2026-01-01
+          date_end: 2026-12-31
+          need_interim: false
+          need_previous: false
+          num_of_consecutive_audit_firm: 1
+          num_of_consecutive_audit_accountant: 1
+      - step: Open audit 26
+        action: call
+        target: audit_26
+        method: action_open
+        as_user: base.user_admin
+      - step: Audit 26 is open
+        action: assert
+        target: audit_26
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: open
+      - step: Create worksheet 26
+        action: create
+        model: general_audit_ws_f5a3cee
+        save_as: ws_26
+        as_user: base.user_admin
+        values:
+          general_audit_id: "REC: audit_26.id"
+          type_id: "REC: ws_type.id"
+      - step: Worksheet 26 is draft
+        action: assert
+        target: ws_26
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: draft
+      - step: Open worksheet 26
+        action: call
+        target: ws_26
+        method: action_open
+        as_user: base.user_admin
+        context:
+          bypass_policy_check: true
+      - step: Worksheet 26 is open
+        action: assert
+        target: ws_26
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: open
+      - step: Create repository line 26
+        action: create
+        model: general_audit_ws_f5a3cee.permanent
+        save_as: line_26
+        as_user: base.user_admin
+        values:
+          worksheet_id: "REC: ws_26.id"
+          data_collection_id: "REC: master.id"
+          description: PF756 line
+      - step: Next period shows the same file
+        action: assert
+        target: line_26
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: item_a"
+          complete_ok:
+            type: value
+            expected: true
+      - step: No new attachment record
+        action: search
+        model: ir.attachment
+        domain:
+          - - name
+            - "="
+            - pf756_a.txt
+        save_as: found_att
+        expect_count: 1
+      - step: Delete the line that uploaded the file
+        action: unlink
+        target: line_25
+        as_user: base.user_admin
+      - step: The repository keeps the file
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - id
+            - "="
+            - "REC: item_a.id"
+        save_as: found_item
+        expect_count: 1
+  - name: Repository line - upload with a chosen Valid From
+    steps:
+      - step: Create file default
+        action: create
+        model: ir.attachment
+        save_as: att_default
+        as_user: base.user_admin
+        values:
+          name: pf756_default.txt
+          datas: UEY3NTYtZGVm
+      - step: Upload file default
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_default.id"
+        method: action_submit
+      - step: Find repository file default
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - attachment_id
+            - "="
+            - "REC: att_default.id"
+        save_as: item_default
+        expect_count: 1
+      - step: Assert Valid From of file default
+        action: assert
+        target: item_default
+        asserts:
+          date_start:
+            type: value
+            expected: 2025-01-01
+      - step: Create file early
+        action: create
+        model: ir.attachment
+        save_as: att_early
+        as_user: base.user_admin
+        values:
+          name: pf756_early.txt
+          datas: UEY3NTYtZWFybHk=
+      - step: Upload file early
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_early.id"
+          date_start: 2024-03-01
+        method: action_submit
+      - step: Find repository file early
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - attachment_id
+            - "="
+            - "REC: att_early.id"
+        save_as: item_early
+        expect_count: 1
+      - step: Assert Valid From of file early
+        action: assert
+        target: item_early
+        asserts:
+          date_start:
+            type: value
+            expected: 2024-03-01
+      - step: Create file last
+        action: create
+        model: ir.attachment
+        save_as: att_last
+        as_user: base.user_admin
+        values:
+          name: pf756_last.txt
+          datas: UEY3NTYtbGFzdA==
+      - step: Upload file last
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_last.id"
+          date_start: 2025-12-31
+        method: action_submit
+      - step: Find repository file last
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - attachment_id
+            - "="
+            - "REC: att_last.id"
+        save_as: item_last
+        expect_count: 1
+      - step: Assert Valid From of file last
+        action: assert
+        target: item_last
+        asserts:
+          date_start:
+            type: value
+            expected: 2025-12-31
+      - step: Create file late
+        action: create
+        model: ir.attachment
+        save_as: att_late
+        as_user: base.user_admin
+        values:
+          name: pf756_late.txt
+          datas: UEY3NTYtbGF0ZQ==
+      - step: Valid From after the period is refused
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_late.id"
+          date_start: 2026-01-01
+        method: action_submit
+        expect_error:
+          type: UserError
+          message_contains: after the end of the audit period
+      - step: The refused file is not added
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - attachment_id
+            - "="
+            - "REC: att_late.id"
+        save_as: refused
+        expect_count: 0
+      - step: Create file copy
+        action: create
+        model: ir.attachment
+        save_as: att_copy
+        as_user: base.user_admin
+        values:
+          name: pf756_copy.txt
+          datas: UEY3NTYtZGVm
+      - step: The same content over an overlapping period is refused
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_copy.id"
+          date_start: 2024-01-01
+        method: action_submit
+        expect_error:
+          type: ValidationError
+          message_contains: already applies over this period
+  - name: Repository line - retire, replace and void
+    steps:
+      - step: Create file a
+        action: create
+        model: ir.attachment
+        save_as: att_a
+        as_user: base.user_admin
+        values:
+          name: pf756_a.txt
+          datas: UEY3NTYtYQ==
+      - step: Upload file a from line_25
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_a.id"
+        method: action_submit
+      - step: Find repository file a
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: item_a
+        expect_count: 1
+      - step: Verify file a
+        action: call
+        target: item_a
+        method: action_verify
+      - step: Download the file
+        action: call
+        target: item_a
+        method: action_download
+      - step: Open the retire wizard
+        action: call
+        target: item_a
+        method: action_open_retire_wizard
+      - step: Open the replace wizard
+        action: call
+        target: item_a
+        method: action_open_replace_wizard
+      - step: Open the void wizard
+        action: call
+        target: item_a
+        method: action_open_void_wizard
+      - step: Create audit 26
+        action: create
+        model: general_audit
+        save_as: audit_26
+        as_user: base.user_admin
+        values:
+          title: PF756 Audit 26
+          partner_id: "REC: client.id"
+          accountant_id: "REC: accountant.id"
+          account_type_set_id: "REC: account_type_set.id"
+          financial_accounting_standard_id: "REC: standard.id"
+          date_start: 2026-01-01
+          date_end: 2026-12-31
+          need_interim: false
+          need_previous: false
+          num_of_consecutive_audit_firm: 1
+          num_of_consecutive_audit_accountant: 1
+      - step: Open audit 26
+        action: call
+        target: audit_26
+        method: action_open
+        as_user: base.user_admin
+      - step: Audit 26 is open
+        action: assert
+        target: audit_26
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: open
+      - step: Create worksheet 26
+        action: create
+        model: general_audit_ws_f5a3cee
+        save_as: ws_26
+        as_user: base.user_admin
+        values:
+          general_audit_id: "REC: audit_26.id"
+          type_id: "REC: ws_type.id"
+      - step: Worksheet 26 is draft
+        action: assert
+        target: ws_26
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: draft
+      - step: Open worksheet 26
+        action: call
+        target: ws_26
+        method: action_open
+        as_user: base.user_admin
+        context:
+          bypass_policy_check: true
+      - step: Worksheet 26 is open
+        action: assert
+        target: ws_26
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: open
+      - step: Create repository line 26
+        action: create
+        model: general_audit_ws_f5a3cee.permanent
+        save_as: line_26
+        as_user: base.user_admin
+        values:
+          worksheet_id: "REC: ws_26.id"
+          data_collection_id: "REC: master.id"
+          description: PF756 line
+      - step: Retire the file in the middle of 2025
+        action: wizard
+        model: client_permanent_file_item_action
+        target: item_a
+        values:
+          item_id: "REC: item_a.id"
+          action: retire
+          reason: No longer applies
+          date_end: 2025-06-30
+        method: action_submit
+      - step: Retired file is hidden afterwards
+        action: assert
+        target: line_26
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records: []
+          complete_ok:
+            type: value
+            expected: false
+      - step: Period crossing the end still shows it
+        action: assert
+        target: line_25
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: item_a"
+          complete_ok:
+            type: value
+            expected: true
+      - step: Delete the later line
+        action: unlink
+        target: line_26
+        as_user: base.user_admin
+      - step: Populate does not revive the file
+        action: call
+        target: ws_26
+        method: action_populate_details
+        as_user: base.user_admin
+      - step: Find the new line
+        action: search
+        model: general_audit_ws_f5a3cee.permanent
+        domain:
+          - - worksheet_id
+            - "="
+            - "REC: ws_26.id"
+          - - data_collection_id
+            - "="
+            - "REC: master.id"
+        save_as: line_26
+        expect_count: 1
+      - step: New line stays empty
+        action: assert
+        target: line_26
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records: []
+          complete_ok:
+            type: value
+            expected: false
+      - step: Cancel the retirement
+        action: call
+        target: item_a
+        method: action_unretire
+      - step: File applies again
+        action: assert
+        target: line_26
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: item_a"
+          complete_ok:
+            type: value
+            expected: true
+      - step: Replace the file in the middle of 2026
+        action: wizard
+        model: client_permanent_file_item_action
+        target: item_a
+        values:
+          item_id: "REC: item_a.id"
+          action: replace
+          datas: UEY3NTYtYg==
+          file_name: pf756_b.txt
+          date_start: 2026-07-01
+        method: action_submit
+      - step: Find the new version
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - replaces_id
+            - "="
+            - "REC: item_a.id"
+        save_as: item_b
+        expect_count: 1
+      - step: Both versions apply to the period
+        action: assert
+        target: line_26
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: item_a"
+              - "REC: item_b"
+          complete_ok:
+            type: value
+            expected: false
+      - step: Verify the new version
+        action: call
+        target: item_b
+        method: action_verify
+        as_user: base.user_admin
+      - step: Completed with both versions
+        action: assert
+        target: line_26
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: item_a"
+              - "REC: item_b"
+          complete_ok:
+            type: value
+            expected: true
+      - step: Void the new version
+        action: wizard
+        model: client_permanent_file_item_action
+        target: item_b
+        values:
+          item_id: "REC: item_b.id"
+          action: void
+          reason: Wrong
+        method: action_submit
+      - step: Void version leaves every running line
+        action: assert
+        target: line_26
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: item_a"
+          complete_ok:
+            type: value
+            expected: true
+      - step: Void the first version
+        action: wizard
+        model: client_permanent_file_item_action
+        target: item_a
+        values:
+          item_id: "REC: item_a.id"
+          action: void
+          reason: Wrong
+        method: action_submit
+      - step: Nothing left in 2026
+        action: assert
+        target: line_26
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records: []
+          complete_ok:
+            type: value
+            expected: false
+      - step: Nothing left in 2025
+        action: assert
+        target: line_25
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records: []
+          complete_ok:
+            type: value
+            expected: false
+  - name: Repository line - validity periods
+    steps:
+      - step: Create file a
+        action: create
+        model: ir.attachment
+        save_as: att_a
+        as_user: base.user_admin
+        values:
+          name: pf756_a.txt
+          datas: UEY3NTYtYQ==
+      - step: Upload file a from line_25
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_a.id"
+        method: action_submit
+      - step: Find repository file a
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: item_a
+        expect_count: 1
+      - step: Verify file a
+        action: call
+        target: item_a
+        method: action_verify
+      - step: Create audit 28
+        action: create
+        model: general_audit
+        save_as: audit_28
+        as_user: base.user_admin
+        values:
+          title: PF756 Audit 28
+          partner_id: "REC: client.id"
+          accountant_id: "REC: accountant.id"
+          account_type_set_id: "REC: account_type_set.id"
+          financial_accounting_standard_id: "REC: standard.id"
+          date_start: 2028-01-01
+          date_end: 2028-12-31
+          need_interim: false
+          need_previous: false
+          num_of_consecutive_audit_firm: 1
+          num_of_consecutive_audit_accountant: 1
+      - step: Open audit 28
+        action: call
+        target: audit_28
+        method: action_open
+        as_user: base.user_admin
+      - step: Audit 28 is open
+        action: assert
+        target: audit_28
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: open
+      - step: Create worksheet 28
+        action: create
+        model: general_audit_ws_f5a3cee
+        save_as: ws_28
+        as_user: base.user_admin
+        values:
+          general_audit_id: "REC: audit_28.id"
+          type_id: "REC: ws_type.id"
+      - step: Worksheet 28 is draft
+        action: assert
+        target: ws_28
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: draft
+      - step: Open worksheet 28
+        action: call
+        target: ws_28
+        method: action_open
+        as_user: base.user_admin
+        context:
+          bypass_policy_check: true
+      - step: Worksheet 28 is open
+        action: assert
+        target: ws_28
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: open
+      - step: Create repository line 28
+        action: create
+        model: general_audit_ws_f5a3cee.permanent
+        save_as: line_28
+        as_user: base.user_admin
+        values:
+          worksheet_id: "REC: ws_28.id"
+          data_collection_id: "REC: master.id"
+          description: PF756 line
+      - step: Create audit 28b
+        action: create
+        model: general_audit
+        save_as: audit_28b
+        as_user: base.user_admin
+        values:
+          title: PF756 Audit 28b
+          partner_id: "REC: client.id"
+          accountant_id: "REC: accountant.id"
+          account_type_set_id: "REC: account_type_set.id"
+          financial_accounting_standard_id: "REC: standard.id"
+          date_start: 2028-01-01
+          date_end: 2028-12-31
+          need_interim: false
+          need_previous: false
+          num_of_consecutive_audit_firm: 1
+          num_of_consecutive_audit_accountant: 1
+      - step: Open audit 28b
+        action: call
+        target: audit_28b
+        method: action_open
+        as_user: base.user_admin
+      - step: Audit 28b is open
+        action: assert
+        target: audit_28b
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: open
+      - step: Create worksheet 28b
+        action: create
+        model: general_audit_ws_f5a3cee
+        save_as: ws_28b
+        as_user: base.user_admin
+        values:
+          general_audit_id: "REC: audit_28b.id"
+          type_id: "REC: ws_type.id"
+      - step: Worksheet 28b is draft
+        action: assert
+        target: ws_28b
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: draft
+      - step: Open worksheet 28b
+        action: call
+        target: ws_28b
+        method: action_open
+        as_user: base.user_admin
+        context:
+          bypass_policy_check: true
+      - step: Worksheet 28b is open
+        action: assert
+        target: ws_28b
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: open
+      - step: Create repository line 28b
+        action: create
+        model: general_audit_ws_f5a3cee.permanent
+        save_as: line_28b
+        as_user: base.user_admin
+        values:
+          worksheet_id: "REC: ws_28b.id"
+          data_collection_id: "REC: master.id"
+          description: PF756 line
+      - step: Create audit 24
+        action: create
+        model: general_audit
+        save_as: audit_24
+        as_user: base.user_admin
+        values:
+          title: PF756 Audit 24
+          partner_id: "REC: client.id"
+          accountant_id: "REC: accountant.id"
+          account_type_set_id: "REC: account_type_set.id"
+          financial_accounting_standard_id: "REC: standard.id"
+          date_start: 2024-01-01
+          date_end: 2024-12-31
+          need_interim: false
+          need_previous: false
+          num_of_consecutive_audit_firm: 1
+          num_of_consecutive_audit_accountant: 1
+      - step: Open audit 24
+        action: call
+        target: audit_24
+        method: action_open
+        as_user: base.user_admin
+      - step: Audit 24 is open
+        action: assert
+        target: audit_24
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: open
+      - step: Create worksheet 24
+        action: create
+        model: general_audit_ws_f5a3cee
+        save_as: ws_24
+        as_user: base.user_admin
+        values:
+          general_audit_id: "REC: audit_24.id"
+          type_id: "REC: ws_type.id"
+      - step: Worksheet 24 is draft
+        action: assert
+        target: ws_24
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: draft
+      - step: Open worksheet 24
+        action: call
+        target: ws_24
+        method: action_open
+        as_user: base.user_admin
+        context:
+          bypass_policy_check: true
+      - step: Worksheet 24 is open
+        action: assert
+        target: ws_24
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: open
+      - step: Create repository line 24
+        action: create
+        model: general_audit_ws_f5a3cee.permanent
+        save_as: line_24
+        as_user: base.user_admin
+        values:
+          worksheet_id: "REC: ws_24.id"
+          data_collection_id: "REC: master.id"
+          description: PF756 line
+      - step: Client skipping years still sees the file
+        action: assert
+        target: line_28
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: item_a"
+          complete_ok:
+            type: value
+            expected: true
+      - step: Second audit of the period sees it too
+        action: assert
+        target: line_28b
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: item_a"
+          complete_ok:
+            type: value
+            expected: true
+      - step: Earlier period does not see it
+        action: assert
+        target: line_24
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records: []
+          complete_ok:
+            type: value
+            expected: false
+      - step: Create file open
+        action: create
+        model: ir.attachment
+        save_as: att_open
+        as_user: base.user_admin
+        values:
+          name: pf756_open.txt
+          datas: UEY3NTYtb3Blbg==
+      - step: Find the repository
+        action: search
+        model: client_permanent_file
+        domain:
+          - - partner_id
+            - "="
+            - "REC: client.id"
+          - - data_collection_id
+            - "="
+            - "REC: master.id"
+        save_as: repo
+        expect_count: 1
+      - step: Create draft file open
+        action: create
+        model: client_permanent_file.item
+        save_as: item_open
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_open.id"
+          date_start: false
+          date_end: 2024-01-01
+      - step: Empty start and end on the first day apply
+        action: assert
+        target: line_24
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: item_open"
+          complete_ok:
+            type: value
+            expected: false
+      - step: Create file edge
+        action: create
+        model: ir.attachment
+        save_as: att_edge
+        as_user: base.user_admin
+        values:
+          name: pf756_edge.txt
+          datas: UEY3NTYtZWRnZQ==
+      - step: Find the repository
+        action: search
+        model: client_permanent_file
+        domain:
+          - - partner_id
+            - "="
+            - "REC: client.id"
+          - - data_collection_id
+            - "="
+            - "REC: master.id"
+        save_as: repo
+        expect_count: 1
+      - step: Create draft file edge
+        action: create
+        model: client_permanent_file.item
+        save_as: item_edge
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_edge.id"
+          date_start: 2024-12-31
+          date_end: 2025-01-01
+      - step: Start on the last day applies
+        action: assert
+        target: line_24
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: item_open"
+              - "REC: item_edge"
+          complete_ok:
+            type: value
+            expected: false
+      - step: End on the first day applies
+        action: assert
+        target: line_25
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: item_a"
+              - "REC: item_edge"
+          complete_ok:
+            type: value
+            expected: false
+      - step: Create audit fiscal
+        action: create
+        model: general_audit
+        save_as: audit_fiscal
+        as_user: base.user_admin
+        values:
+          title: PF756 Audit fiscal
+          partner_id: "REC: client.id"
+          accountant_id: "REC: accountant.id"
+          account_type_set_id: "REC: account_type_set.id"
+          financial_accounting_standard_id: "REC: standard.id"
+          date_start: 2024-04-01
+          date_end: 2025-03-31
+          need_interim: false
+          need_previous: false
+          num_of_consecutive_audit_firm: 1
+          num_of_consecutive_audit_accountant: 1
+      - step: Open audit fiscal
+        action: call
+        target: audit_fiscal
+        method: action_open
+        as_user: base.user_admin
+      - step: Audit fiscal is open
+        action: assert
+        target: audit_fiscal
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: open
+      - step: Create worksheet fiscal
+        action: create
+        model: general_audit_ws_f5a3cee
+        save_as: ws_fiscal
+        as_user: base.user_admin
+        values:
+          general_audit_id: "REC: audit_fiscal.id"
+          type_id: "REC: ws_type.id"
+      - step: Worksheet fiscal is draft
+        action: assert
+        target: ws_fiscal
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: draft
+      - step: Open worksheet fiscal
+        action: call
+        target: ws_fiscal
+        method: action_open
+        as_user: base.user_admin
+        context:
+          bypass_policy_check: true
+      - step: Worksheet fiscal is open
+        action: assert
+        target: ws_fiscal
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: open
+      - step: Create repository line fiscal
+        action: create
+        model: general_audit_ws_f5a3cee.permanent
+        save_as: line_fiscal
+        as_user: base.user_admin
+        values:
+          worksheet_id: "REC: ws_fiscal.id"
+          data_collection_id: "REC: master.id"
+          description: PF756 line
+      - step: Non calendar period overlapping applies
+        action: assert
+        target: line_fiscal
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: item_a"
+              - "REC: item_edge"
+          complete_ok:
+            type: value
+            expected: false
+  - name: Repository line - audit date and client changes
+    steps:
+      - step: Create file a
+        action: create
+        model: ir.attachment
+        save_as: att_a
+        as_user: base.user_admin
+        values:
+          name: pf756_a.txt
+          datas: UEY3NTYtYQ==
+      - step: Upload file a from line_25
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_a.id"
+        method: action_submit
+      - step: Find repository file a
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: item_a
+        expect_count: 1
+      - step: Verify file a
+        action: call
+        target: item_a
+        method: action_verify
+      - step: Move the audit before the file
+        action: write
+        target: audit_25
+        values:
+          date_start: 2024-01-01
+          date_end: 2024-12-31
+      - step: List follows the audit period
+        action: assert
+        target: line_25
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records: []
+          complete_ok:
+            type: value
+            expected: false
+      - step: Move the audit back
+        action: write
+        target: audit_25
+        values:
+          date_start: 2025-01-01
+          date_end: 2025-12-31
+      - step: File applies again
+        action: assert
+        target: line_25
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records:
+              - "REC: item_a"
+          complete_ok:
+            type: value
+            expected: true
+      - step: Create another client
+        action: create
+        model: res.partner
+        save_as: other_client
+        values:
+          name: PF756 Other Client
+          is_company: true
+      - step: Change the client
+        action: write
+        target: audit_25
+        values:
+          partner_id: "REC: other_client.id"
+      - step: List follows the client
+        action: assert
+        target: line_25
+        asserts:
+          item_ids:
+            type: m2m
+            check: exact
+            expected_records: []
+          complete_ok:
+            type: value
+            expected: false
+      - step: Line is linked to the other repository
+        action: search
+        model: general_audit_ws_f5a3cee.permanent
+        domain:
+          - - id
+            - "="
+            - "REC: line_25.id"
+          - - permanent_file_id.partner_id
+            - "="
+            - "REC: other_client.id"
+        save_as: moved
+        expect_count: 1
+  - name: Repository line - direct changes are refused
+    steps:
+      - step: Create file x
+        action: create
+        model: ir.attachment
+        save_as: att_x
+        as_user: base.user_admin
+        values:
+          name: pf756_x.txt
+          datas: UEY3NTYteA==
+      - step: Completed cannot be written
+        action: write
+        target: line_25
+        values:
+          complete_ok: true
+        as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: from the repository
+      - step: Attachments cannot be written
+        action: write
+        target: line_25
+        values:
+          attachment_ids:
+            - - 4
+              - "REC: att_x.id"
+        as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: from the repository
+      - step: Unchanged values are accepted
+        action: write
+        target: line_25
+        values:
+          complete_ok: false
+          attachment_ids:
+            - - 6
+              - 0
+              - []
+        as_user: base.user_admin
+      - step: Create a line without master
+        action: create
+        model: general_audit_ws_f5a3cee.permanent
+        as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: item is required
+        values:
+          worksheet_id: "REC: ws_25.id"
+          description: Manual
+      - step: Master item cannot be emptied
+        action: write
+        target: line_25
+        values:
+          data_collection_id: false
+        as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: item is required
+      - step: Create a Current File master item
+        action: create
+        model: general_audit_data_collection
+        save_as: current_master
+        as_user: base.user_admin
+        values:
+          name: PF756 current master
+          code: /
+          type: current_file
+          category_id: "REC: category.id"
+      - step: Create a line with a Current File item
+        action: create
+        model: general_audit_ws_f5a3cee.permanent
+        as_user: base.user_admin
+        expect_error:
+          type: ValidationError
+          message_contains: not of type Permanent File
+        values:
+          worksheet_id: "REC: ws_25.id"
+          data_collection_id: "REC: current_master.id"
+          description: Wrong type
+      - step: Line cannot take a Current File item
+        action: write
+        target: line_25
+        values:
+          data_collection_id: "REC: current_master.id"
+        as_user: base.user_admin
+        expect_error:
+          type: ValidationError
+          message_contains: not of type Permanent File
+      - step: Create another Permanent File master item
+        action: create
+        model: general_audit_data_collection
+        save_as: other_master
+        as_user: base.user_admin
+        values:
+          name: PF756 other master
+          code: /
+          type: permanent_file
+          category_id: "REC: category.id"
+      - step: Create a completed line
+        action: create
+        model: general_audit_ws_f5a3cee.permanent
+        as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: from the repository
+        values:
+          worksheet_id: "REC: ws_25.id"
+          data_collection_id: "REC: other_master.id"
+          description: Completed by hand
+          complete_ok: true
+      - step: Create a line with attachments
+        action: create
+        model: general_audit_ws_f5a3cee.permanent
+        as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: from the repository
+        values:
+          worksheet_id: "REC: ws_25.id"
+          data_collection_id: "REC: other_master.id"
+          description: Attached by hand
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_x.id"
+      - step: Set the date of a line without file
+        action: write
+        target: line_25
+        as_user: base.user_admin
+        values:
+          date: 2025-01-15
+      - step: Create file for the date lock
+        action: create
+        model: ir.attachment
+        save_as: att_date
+        as_user: base.user_admin
+        values:
+          name: pf756_date.txt
+          datas: UEY3NTYtZGF0ZQ==
+      - step: Upload the file from line_25
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_date.id"
+        method: action_submit
+      - step: Draft upload keeps the date
+        action: assert
+        target: line_25
+        refresh: true
+        asserts:
+          date:
+            type: value
+            expected: 2025-01-15
+          has_file:
+            type: value
+            expected: true
+      - step: Change the date of a line with a file
+        action: write
+        target: line_25
+        as_user: base.user_admin
+        values:
+          date: 2025-02-20
+        expect_error:
+          type: UserError
+          message_contains: follows their verification

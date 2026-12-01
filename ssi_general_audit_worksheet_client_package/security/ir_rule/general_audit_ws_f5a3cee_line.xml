@@ -1,0 +1,592 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 OpenSynergy Indonesia
+     Copyright 2026 PT. Simetri Sinergi Indonesia
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html). -->
+<!-- The lines follow the record rules of their worksheet: the audit team
+     and the operating unit only read them. -->
+<odoo>
+    <record id="general_audit_ws_f5a3cee_detail_internal_user_rule" model="ir.rule">
+        <field name="name">Data Collection (f5a3cee) Detail - Internal Users</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_detail" />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field name="domain_force">[
+        '|', '|', '|',
+        ('worksheet_id.user_id', '=', user.id),
+        ('worksheet_id.reviewer_id', '=', user.id),
+        ('worksheet_id.general_audit_id.user_id', '=', user.id),
+        ('worksheet_id.general_audit_id.reviewer_id', '=', user.id),
+    ]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record
+        id="general_audit_ws_f5a3cee_detail_internal_user_team_rule"
+        model="ir.rule"
+    >
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Detail - Internal Users - Audit Team</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_detail" />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field
+            name="domain_force"
+        >[('worksheet_id.general_audit_id.team_allocation_user_ids', 'in', [user.id])]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="0" />
+        <field name="perm_create" eval="0" />
+        <field name="perm_unlink" eval="0" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_detail_company_rule" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Detail - Responsible to company data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_detail" />
+        <field
+            name="groups"
+            eval="[(4, ref('general_audit_ws_f5a3cee_company_group'))]"
+        />
+        <field
+            name="domain_force"
+        >[('worksheet_id.company_id', '=', user.company_id.id)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_detail_companies_rule" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Detail - Responsible to company and all child companies data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_detail" />
+        <field
+            name="groups"
+            eval="[(4, ref('general_audit_ws_f5a3cee_company_child_group'))]"
+        />
+        <field
+            name="domain_force"
+        >[('worksheet_id.company_id', 'in', user.company_ids.ids)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_detail_all_rule" model="ir.rule">
+        <field name="name">Data Collection (f5a3cee) Detail - All</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_detail" />
+        <field name="groups" eval="[(4, ref('general_audit_ws_f5a3cee_all_group'))]" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_detail_ou_role" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Detail - Responsible to operating unit data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_detail" />
+        <field name="groups" eval="[(4, ref('general_audit_ws_f5a3cee_ou_group'))]" />
+        <field
+            name="domain_force"
+        >[('worksheet_id.operating_unit_id', 'in', [g.id for g in user.operating_unit_ids])]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="0" />
+        <field name="perm_create" eval="0" />
+        <field name="perm_unlink" eval="0" />
+    </record>
+    <record
+        id="general_audit_ws_f5a3cee_detail_line_internal_user_rule"
+        model="ir.rule"
+    >
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Detail Line - Internal Users</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_detail_line" />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field name="domain_force">[
+        '|', '|', '|',
+        ('detail_id.worksheet_id.user_id', '=', user.id),
+        ('detail_id.worksheet_id.reviewer_id', '=', user.id),
+        ('detail_id.worksheet_id.general_audit_id.user_id', '=', user.id),
+        ('detail_id.worksheet_id.general_audit_id.reviewer_id', '=', user.id),
+    ]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record
+        id="general_audit_ws_f5a3cee_detail_line_internal_user_team_rule"
+        model="ir.rule"
+    >
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Detail Line - Internal Users - Audit Team</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_detail_line" />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field
+            name="domain_force"
+        >[('detail_id.worksheet_id.general_audit_id.team_allocation_user_ids', 'in', [user.id])]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="0" />
+        <field name="perm_create" eval="0" />
+        <field name="perm_unlink" eval="0" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_detail_line_company_rule" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Detail Line - Responsible to company data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_detail_line" />
+        <field
+            name="groups"
+            eval="[(4, ref('general_audit_ws_f5a3cee_company_group'))]"
+        />
+        <field
+            name="domain_force"
+        >[('detail_id.worksheet_id.company_id', '=', user.company_id.id)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_detail_line_companies_rule" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Detail Line - Responsible to company and all child companies data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_detail_line" />
+        <field
+            name="groups"
+            eval="[(4, ref('general_audit_ws_f5a3cee_company_child_group'))]"
+        />
+        <field
+            name="domain_force"
+        >[('detail_id.worksheet_id.company_id', 'in', user.company_ids.ids)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_detail_line_all_rule" model="ir.rule">
+        <field name="name">Data Collection (f5a3cee) Detail Line - All</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_detail_line" />
+        <field name="groups" eval="[(4, ref('general_audit_ws_f5a3cee_all_group'))]" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_detail_line_ou_role" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Detail Line - Responsible to operating unit data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_detail_line" />
+        <field name="groups" eval="[(4, ref('general_audit_ws_f5a3cee_ou_group'))]" />
+        <field
+            name="domain_force"
+        >[('detail_id.worksheet_id.operating_unit_id', 'in', [g.id for g in user.operating_unit_ids])]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="0" />
+        <field name="perm_create" eval="0" />
+        <field name="perm_unlink" eval="0" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_primary_internal_user_rule" model="ir.rule">
+        <field name="name">Data Collection (f5a3cee) Primary - Internal Users</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_primary" />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field name="domain_force">[
+        '|', '|', '|',
+        ('worksheet_id.user_id', '=', user.id),
+        ('worksheet_id.reviewer_id', '=', user.id),
+        ('worksheet_id.general_audit_id.user_id', '=', user.id),
+        ('worksheet_id.general_audit_id.reviewer_id', '=', user.id),
+    ]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record
+        id="general_audit_ws_f5a3cee_primary_internal_user_team_rule"
+        model="ir.rule"
+    >
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Primary - Internal Users - Audit Team</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_primary" />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field
+            name="domain_force"
+        >[('worksheet_id.general_audit_id.team_allocation_user_ids', 'in', [user.id])]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="0" />
+        <field name="perm_create" eval="0" />
+        <field name="perm_unlink" eval="0" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_primary_company_rule" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Primary - Responsible to company data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_primary" />
+        <field
+            name="groups"
+            eval="[(4, ref('general_audit_ws_f5a3cee_company_group'))]"
+        />
+        <field
+            name="domain_force"
+        >[('worksheet_id.company_id', '=', user.company_id.id)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_primary_companies_rule" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Primary - Responsible to company and all child companies data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_primary" />
+        <field
+            name="groups"
+            eval="[(4, ref('general_audit_ws_f5a3cee_company_child_group'))]"
+        />
+        <field
+            name="domain_force"
+        >[('worksheet_id.company_id', 'in', user.company_ids.ids)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_primary_all_rule" model="ir.rule">
+        <field name="name">Data Collection (f5a3cee) Primary - All</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_primary" />
+        <field name="groups" eval="[(4, ref('general_audit_ws_f5a3cee_all_group'))]" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_primary_ou_role" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Primary - Responsible to operating unit data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_primary" />
+        <field name="groups" eval="[(4, ref('general_audit_ws_f5a3cee_ou_group'))]" />
+        <field
+            name="domain_force"
+        >[('worksheet_id.operating_unit_id', 'in', [g.id for g in user.operating_unit_ids])]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="0" />
+        <field name="perm_create" eval="0" />
+        <field name="perm_unlink" eval="0" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_permanent_internal_user_rule" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Permanent File - Internal Users</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_permanent" />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field name="domain_force">[
+        '|', '|', '|',
+        ('worksheet_id.user_id', '=', user.id),
+        ('worksheet_id.reviewer_id', '=', user.id),
+        ('worksheet_id.general_audit_id.user_id', '=', user.id),
+        ('worksheet_id.general_audit_id.reviewer_id', '=', user.id),
+    ]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record
+        id="general_audit_ws_f5a3cee_permanent_internal_user_team_rule"
+        model="ir.rule"
+    >
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Permanent File - Internal Users - Audit Team</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_permanent" />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field
+            name="domain_force"
+        >[('worksheet_id.general_audit_id.team_allocation_user_ids', 'in', [user.id])]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="0" />
+        <field name="perm_create" eval="0" />
+        <field name="perm_unlink" eval="0" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_permanent_company_rule" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Permanent File - Responsible to company data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_permanent" />
+        <field
+            name="groups"
+            eval="[(4, ref('general_audit_ws_f5a3cee_company_group'))]"
+        />
+        <field
+            name="domain_force"
+        >[('worksheet_id.company_id', '=', user.company_id.id)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_permanent_companies_rule" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Permanent File - Responsible to company and all child companies data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_permanent" />
+        <field
+            name="groups"
+            eval="[(4, ref('general_audit_ws_f5a3cee_company_child_group'))]"
+        />
+        <field
+            name="domain_force"
+        >[('worksheet_id.company_id', 'in', user.company_ids.ids)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_permanent_all_rule" model="ir.rule">
+        <field name="name">Data Collection (f5a3cee) Permanent File - All</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_permanent" />
+        <field name="groups" eval="[(4, ref('general_audit_ws_f5a3cee_all_group'))]" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_permanent_ou_role" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Permanent File - Responsible to operating unit data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_permanent" />
+        <field name="groups" eval="[(4, ref('general_audit_ws_f5a3cee_ou_group'))]" />
+        <field
+            name="domain_force"
+        >[('worksheet_id.operating_unit_id', 'in', [g.id for g in user.operating_unit_ids])]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="0" />
+        <field name="perm_create" eval="0" />
+        <field name="perm_unlink" eval="0" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_current_internal_user_rule" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Current File - Internal Users</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_current" />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field name="domain_force">[
+        '|', '|', '|',
+        ('worksheet_id.user_id', '=', user.id),
+        ('worksheet_id.reviewer_id', '=', user.id),
+        ('worksheet_id.general_audit_id.user_id', '=', user.id),
+        ('worksheet_id.general_audit_id.reviewer_id', '=', user.id),
+    ]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record
+        id="general_audit_ws_f5a3cee_current_internal_user_team_rule"
+        model="ir.rule"
+    >
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Current File - Internal Users - Audit Team</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_current" />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field
+            name="domain_force"
+        >[('worksheet_id.general_audit_id.team_allocation_user_ids', 'in', [user.id])]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="0" />
+        <field name="perm_create" eval="0" />
+        <field name="perm_unlink" eval="0" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_current_company_rule" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Current File - Responsible to company data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_current" />
+        <field
+            name="groups"
+            eval="[(4, ref('general_audit_ws_f5a3cee_company_group'))]"
+        />
+        <field
+            name="domain_force"
+        >[('worksheet_id.company_id', '=', user.company_id.id)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_current_companies_rule" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Current File - Responsible to company and all child companies data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_current" />
+        <field
+            name="groups"
+            eval="[(4, ref('general_audit_ws_f5a3cee_company_child_group'))]"
+        />
+        <field
+            name="domain_force"
+        >[('worksheet_id.company_id', 'in', user.company_ids.ids)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_current_all_rule" model="ir.rule">
+        <field name="name">Data Collection (f5a3cee) Current File - All</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_current" />
+        <field name="groups" eval="[(4, ref('general_audit_ws_f5a3cee_all_group'))]" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_current_ou_role" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Current File - Responsible to operating unit data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_current" />
+        <field name="groups" eval="[(4, ref('general_audit_ws_f5a3cee_ou_group'))]" />
+        <field
+            name="domain_force"
+        >[('worksheet_id.operating_unit_id', 'in', [g.id for g in user.operating_unit_ids])]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="0" />
+        <field name="perm_create" eval="0" />
+        <field name="perm_unlink" eval="0" />
+    </record>
+    <record
+        id="general_audit_ws_f5a3cee_reporting_timetable_internal_user_rule"
+        model="ir.rule"
+    >
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Reporting Timetable - Internal Users</field>
+        <field
+            name="model_id"
+            ref="model_general_audit_ws_f5a3cee_reporting_timetable"
+        />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field name="domain_force">[
+        '|', '|', '|',
+        ('worksheet_id.user_id', '=', user.id),
+        ('worksheet_id.reviewer_id', '=', user.id),
+        ('worksheet_id.general_audit_id.user_id', '=', user.id),
+        ('worksheet_id.general_audit_id.reviewer_id', '=', user.id),
+    ]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record
+        id="general_audit_ws_f5a3cee_reporting_timetable_internal_user_team_rule"
+        model="ir.rule"
+    >
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Reporting Timetable - Internal Users - Audit Team</field>
+        <field
+            name="model_id"
+            ref="model_general_audit_ws_f5a3cee_reporting_timetable"
+        />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field
+            name="domain_force"
+        >[('worksheet_id.general_audit_id.team_allocation_user_ids', 'in', [user.id])]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="0" />
+        <field name="perm_create" eval="0" />
+        <field name="perm_unlink" eval="0" />
+    </record>
+    <record
+        id="general_audit_ws_f5a3cee_reporting_timetable_company_rule"
+        model="ir.rule"
+    >
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Reporting Timetable - Responsible to company data</field>
+        <field
+            name="model_id"
+            ref="model_general_audit_ws_f5a3cee_reporting_timetable"
+        />
+        <field
+            name="groups"
+            eval="[(4, ref('general_audit_ws_f5a3cee_company_group'))]"
+        />
+        <field
+            name="domain_force"
+        >[('worksheet_id.company_id', '=', user.company_id.id)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record
+        id="general_audit_ws_f5a3cee_reporting_timetable_companies_rule"
+        model="ir.rule"
+    >
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Reporting Timetable - Responsible to company and all child companies data</field>
+        <field
+            name="model_id"
+            ref="model_general_audit_ws_f5a3cee_reporting_timetable"
+        />
+        <field
+            name="groups"
+            eval="[(4, ref('general_audit_ws_f5a3cee_company_child_group'))]"
+        />
+        <field
+            name="domain_force"
+        >[('worksheet_id.company_id', 'in', user.company_ids.ids)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_reporting_timetable_all_rule" model="ir.rule">
+        <field name="name">Data Collection (f5a3cee) Reporting Timetable - All</field>
+        <field
+            name="model_id"
+            ref="model_general_audit_ws_f5a3cee_reporting_timetable"
+        />
+        <field name="groups" eval="[(4, ref('general_audit_ws_f5a3cee_all_group'))]" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_create" eval="1" />
+        <field name="perm_unlink" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_reporting_timetable_ou_role" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) Reporting Timetable - Responsible to operating unit data</field>
+        <field
+            name="model_id"
+            ref="model_general_audit_ws_f5a3cee_reporting_timetable"
+        />
+        <field name="groups" eval="[(4, ref('general_audit_ws_f5a3cee_ou_group'))]" />
+        <field
+            name="domain_force"
+        >[('worksheet_id.operating_unit_id', 'in', [g.id for g in user.operating_unit_ids])]</field>
+        <field name="perm_read" eval="1" />
+        <field name="perm_write" eval="0" />
+        <field name="perm_create" eval="0" />
+        <field name="perm_unlink" eval="0" />
+    </record>
+</odoo>

@@ -1834,7 +1834,18 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type_f5a3cee.id"
 
-      - step: "Add reporting timetable row while the worksheet is still draft"
+      - step: "Open Data Collection to add the row"
+        action: "call"
+        target: "ws_f5a3cee_transition"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Invalidate cache after opening Data Collection"
+        action: "call"
+        target: "ws_f5a3cee_transition"
+        method: "invalidate_cache"
+
+      - step: "Add reporting timetable row"
         action: "create"
         model: "general_audit_ws_f5a3cee.reporting_timetable"
         save_as: "tt_row_transition"
@@ -1843,6 +1854,36 @@ scenarios:
           worksheet_id: "REC: ws_f5a3cee_transition.id"
           description: "Interim report (pending open)"
           date: 2026-08-01
+
+      - step: "Cancel Data Collection"
+        action: "call"
+        target: "ws_f5a3cee_transition"
+        method: "action_cancel"
+        as_user: "base.user_admin"
+
+      - step: "Invalidate cache after cancelling Data Collection"
+        action: "call"
+        target: "ws_f5a3cee_transition"
+        method: "invalidate_cache"
+
+      - step: "Restart Data Collection back to draft"
+        action: "call"
+        target: "ws_f5a3cee_transition"
+        method: "action_restart"
+        as_user: "base.user_admin"
+
+      - step: "Invalidate cache after restarting Data Collection"
+        action: "call"
+        target: "ws_f5a3cee_transition"
+        method: "invalidate_cache"
+
+      - step: "Assert Data Collection back to draft"
+        action: "assert"
+        target: "ws_f5a3cee_transition"
+        asserts:
+          state:
+            type: "value"
+            expected: "draft"
 
       - step: "Create worksheet fbbe0f8 on the same general audit"
         action: "create"
@@ -3422,6 +3463,12 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type_f5a3cee.id"
 
+      - step: "Open Data Collection worksheet"
+        action: "call"
+        target: "src_data"
+        method: "action_open"
+        as_user: "base.user_admin"
+
       - step: "Create Primary line 1"
         action: "create"
         model: "general_audit_ws_f5a3cee.primary"
@@ -3439,12 +3486,6 @@ scenarios:
         values:
           worksheet_id: "REC: src_data.id"
           description: "Primary document 2"
-
-      - step: "Open Data Collection worksheet"
-        action: "call"
-        target: "src_data"
-        method: "action_open"
-        as_user: "base.user_admin"
 
       # Sources of the links required before confirm. None of them
       # feeds the client counterpart or the data availability field.

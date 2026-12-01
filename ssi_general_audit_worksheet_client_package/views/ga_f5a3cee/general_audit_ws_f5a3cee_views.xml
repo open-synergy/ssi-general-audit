@@ -51,12 +51,13 @@
                         type="object"
                         icon="fa-refresh"
                         class="oe_highlight"
-                        attrs="{'invisible': [('state', '=', 'draft')]}"
+                        attrs="{'invisible': [('state', '!=', 'open')]}"
                     />
                 </xpath>
                 <xpath expr="//page[@name='note']" position='before'>
                     <page name="primary" string="Primary">
                         <group
+                            class="o_ssi_table_group"
                             name="client_assistance_package"
                             string="Client Assistance Package"
                         >
@@ -67,7 +68,7 @@
                                 context="{'data_collection_code_only': True}"
                                 attrs="{'readonly': [('state', '!=', 'open')]}"
                             >
-                                <tree editable="bottom" js_class="drag_scroll_list">
+                                <tree js_class="drag_scroll_list">
                                     <field name="worksheet_id" invisible="1" />
                                     <field
                                         name="data_collection_id"
@@ -86,12 +87,18 @@
                                         string="Type"
                                         optional="hide"
                                     />
-                                    <field name="date" width="80px" />
                                     <field
-                                        name="attachment_ids"
-                                        width="100px"
-                                        widget="many2many_tags"
+                                        name="date"
+                                        width="110px"
+                                        attrs="{'readonly': [('has_file', '=', True)]}"
                                     />
+                                    <field
+                                        name="file_ids"
+                                        width="160px"
+                                        widget="many2many_tags"
+                                        readonly="1"
+                                    />
+                                    <field name="has_file" invisible="1" />
                                     <field name="id" invisible="1" />
                                     <button
                                         name="%(general_audit_ws_f5a3cee_attachment_upload_action)d"
@@ -100,10 +107,12 @@
                                         icon="fa-upload"
                                         attrs="{'invisible': ['|', ('id', '=', False), ('state', '!=', 'open')]}"
                                     />
+                                    <field name="line_edit_ok" invisible="1" />
                                     <field
                                         name="complete_ok"
                                         width="60px"
                                         widget="boolean_toggle"
+                                        attrs="{'readonly': ['|', '|', ('has_file', '=', True), ('state', '!=', 'open'), ('line_edit_ok', '=', False)]}"
                                     />
                                     <field name="state" invisible="1" />
                                 </tree>
@@ -116,21 +125,128 @@
                                             context="{'data_collection_code_only': True}"
                                         />
                                         <field name="description" />
-                                        <field name="date" />
                                         <field
-                                            name="attachment_ids"
-                                            widget="many2many_tags"
+                                            name="date"
+                                            attrs="{'readonly': [('has_file', '=', True)]}"
                                         />
+                                        <field name="id" invisible="1" />
+                                        <field name="has_file" invisible="1" />
+                                        <field name="line_edit_ok" invisible="1" />
                                         <field
                                             name="complete_ok"
                                             widget="boolean_toggle"
+                                            attrs="{'readonly': ['|', '|', ('has_file', '=', True), ('state', '!=', 'open'), ('line_edit_ok', '=', False)]}"
                                         />
                                         <field name="state" invisible="1" />
                                     </group>
+                                    <group
+                                        class="o_ssi_table_group"
+                                        name="group_files"
+                                        string="Files"
+                                        attrs="{'invisible': [('id', '=', False)]}"
+                                    >
+                                        <field
+                                            name="file_ids"
+                                            nolabel="1"
+                                            colspan="2"
+                                            readonly="1"
+                                        >
+                                            <tree
+                                                create="false"
+                                                delete="false"
+                                                decoration-info="state == 'draft'"
+                                            >
+                                                <field
+                                                    name="display_name"
+                                                    invisible="1"
+                                                />
+                                                <field name="name" />
+                                                <field
+                                                    name="create_uid"
+                                                    string="Uploaded By"
+                                                />
+                                                <field name="state" />
+                                                <field name="verified_by_id" />
+                                                <field
+                                                    name="action_access_ok"
+                                                    invisible="1"
+                                                />
+                                                <field
+                                                    name="verify_access_ok"
+                                                    invisible="1"
+                                                />
+                                                <field
+                                                    name="worksheet_state"
+                                                    invisible="1"
+                                                />
+                                                <button
+                                                    name="action_download"
+                                                    type="object"
+                                                    title="Download"
+                                                    icon="fa-download"
+                                                />
+                                                <button
+                                                    name="action_verify"
+                                                    type="object"
+                                                    string="Verify"
+                                                    icon="fa-check"
+                                                    attrs="{'invisible': ['|', '|', ('verify_access_ok', '=', False), ('state', '!=', 'draft'), ('worksheet_state', '!=', 'open')]}"
+                                                />
+                                                <button
+                                                    name="action_unverify"
+                                                    type="object"
+                                                    string="Cancel Verification"
+                                                    icon="fa-undo"
+                                                    confirm="Cancel the verification of this file?"
+                                                    attrs="{'invisible': ['|', '|', ('action_access_ok', '=', False), ('state', '!=', 'verified'), ('worksheet_state', '!=', 'open')]}"
+                                                />
+                                                <button
+                                                    name="action_delete"
+                                                    type="object"
+                                                    string="Delete"
+                                                    icon="fa-trash"
+                                                    confirm="Delete this file from the line?"
+                                                    attrs="{'invisible': ['|', ('state', '!=', 'draft'), ('worksheet_state', '!=', 'open')]}"
+                                                />
+                                            </tree>
+                                            <form
+                                                create="false"
+                                                edit="false"
+                                                delete="false"
+                                            >
+                                                <field
+                                                    name="display_name"
+                                                    invisible="1"
+                                                />
+                                                <group
+                                                    name="group_file"
+                                                    colspan="4"
+                                                    col="4"
+                                                >
+                                                    <field name="name" />
+                                                    <field name="state" />
+                                                    <field name="attachment_id" />
+                                                    <field
+                                                        name="create_uid"
+                                                        string="Uploaded By"
+                                                    />
+                                                    <field
+                                                        name="create_date"
+                                                        string="Uploaded On"
+                                                    />
+                                                    <field name="verified_by_id" />
+                                                    <field name="verified_date" />
+                                                    <field name="self_verified" />
+                                                </group>
+                                            </form>
+                                        </field>
+                                    </group>
+
                                 </form>
                             </field>
                         </group>
                         <group
+                            class="o_ssi_table_group"
                             name="reporting_timetable"
                             string="Reporting Timetable to be Followed by the Entity"
                         >
@@ -142,7 +258,7 @@
                             >
                                 <tree editable="bottom" js_class="drag_scroll_list">
                                     <field name="description" />
-                                    <field name="date" />
+                                    <field name="date" width="110px" />
                                 </tree>
                                 <form>
                                     <group>
@@ -154,7 +270,11 @@
                         </group>
                     </page>
                     <page name="permanent_current" string="Permanent/Current">
-                        <group name="permanent_file" string="Permanent File">
+                        <group
+                            class="o_ssi_table_group"
+                            name="permanent_file"
+                            string="Permanent File"
+                        >
                             <field
                                 name="permanent_ids"
                                 nolabel="1"
@@ -162,12 +282,14 @@
                                 context="{'data_collection_code_only': True}"
                                 attrs="{'readonly': [('state', '!=', 'open')]}"
                             >
-                                <tree editable="bottom" js_class="drag_scroll_list">
+                                <tree js_class="drag_scroll_list">
                                     <field name="worksheet_id" invisible="1" />
                                     <field
                                         name="data_collection_id"
                                         string="Code"
                                         width="80px"
+                                        required="1"
+                                        domain="[('type', '=', 'permanent_file')]"
                                         options="{'no_create': True, 'no_open': True}"
                                         context="{'data_collection_code_only': True}"
                                     />
@@ -183,13 +305,20 @@
                                         style="white-space: normal; word-wrap: break-word; overflow-wrap: break-word;"
                                         options="{'no_create': True, 'no_open': True}"
                                     />
-                                    <field name="date" width="80px" />
                                     <field
-                                        name="attachment_ids"
-                                        width="100px"
+                                        name="date"
+                                        width="110px"
+                                        attrs="{'readonly': [('has_file', '=', True)]}"
+                                    />
+                                    <field name="has_file" invisible="1" />
+                                    <field
+                                        name="item_ids"
+                                        width="240px"
                                         widget="many2many_tags"
+                                        readonly="1"
                                     />
                                     <field name="id" invisible="1" />
+                                    <field name="permanent_file_id" invisible="1" />
                                     <button
                                         name="%(general_audit_ws_f5a3cee_attachment_upload_action)d"
                                         type="action"
@@ -201,6 +330,7 @@
                                         name="complete_ok"
                                         width="60px"
                                         widget="boolean_toggle"
+                                        readonly="1"
                                     />
                                     <field name="state" invisible="1" />
                                 </tree>
@@ -209,6 +339,8 @@
                                         <field name="worksheet_id" invisible="1" />
                                         <field
                                             name="data_collection_id"
+                                            required="1"
+                                            domain="[('type', '=', 'permanent_file')]"
                                             options="{'no_create': True, 'no_open': True}"
                                             context="{'data_collection_code_only': True}"
                                         />
@@ -217,21 +349,190 @@
                                             name="category_id"
                                             options="{'no_create': True, 'no_open': True}"
                                         />
-                                        <field name="date" />
                                         <field
-                                            name="attachment_ids"
-                                            widget="many2many_tags"
+                                            name="date"
+                                            attrs="{'readonly': [('has_file', '=', True)]}"
                                         />
+                                        <field name="has_file" invisible="1" />
+                                        <field name="permanent_file_id" invisible="1" />
                                         <field
                                             name="complete_ok"
                                             widget="boolean_toggle"
+                                            readonly="1"
                                         />
                                         <field name="state" invisible="1" />
                                     </group>
+                                    <group
+                                        class="o_ssi_table_group"
+                                        name="group_files"
+                                        string="Files"
+                                        attrs="{'invisible': [('permanent_file_id', '=', False)]}"
+                                    >
+                                        <field
+                                            name="item_ids"
+                                            nolabel="1"
+                                            colspan="2"
+                                            readonly="1"
+                                        >
+                                            <tree
+                                                create="false"
+                                                delete="false"
+                                                decoration-muted="state == 'void'"
+                                                decoration-info="state == 'draft'"
+                                            >
+                                                <field
+                                                    name="display_name"
+                                                    invisible="1"
+                                                />
+                                                <field name="name" />
+                                                <field
+                                                    name="date_start"
+                                                    width="110px"
+                                                />
+                                                <field name="date_end" width="110px" />
+                                                <field name="state" />
+                                                <field
+                                                    name="retired_date"
+                                                    invisible="1"
+                                                />
+                                                <field
+                                                    name="action_access_ok"
+                                                    invisible="1"
+                                                />
+                                                <field
+                                                    name="verify_access_ok"
+                                                    invisible="1"
+                                                />
+                                                <button
+                                                    name="action_download"
+                                                    type="object"
+                                                    title="Download"
+                                                    icon="fa-download"
+                                                />
+                                                <button
+                                                    name="action_verify"
+                                                    type="object"
+                                                    string="Verify"
+                                                    icon="fa-check"
+                                                    attrs="{'invisible': ['|', ('verify_access_ok', '=', False), ('state', '!=', 'draft')]}"
+                                                />
+                                                <button
+                                                    name="action_open_retire_wizard"
+                                                    type="object"
+                                                    string="Retire"
+                                                    icon="fa-calendar-times-o"
+                                                    attrs="{'invisible': ['|', '|', ('action_access_ok', '=', False), ('state', '!=', 'verified'), ('retired_date', '!=', False)]}"
+                                                />
+                                                <button
+                                                    name="action_unretire"
+                                                    type="object"
+                                                    string="Cancel Retirement"
+                                                    icon="fa-undo"
+                                                    confirm="Cancel the retirement of this document?"
+                                                    attrs="{'invisible': ['|', '|', ('action_access_ok', '=', False), ('state', '!=', 'verified'), ('retired_date', '=', False)]}"
+                                                />
+                                                <button
+                                                    name="action_open_replace_wizard"
+                                                    type="object"
+                                                    string="Replace"
+                                                    icon="fa-refresh"
+                                                    attrs="{'invisible': ['|', ('action_access_ok', '=', False), ('state', '!=', 'verified')]}"
+                                                />
+                                                <button
+                                                    name="action_open_void_wizard"
+                                                    type="object"
+                                                    string="Void"
+                                                    icon="fa-ban"
+                                                    attrs="{'invisible': ['|', ('action_access_ok', '=', False), ('state', '=', 'void')]}"
+                                                />
+                                            </tree>
+                                            <form
+                                                create="false"
+                                                edit="false"
+                                                delete="false"
+                                            >
+                                                <group
+                                                    name="group_file"
+                                                    colspan="4"
+                                                    col="4"
+                                                >
+                                                    <field
+                                                        name="display_name"
+                                                        invisible="1"
+                                                    />
+                                                    <field name="name" />
+                                                    <field name="state" />
+                                                    <field name="date_start" />
+                                                    <field name="date_end" />
+                                                    <field
+                                                        name="replaces_id"
+                                                        options="{'no_open': True}"
+                                                    />
+                                                    <field name="attachment_id" />
+                                                </group>
+                                                <group
+                                                    name="group_log"
+                                                    colspan="4"
+                                                    col="4"
+                                                >
+                                                    <field name="verified_by_id" />
+                                                    <field name="verified_date" />
+                                                    <field name="self_verified" />
+                                                    <field name="retire_reason" />
+                                                    <field name="retired_by_id" />
+                                                    <field name="retired_date" />
+                                                    <field name="void_reason" />
+                                                    <field name="voided_by_id" />
+                                                    <field name="voided_date" />
+                                                </group>
+                                            </form>
+                                        </field>
+                                    </group>
+                                    <div
+                                        name="action_legend"
+                                        class="alert alert-info mt-3 mb-0"
+                                        role="status"
+                                        attrs="{'invisible': [('permanent_file_id', '=', False)]}"
+                                    >
+                                        <ul class="list-unstyled mb-0">
+                                            <li class="mb-1">
+                                                <i
+                                                    class="fa fa-calendar-times-o fa-fw"
+                                                    role="img"
+                                                    title="Retire"
+                                                />
+                                                <strong
+                                                >Retire</strong>: set the last day a verified document applies and give a reason. Audit periods starting after that day no longer show it. <strong
+                                                >Cancel Retirement</strong> undoes this, unless a newer version replaces the document.
+                                            </li>
+                                            <li class="mb-1">
+                                                <i
+                                                    class="fa fa-refresh fa-fw"
+                                                    role="img"
+                                                    title="Replace"
+                                                />
+                                                <strong
+                                                >Replace</strong>: add a newer version of a verified document from a chosen day. The old version ends the day before, or keeps an earlier end date. The new version is a draft until you verify it.
+                                            </li>
+                                            <li>
+                                                <i
+                                                    class="fa fa-ban fa-fw"
+                                                    role="img"
+                                                    title="Void"
+                                                />
+                                                <strong
+                                                >Void</strong>: for a document uploaded by mistake, with a reason. Running Data Collections no longer show it, confirmed Data Collections still list it. Voiding a newer version restores the validity of the previous one, never past its Retire date. Void cannot be undone.
+                                            </li>
+                                        </ul>
+                                    </div>
                                 </form>
                             </field>
                         </group>
-                        <group name="current_file" string="Current File">
+                        <group
+                            class="o_ssi_table_group"
+                            name="current_file"
+                            string="Current File"
+                        >
                             <field
                                 name="current_ids"
                                 nolabel="1"
@@ -239,7 +540,7 @@
                                 context="{'data_collection_code_only': True}"
                                 attrs="{'readonly': [('state', '!=', 'open')]}"
                             >
-                                <tree editable="bottom" js_class="drag_scroll_list">
+                                <tree js_class="drag_scroll_list">
                                     <field name="worksheet_id" invisible="1" />
                                     <field
                                         name="data_collection_id"
@@ -260,12 +561,18 @@
                                         style="white-space: normal; word-wrap: break-word; overflow-wrap: break-word;"
                                         options="{'no_create': True, 'no_open': True}"
                                     />
-                                    <field name="date" width="80px" />
                                     <field
-                                        name="attachment_ids"
-                                        width="100px"
-                                        widget="many2many_tags"
+                                        name="date"
+                                        width="110px"
+                                        attrs="{'readonly': [('has_file', '=', True)]}"
                                     />
+                                    <field
+                                        name="file_ids"
+                                        width="160px"
+                                        widget="many2many_tags"
+                                        readonly="1"
+                                    />
+                                    <field name="has_file" invisible="1" />
                                     <field name="id" invisible="1" />
                                     <button
                                         name="%(general_audit_ws_f5a3cee_attachment_upload_action)d"
@@ -274,10 +581,12 @@
                                         icon="fa-upload"
                                         attrs="{'invisible': ['|', ('id', '=', False), ('state', '!=', 'open')]}"
                                     />
+                                    <field name="line_edit_ok" invisible="1" />
                                     <field
                                         name="complete_ok"
                                         width="60px"
                                         widget="boolean_toggle"
+                                        attrs="{'readonly': ['|', '|', ('has_file', '=', True), ('state', '!=', 'open'), ('line_edit_ok', '=', False)]}"
                                     />
                                     <field name="state" invisible="1" />
                                 </tree>
@@ -294,17 +603,123 @@
                                             name="category_id"
                                             options="{'no_create': True, 'no_open': True}"
                                         />
-                                        <field name="date" />
                                         <field
-                                            name="attachment_ids"
-                                            widget="many2many_tags"
+                                            name="date"
+                                            attrs="{'readonly': [('has_file', '=', True)]}"
                                         />
+                                        <field name="id" invisible="1" />
+                                        <field name="has_file" invisible="1" />
+                                        <field name="line_edit_ok" invisible="1" />
                                         <field
                                             name="complete_ok"
                                             widget="boolean_toggle"
+                                            attrs="{'readonly': ['|', '|', ('has_file', '=', True), ('state', '!=', 'open'), ('line_edit_ok', '=', False)]}"
                                         />
                                         <field name="state" invisible="1" />
                                     </group>
+                                    <group
+                                        class="o_ssi_table_group"
+                                        name="group_files"
+                                        string="Files"
+                                        attrs="{'invisible': [('id', '=', False)]}"
+                                    >
+                                        <field
+                                            name="file_ids"
+                                            nolabel="1"
+                                            colspan="2"
+                                            readonly="1"
+                                        >
+                                            <tree
+                                                create="false"
+                                                delete="false"
+                                                decoration-info="state == 'draft'"
+                                            >
+                                                <field
+                                                    name="display_name"
+                                                    invisible="1"
+                                                />
+                                                <field name="name" />
+                                                <field
+                                                    name="create_uid"
+                                                    string="Uploaded By"
+                                                />
+                                                <field name="state" />
+                                                <field name="verified_by_id" />
+                                                <field
+                                                    name="action_access_ok"
+                                                    invisible="1"
+                                                />
+                                                <field
+                                                    name="verify_access_ok"
+                                                    invisible="1"
+                                                />
+                                                <field
+                                                    name="worksheet_state"
+                                                    invisible="1"
+                                                />
+                                                <button
+                                                    name="action_download"
+                                                    type="object"
+                                                    title="Download"
+                                                    icon="fa-download"
+                                                />
+                                                <button
+                                                    name="action_verify"
+                                                    type="object"
+                                                    string="Verify"
+                                                    icon="fa-check"
+                                                    attrs="{'invisible': ['|', '|', ('verify_access_ok', '=', False), ('state', '!=', 'draft'), ('worksheet_state', '!=', 'open')]}"
+                                                />
+                                                <button
+                                                    name="action_unverify"
+                                                    type="object"
+                                                    string="Cancel Verification"
+                                                    icon="fa-undo"
+                                                    confirm="Cancel the verification of this file?"
+                                                    attrs="{'invisible': ['|', '|', ('action_access_ok', '=', False), ('state', '!=', 'verified'), ('worksheet_state', '!=', 'open')]}"
+                                                />
+                                                <button
+                                                    name="action_delete"
+                                                    type="object"
+                                                    string="Delete"
+                                                    icon="fa-trash"
+                                                    confirm="Delete this file from the line?"
+                                                    attrs="{'invisible': ['|', ('state', '!=', 'draft'), ('worksheet_state', '!=', 'open')]}"
+                                                />
+                                            </tree>
+                                            <form
+                                                create="false"
+                                                edit="false"
+                                                delete="false"
+                                            >
+                                                <field
+                                                    name="display_name"
+                                                    invisible="1"
+                                                />
+                                                <group
+                                                    name="group_file"
+                                                    colspan="4"
+                                                    col="4"
+                                                >
+                                                    <field name="name" />
+                                                    <field name="state" />
+                                                    <field name="attachment_id" />
+                                                    <field
+                                                        name="create_uid"
+                                                        string="Uploaded By"
+                                                    />
+                                                    <field
+                                                        name="create_date"
+                                                        string="Uploaded On"
+                                                    />
+                                                    <field name="verified_by_id" />
+                                                    <field name="verified_date" />
+                                                    <field name="self_verified" />
+                                                </group>
+                                            </form>
+                                        </field>
+                                    </group>
+
                                 </form>
                             </field>
                         </group>
@@ -345,17 +760,18 @@
                                         <field name="complete_ok" invisible="1" />
                                         <field name="state" invisible="1" />
                                     </group>
-                                    <group string="Data Collection">
+                                    <group
+                                        class="o_ssi_table_group"
+                                        string="Data Collection"
+                                    >
                                         <field
                                             name="line_ids"
                                             nolabel="1"
+                                            colspan="2"
                                             context="{'data_collection_code_only': True}"
                                             attrs="{'readonly': [('state', '!=', 'open')]}"
                                         >
-                                            <tree
-                                                editable="bottom"
-                                                js_class="drag_scroll_list"
-                                            >
+                                            <tree js_class="drag_scroll_list">
                                                 <field
                                                     name="worksheet_id"
                                                     invisible="1"
@@ -379,12 +795,18 @@
                                                     style="white-space: normal; word-wrap: break-word; overflow-wrap: break-word;"
                                                     options="{'no_create': True, 'no_open': True}"
                                                 />
-                                                <field name="date" width="80px" />
                                                 <field
-                                                    name="attachment_ids"
-                                                    width="100px"
-                                                    widget="many2many_tags"
+                                                    name="date"
+                                                    width="110px"
+                                                    attrs="{'readonly': [('has_file', '=', True)]}"
                                                 />
+                                                <field
+                                                    name="file_ids"
+                                                    width="160px"
+                                                    widget="many2many_tags"
+                                                    readonly="1"
+                                                />
+                                    <field name="has_file" invisible="1" />
                                                 <field name="id" invisible="1" />
                                                 <button
                                                     name="%(general_audit_ws_f5a3cee_attachment_upload_action)d"
@@ -394,9 +816,14 @@
                                                     attrs="{'invisible': ['|', ('id', '=', False), ('state', '!=', 'open')]}"
                                                 />
                                                 <field
+                                                    name="line_edit_ok"
+                                                    invisible="1"
+                                                />
+                                                <field
                                                     name="complete_ok"
                                                     width="60px"
                                                     widget="boolean_toggle"
+                                                    attrs="{'readonly': ['|', '|', ('has_file', '=', True), ('state', '!=', 'open'), ('line_edit_ok', '=', False)]}"
                                                 />
                                                 <field name="state" invisible="1" />
                                             </tree>
@@ -416,17 +843,123 @@
                                                         name="category_id"
                                                         options="{'no_create': True, 'no_open': True}"
                                                     />
-                                                    <field name="date" />
                                                     <field
-                                                        name="attachment_ids"
-                                                        widget="many2many_tags"
+                                                        name="date"
+                                                        attrs="{'readonly': [('has_file', '=', True)]}"
                                                     />
-                                                    <field
+                                                    <field name="id" invisible="1" />
+                                        <field name="has_file" invisible="1" />
+                                        <field name="line_edit_ok" invisible="1" />
+                                        <field
                                                         name="complete_ok"
                                                         widget="boolean_toggle"
+                                                        attrs="{'readonly': ['|', '|', ('has_file', '=', True), ('state', '!=', 'open'), ('line_edit_ok', '=', False)]}"
                                                     />
                                                     <field name="state" invisible="1" />
                                                 </group>
+                                    <group
+                                                    class="o_ssi_table_group"
+                                                    name="group_files"
+                                                    string="Files"
+                                                    attrs="{'invisible': [('id', '=', False)]}"
+                                                >
+                                        <field
+                                                        name="file_ids"
+                                                        nolabel="1"
+                                                        colspan="2"
+                                                        readonly="1"
+                                                    >
+                                            <tree
+                                                            create="false"
+                                                            delete="false"
+                                                            decoration-info="state == 'draft'"
+                                                        >
+                                                <field
+                                                                name="display_name"
+                                                                invisible="1"
+                                                            />
+                                                <field name="name" />
+                                                <field
+                                                                name="create_uid"
+                                                                string="Uploaded By"
+                                                            />
+                                                <field name="state" />
+                                                <field name="verified_by_id" />
+                                                <field
+                                                                name="action_access_ok"
+                                                                invisible="1"
+                                                            />
+                                                <field
+                                                                name="verify_access_ok"
+                                                                invisible="1"
+                                                            />
+                                                <field
+                                                                name="worksheet_state"
+                                                                invisible="1"
+                                                            />
+                                                <button
+                                                                name="action_download"
+                                                                type="object"
+                                                                title="Download"
+                                                                icon="fa-download"
+                                                            />
+                                                <button
+                                                                name="action_verify"
+                                                                type="object"
+                                                                string="Verify"
+                                                                icon="fa-check"
+                                                                attrs="{'invisible': ['|', '|', ('verify_access_ok', '=', False), ('state', '!=', 'draft'), ('worksheet_state', '!=', 'open')]}"
+                                                            />
+                                                <button
+                                                                name="action_unverify"
+                                                                type="object"
+                                                                string="Cancel Verification"
+                                                                icon="fa-undo"
+                                                                confirm="Cancel the verification of this file?"
+                                                                attrs="{'invisible': ['|', '|', ('action_access_ok', '=', False), ('state', '!=', 'verified'), ('worksheet_state', '!=', 'open')]}"
+                                                            />
+                                                <button
+                                                                name="action_delete"
+                                                                type="object"
+                                                                string="Delete"
+                                                                icon="fa-trash"
+                                                                confirm="Delete this file from the line?"
+                                                                attrs="{'invisible': ['|', ('state', '!=', 'draft'), ('worksheet_state', '!=', 'open')]}"
+                                                            />
+                                            </tree>
+                                            <form
+                                                            create="false"
+                                                            edit="false"
+                                                            delete="false"
+                                                        >
+                                                <field
+                                                                name="display_name"
+                                                                invisible="1"
+                                                            />
+                                                <group
+                                                                name="group_file"
+                                                                colspan="4"
+                                                                col="4"
+                                                            >
+                                                    <field name="name" />
+                                                    <field name="state" />
+                                                    <field name="attachment_id" />
+                                                    <field
+                                                                    name="create_uid"
+                                                                    string="Uploaded By"
+                                                                />
+                                                    <field
+                                                                    name="create_date"
+                                                                    string="Uploaded On"
+                                                                />
+                                                    <field name="verified_by_id" />
+                                                    <field name="verified_date" />
+                                                    <field name="self_verified" />
+                                                </group>
+                                            </form>
+                                        </field>
+                                    </group>
+
                                             </form>
                                         </field>
                                     </group>

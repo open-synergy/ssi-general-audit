@@ -12,6 +12,11 @@
         <field name="arch" type="xml">
             <form>
                 <group name="group_1" colspan="4" col="2">
+                    <field name="is_permanent" invisible="1" />
+                    <field
+                        name="date_start"
+                        attrs="{'invisible': [('is_permanent', '=', False)], 'required': [('is_permanent', '=', True)]}"
+                    />
                     <field
                         name="attachment_ids"
                         widget="many2many_binary"

@@ -30,6 +30,7 @@
         "security/res_group/general_audit_ws_b5e3d9f.xml",
         "security/res_group/general_audit_data_collection_category.xml",
         "security/res_group/general_audit_data_collection.xml",
+        "security/res_group/client_permanent_file.xml",
         # ir.model.access
         "security/ir.model.access.csv",
         "security/ir_model_access/general_audit_ws_d209914.xml",
@@ -38,8 +39,12 @@
         "security/ir_rule/general_audit_ws_abd82ed.xml",
         "security/ir_rule/general_audit_ws_e301171.xml",
         "security/ir_rule/general_audit_ws_f5a3cee.xml",
+        "security/ir_rule/general_audit_ws_f5a3cee_line.xml",
+        "security/ir_rule/general_audit_ws_f5a3cee_line_file.xml",
         "security/ir_rule/general_audit_ws_d209914.xml",
         "security/ir_rule/general_audit_ws_b5e3d9f.xml",
+        "security/ir_rule/client_permanent_file.xml",
+        "security/ir_rule/client_permanent_file_item.xml",
         # approval_template
         "data/approval_template/general_audit_ws_d209914.xml",
         "data/approval_template/general_audit_ws_abd82ed.xml",
@@ -75,6 +80,7 @@
         "data/master/general_audit_data_collection.xml",
         # wizards
         "wizards/general_audit_ws_f5a3cee_attachment_upload.xml",
+        "wizards/client_permanent_file_item_action.xml",
         # ir.ui.view
         "views/ga_abd82ed/general_audit_ws_abd82ed_views.xml",
         "views/ga_abd82ed/general_audit_ws_abd82ed_item_views.xml",
@@ -85,6 +91,7 @@
         "views/general_audit_ws_b5e3d9f.xml",
         "views/general_audit_data_collection_category.xml",
         "views/general_audit_data_collection.xml",
+        "views/client_permanent_file.xml",
         "views/assets.xml",
     ],
     "demo": [],

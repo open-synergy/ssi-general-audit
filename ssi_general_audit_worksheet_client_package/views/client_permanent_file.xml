@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 OpenSynergy Indonesia
+     Copyright 2026 PT. Simetri Sinergi Indonesia
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html). -->
+<odoo>
+    <record id="client_permanent_file_view_search" model="ir.ui.view">
+        <field name="name">client_permanent_file search</field>
+        <field name="model">client_permanent_file</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id" />
+                <field name="data_collection_id" />
+                <field name="company_id" groups="base.group_multi_company" />
+                <filter
+                    name="filter_draft_file"
+                    string="With Draft Files"
+                    domain="[('item_ids.state', '=', 'draft')]"
+                />
+                <filter
+                    name="filter_verified_file"
+                    string="With Verified Files"
+                    domain="[('item_ids.state', '=', 'verified')]"
+                />
+                <filter
+                    name="filter_without_file"
+                    string="Without Files"
+                    domain="[('item_ids', '=', False)]"
+                />
+                <group expand="0" string="Group By">
+                    <filter
+                        name="group_partner"
+                        string="Client"
+                        context="{'group_by': 'partner_id'}"
+                    />
+                    <filter
+                        name="group_data_collection"
+                        string="Data Collection"
+                        context="{'group_by': 'data_collection_id'}"
+                    />
+                    <filter
+                        name="group_company"
+                        string="Company"
+                        context="{'group_by': 'company_id'}"
+                        groups="base.group_multi_company"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="client_permanent_file_view_tree" model="ir.ui.view">
+        <field name="name">client_permanent_file tree</field>
+        <field name="model">client_permanent_file</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false" duplicate="false">
+                <field name="partner_id" />
+                <field name="data_collection_id" />
+                <field name="company_id" groups="base.group_multi_company" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="client_permanent_file_view_form" model="ir.ui.view">
+        <field name="name">client_permanent_file form</field>
+        <field name="model">client_permanent_file</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false" duplicate="false">
+                <sheet>
+                    <group name="group_main" colspan="4" col="4">
+                        <field name="partner_id" />
+                        <field name="data_collection_id" />
+                        <field name="company_id" groups="base.group_multi_company" />
+                    </group>
+                    <field name="item_ids" readonly="1">
+                        <tree
+                            create="false"
+                            delete="false"
+                            decoration-muted="state == 'void'"
+                            decoration-info="state == 'draft'"
+                        >
+                            <field name="name" />
+                            <field name="date_start" width="110px" />
+                            <field name="date_end" width="110px" />
+                            <field name="state" />
+                            <field name="verified_by_id" optional="show" />
+                            <field name="retired_date" invisible="1" />
+                            <field name="action_access_ok" invisible="1" />
+                            <field name="verify_access_ok" invisible="1" />
+                            <button
+                                name="action_download"
+                                type="object"
+                                title="Download"
+                                icon="fa-download"
+                            />
+                            <button
+                                name="action_verify"
+                                type="object"
+                                string="Verify"
+                                icon="fa-check"
+                                attrs="{'invisible': ['|', ('verify_access_ok', '=', False), ('state', '!=', 'draft')]}"
+                            />
+                            <button
+                                name="action_open_retire_wizard"
+                                type="object"
+                                string="Retire"
+                                icon="fa-calendar-times-o"
+                                attrs="{'invisible': ['|', '|', ('action_access_ok', '=', False), ('state', '!=', 'verified'), ('retired_date', '!=', False)]}"
+                            />
+                            <button
+                                name="action_unretire"
+                                type="object"
+                                string="Cancel Retirement"
+                                icon="fa-undo"
+                                confirm="Cancel the retirement of this document?"
+                                attrs="{'invisible': ['|', '|', ('action_access_ok', '=', False), ('state', '!=', 'verified'), ('retired_date', '=', False)]}"
+                            />
+                            <button
+                                name="action_open_replace_wizard"
+                                type="object"
+                                string="Replace"
+                                icon="fa-refresh"
+                                attrs="{'invisible': ['|', ('action_access_ok', '=', False), ('state', '!=', 'verified')]}"
+                            />
+                            <button
+                                name="action_open_void_wizard"
+                                type="object"
+                                string="Void"
+                                icon="fa-ban"
+                                attrs="{'invisible': ['|', ('action_access_ok', '=', False), ('state', '=', 'void')]}"
+                            />
+                        </tree>
+                        <form create="false" edit="false" delete="false">
+                            <group name="group_file" colspan="4" col="4">
+                                <field name="name" />
+                                <field name="state" />
+                                <field name="date_start" />
+                                <field name="date_end" />
+                                <field name="replaces_id" />
+                                <field name="attachment_id" />
+                            </group>
+                            <group name="group_log" colspan="4" col="4">
+                                <field name="verified_by_id" />
+                                <field name="verified_date" />
+                                <field name="self_verified" />
+                                <field name="retire_reason" />
+                                <field name="retired_by_id" />
+                                <field name="retired_date" />
+                                <field name="void_reason" />
+                                <field name="voided_by_id" />
+                                <field name="voided_date" />
+                            </group>
+                        </form>
+                    </field>
+                    <div
+                        name="action_legend"
+                        class="alert alert-info mt-3 mb-0"
+                        role="status"
+                    >
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-1">
+                                <i
+                                    class="fa fa-calendar-times-o fa-fw"
+                                    role="img"
+                                    title="Retire"
+                                />
+                                <strong
+                                >Retire</strong>: set the last day a verified document applies and give a reason. Audit periods starting after that day no longer show it. <strong
+                                >Cancel Retirement</strong> undoes this, unless a newer version replaces the document.
+                            </li>
+                            <li class="mb-1">
+                                <i
+                                    class="fa fa-refresh fa-fw"
+                                    role="img"
+                                    title="Replace"
+                                />
+                                <strong
+                                >Replace</strong>: add a newer version of a verified document from a chosen day. The old version ends the day before, or keeps an earlier end date. The new version is a draft until you verify it.
+                            </li>
+                            <li>
+                                <i class="fa fa-ban fa-fw" role="img" title="Void" />
+                                <strong
+                                >Void</strong>: for a document uploaded by mistake, with a reason. Running Data Collections no longer show it, confirmed Data Collections still list it. Voiding a newer version restores the validity of the previous one, never past its Retire date. Void cannot be undone.
+                            </li>
+                        </ul>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="client_permanent_file_action" model="ir.actions.act_window">
+        <field name="name">Permanent File Repositories</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">client_permanent_file</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem
+        id="client_permanent_file_menu"
+        name="Permanent File Repositories"
+        parent="general_audit_data_collection_menu_root"
+        action="client_permanent_file_action"
+        sequence="3"
+        groups="client_permanent_file_group"
+    />
+</odoo>

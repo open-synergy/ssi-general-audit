@@ -16,6 +16,14 @@ class TestGeneralAuditWSf5a3cee(YamlTransactionCase):
         """Run the Data Collection worksheet scenarios."""
         self.run_yaml_scenario("test_data_ws_f5a3cee.yaml")
 
+    def test_permanent_file_repository_lines(self):
+        """Run the Permanent File lines filled from the repository."""
+        self.run_yaml_scenario("test_data_permanent_file_line.yaml")
+
+    def test_permanent_file_snapshot(self):
+        """Run the Permanent File archive scenarios of the worksheet."""
+        self.run_yaml_scenario("test_data_permanent_file_snapshot.yaml")
+
     def test_populate_splits_permanent_and_current(self):
         """Fill each file list only with the items of its own type.
 

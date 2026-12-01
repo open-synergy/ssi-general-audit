@@ -11,13 +11,19 @@ class GeneralAuditWsF5a3ceePrimary(models.Model):
 
     Tracks one item of the Client Assistance Package.  Rows are populated
     from the Data Collection master items of type Primary, or added by the
-    user without a master item.  A line has no category.
+    user without a master item.  A line has no category.  Its documents are
+    held in ``file_ids`` and verified one by one.
     """
 
     _name = "general_audit_ws_f5a3cee.primary"
-    _inherit = ["general_audit_ws_f5a3cee.attachment_mixin"]
+    _inherit = [
+        "general_audit_ws_f5a3cee.file_owner_mixin",
+        "general_audit_ws_f5a3cee.attachment_mixin",
+        "general_audit_ws_f5a3cee.line_guard_mixin",
+    ]
     _description = "Data Collection (f5a3cee) - Primary"
     _order = "data_collection_code_sort, id"
+    _file_inverse_name = "primary_id"
 
     worksheet_id = fields.Many2one(
         string="# Worksheet",
@@ -66,7 +72,10 @@ class GeneralAuditWsF5a3ceePrimary(models.Model):
     date = fields.Date(
         string="Date",
         required=False,
-        help="Date associated with the item or its supporting documents.",
+        help=(
+            "Day of the latest verification of the files of the line, locked "
+            "while the line has files. Entered by hand otherwise."
+        ),
     )
     attachment_ids = fields.Many2many(
         string="Attachments",
@@ -77,17 +86,15 @@ class GeneralAuditWsF5a3ceePrimary(models.Model):
         domain="[('res_model', '=', 'general_audit_ws_f5a3cee'), "
         "('res_id', '=', worksheet_id)]",
         help=(
-            "Files attached as supporting evidence. "
-            "Only attachments linked to this worksheet can be selected."
+            "Files linked to the line before files were verified one by one. "
+            "Kept as source data only."
         ),
     )
-    complete_ok = fields.Boolean(
-        string="Completed",
-        default=False,
-        help=(
-            "Mark as completed once the item described by this line has "
-            "been received and reviewed."
-        ),
+    file_ids = fields.One2many(
+        string="Files",
+        comodel_name="general_audit_ws_f5a3cee.line_file",
+        inverse_name="primary_id",
+        help="Documents of the line, each verified on its own.",
     )
     state = fields.Selection(
         related="worksheet_id.state",
@@ -111,9 +118,32 @@ class GeneralAuditWsF5a3ceePrimary(models.Model):
             siblings = record.worksheet_id.primary_ids - record
             if record.data_collection_id in siblings.data_collection_id:
                 raise ValidationError(
-                    _("Data Collection %s is already used in this worksheet.")
+                    _(
+                        "Data Collection item %s is already used in this Data Collection."
+                    )
                     % record.data_collection_id.code
                 )
+
+    @api.constrains("data_collection_id")
+    def _check_data_collection_type(self):
+        """Accept only a master item of type Primary, or none.
+
+        :raises ValidationError: if the master item has another type
+        """
+        for record in self.sudo().filtered("data_collection_id"):
+            if record.data_collection_id.type != "primary":
+                error_message = (
+                    _(
+                        """
+Context: Save a Primary line
+Database ID: %s
+Problem: The Data Collection item is not of type Primary
+Solution: Choose a Data Collection item of type Primary, or leave it empty
+"""
+                    )
+                    % (record.id,)
+                )
+                raise ValidationError(error_message)
 
     def _fill_from_master(self):
         """Fill the empty name from the Data Collection item.

@@ -297,3 +297,82 @@ scenarios:
           ]
         save_as: "standard_categories"
         expect_count: 5
+
+  # Positive: a Permanent File item may start and end on the same day.
+  - name: "One-day validity period is saved"
+    steps:
+      - step: "Create a Permanent File item valid for one day"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "item_one_day"
+        as_user: "base.user_admin"
+        values:
+          name: "One day item"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+          date_start: 2026-03-31
+          date_end: 2026-03-31
+
+      - step: "Assert the validity period is saved"
+        action: "assert"
+        target: "item_one_day"
+        asserts:
+          date_start:
+            type: "value"
+            expected: "EVAL: date(2026, 3, 31)"
+          date_end:
+            type: "value"
+            expected: "EVAL: date(2026, 3, 31)"
+
+  # Negative: the end date may not precede the start date.
+  - name: "End date before start date is rejected"
+    steps:
+      - step: "Item ending before it starts must be rejected"
+        action: "create"
+        model: "general_audit_data_collection"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "Valid Until is before Valid From"
+        values:
+          name: "Invalid period item"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+          date_start: 2026-04-01
+          date_end: 2026-03-31
+
+  # Positive: every type has a validity period, so changing the type keeps it.
+  - name: "Changing the type keeps the validity period"
+    steps:
+      - step: "Create a Permanent File item with a validity period"
+        action: "form"
+        model: "general_audit_data_collection"
+        save_as: "item_period"
+        as_user: "base.user_admin"
+        values:
+          name: "Period item from form"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category"
+          date_start: 2026-01-01
+          date_end: 2026-12-31
+
+      - step: "Change the saved item to Current File"
+        action: "form"
+        target: "item_period"
+        as_user: "base.user_admin"
+        values:
+          type: "current_file"
+
+      - step: "Assert the validity period is kept"
+        action: "assert"
+        target: "item_period"
+        asserts:
+          date_start:
+            type: "value"
+            expected: "EVAL: date(2026, 1, 1)"
+          date_end:
+            type: "value"
+            expected: "EVAL: date(2026, 12, 31)"

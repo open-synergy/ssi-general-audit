@@ -270,6 +270,100 @@ odoo.define(
                         // Assertion only; do not trigger the default click action.
                     },
                 },
+                // Post-Condition - Permanent File shows the documents in Files
+                // and has no Attachments column.
+                {
+                    content: "Permanent File has no Attachments column",
+                    trigger:
+                        ".tab-pane.active .o_field_widget[name='permanent_ids'] " +
+                        "thead:contains(Files):not(:contains(Attachments))",
+                    run: function () {
+                        // Assertion only; do not trigger the default click action.
+                    },
+                },
+                // Flow 7 - a Permanent File line can be added with Add a line.
+                // The link is shown while the worksheet is edited.
+                {
+                    content: "Click Edit",
+                    trigger: ".o_form_button_edit",
+                },
+                {
+                    content: "Click Add a line in Permanent File",
+                    trigger:
+                        ".tab-pane.active .o_field_widget[name='permanent_ids'] " +
+                        ".o_field_x2many_list_row_add a",
+                },
+                {
+                    content: "The Data Collection item is asked",
+                    trigger: ".o_field_widget[name='data_collection_id']",
+                    run: function () {
+                        // Assertion only; no line is added to the worksheet.
+                    },
+                },
+                {
+                    content: "Close the new line",
+                    trigger: ".modal-header button.close",
+                    in_modal: false,
+                },
+                {
+                    content: "Leave the edit mode",
+                    trigger: ".o_form_button_cancel",
+                    extra_trigger: "body:not(.modal-open)",
+                },
+                // Flow 8 - open a line to reach its documents.
+                {
+                    content: "Open the Permanent File line",
+                    trigger:
+                        ".tab-pane.active .o_field_widget[name='permanent_ids'] " +
+                        ".o_data_row:contains(Tour permanent item) .o_data_cell:first",
+                    // The list is rendered again without the Add a line link.
+                    extra_trigger:
+                        ".o_form_view.o_form_readonly " +
+                        ".o_field_widget[name='permanent_ids']" +
+                        ":not(:has(.o_field_x2many_list_row_add))",
+                },
+                {
+                    content: "The documents of the line are listed",
+                    trigger: ".o_field_widget[name='item_ids']",
+                    run: function () {
+                        // Assertion only; do not trigger the default click action.
+                    },
+                },
+                {
+                    content: "Close the line",
+                    trigger: ".modal-footer button:contains(Close)",
+                    in_modal: false,
+                },
+                // Flow 8 - Upload Attachment asks for Valid From.
+                {
+                    content: "Click Upload Attachment on the Permanent File line",
+                    extra_trigger: "body:not(.modal-open)",
+                    trigger:
+                        ".tab-pane.active .o_field_widget[name='permanent_ids'] " +
+                        ".o_data_row:contains(Tour permanent item) " +
+                        "button[title='Upload Attachment']",
+                },
+                {
+                    content: "Valid From is filled with the start of the period",
+                    trigger: "input[name='date_start']:propValueContains(2026)",
+                    run: function () {
+                        // Assertion only; do not trigger the default click action.
+                    },
+                },
+                {
+                    content: "Close the upload wizard",
+                    trigger: ".modal-footer button:contains(Cancel)",
+                },
+                {
+                    content: "The expired Permanent File item is not listed",
+                    extra_trigger: "body:not(.modal-open)",
+                    trigger:
+                        ".tab-pane.active .o_field_widget[name='permanent_ids']" +
+                        ":not(:has(.o_data_row:contains(Tour expired item)))",
+                    run: function () {
+                        // Assertion only; do not trigger the default click action.
+                    },
+                },
                 {
                     content: "The Current File list does not hold it",
                     trigger:
@@ -280,7 +374,7 @@ odoo.define(
                     },
                 },
 
-                // Flow 8 - Open the Primary tab.
+                // Flow 9 - Open the Primary tab.
                 {
                     content: "Open the Primary tab",
                     trigger: ".o_notebook .nav-tabs a:contains(Primary)",
@@ -293,6 +387,16 @@ odoo.define(
                     trigger:
                         ".tab-pane.active .o_field_widget[name='primary_ids'] " +
                         ".o_data_row:contains(Tour primary item)",
+                    run: function () {
+                        // Assertion only; do not trigger the default click action.
+                    },
+                },
+                // Post-Condition - the list shows the documents in Files.
+                {
+                    content: "Client Assistance Package has a Files column",
+                    trigger:
+                        ".tab-pane.active .o_field_widget[name='primary_ids'] " +
+                        "thead:contains(Files):not(:contains(Attachments))",
                     run: function () {
                         // Assertion only; do not trigger the default click action.
                     },

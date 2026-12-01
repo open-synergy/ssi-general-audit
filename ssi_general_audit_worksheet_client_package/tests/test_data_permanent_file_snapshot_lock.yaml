@@ -1,0 +1,315 @@
+# Copyright 2026 OpenSynergy Indonesia
+# Copyright 2026 PT. Simetri Sinergi Indonesia
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
+options:
+  auto_refresh: true
+setup:
+  steps:
+    - step: Get config parameter model
+      action: search
+      model: ir.config_parameter
+      domain: []
+      save_as: config_parameter
+      limit: 1
+    - step: Allow enough CPA licenses
+      action: call
+      target: config_parameter
+      method: set_param
+      args:
+        - ssi_general_audit.max_number_of_cpa_license
+        - "100"
+    - step: Create client
+      action: create
+      model: res.partner
+      save_as: client
+      values:
+        name: PF756 Client
+        is_company: true
+    - step: Create accountant
+      action: create
+      model: res.partner
+      save_as: accountant
+      values:
+        name: PF756 Accountant
+    - step: Get CPA category
+      action: ref
+      save_as: cpa_category
+      xml_id: ssi_partner_identification_cpa_license.partner_identification_accountant_cpa_license
+    - step: Grant CPA license
+      action: create
+      model: res.partner.id_number
+      as_user: base.user_admin
+      values:
+        partner_id: "REC: accountant.id"
+        category_id: "REC: cpa_category.id"
+        name: CPA-PF756
+    - step: Create account type set
+      action: create
+      model: client_account_type_set
+      save_as: account_type_set
+      as_user: base.user_admin
+      values:
+        name: PF756 Set
+        code: /
+    - step: Create standard
+      action: create
+      model: accountant.financial_accounting_standard
+      save_as: standard
+      as_user: base.user_admin
+      values:
+        name: PF756 Standard
+        code: /
+    - step: Get worksheet type
+      action: ref
+      save_as: ws_type
+      xml_id: ssi_general_audit_worksheet_client_package.worksheet_type_f5a3cee
+    - step: Create conclusion
+      action: create
+      model: general_audit_worksheet_conclusion
+      save_as: conclusion
+      as_user: base.user_admin
+      values:
+        name: PF756 complete
+        code: /
+        type_id: "REC: ws_type.id"
+    - step: Get category
+      action: ref
+      save_as: category
+      xml_id: ssi_general_audit_worksheet_client_package.general_audit_data_collection_category_1_ffbc1f1d
+    - step: Create master item
+      action: create
+      model: general_audit_data_collection
+      save_as: master
+      values:
+        name: PF756 master
+        code: /
+        type: permanent_file
+        category_id: "REC: category.id"
+    - step: Create audit 25
+      action: create
+      model: general_audit
+      save_as: audit_25
+      as_user: base.user_admin
+      values:
+        title: PF756 Audit 25
+        partner_id: "REC: client.id"
+        accountant_id: "REC: accountant.id"
+        account_type_set_id: "REC: account_type_set.id"
+        financial_accounting_standard_id: "REC: standard.id"
+        date_start: 2025-01-01
+        date_end: 2025-12-31
+        need_interim: false
+        need_previous: false
+        num_of_consecutive_audit_firm: 1
+        num_of_consecutive_audit_accountant: 1
+    - step: Open audit 25
+      action: call
+      target: audit_25
+      method: action_open
+      as_user: base.user_admin
+    - step: Audit 25 is open
+      action: assert
+      target: audit_25
+      refresh: true
+      asserts:
+        state:
+          type: value
+          expected: open
+    - step: Create worksheet 25
+      action: create
+      model: general_audit_ws_f5a3cee
+      save_as: ws_25
+      as_user: base.user_admin
+      values:
+        general_audit_id: "REC: audit_25.id"
+        type_id: "REC: ws_type.id"
+    - step: Worksheet 25 is draft
+      action: assert
+      target: ws_25
+      refresh: true
+      asserts:
+        state:
+          type: value
+          expected: draft
+    - step: Open worksheet 25
+      action: call
+      target: ws_25
+      method: action_open
+      as_user: base.user_admin
+      context:
+        bypass_policy_check: true
+    - step: Worksheet 25 is open
+      action: assert
+      target: ws_25
+      refresh: true
+      asserts:
+        state:
+          type: value
+          expected: open
+    - step: Create repository line 25
+      action: create
+      model: general_audit_ws_f5a3cee.permanent
+      save_as: line_25
+      as_user: base.user_admin
+      values:
+        worksheet_id: "REC: ws_25.id"
+        data_collection_id: "REC: master.id"
+        description: PF756 line
+scenarios:
+  - name: Snapshot lock - archive and its files cannot be changed
+    steps:
+      - step: Create file a
+        action: create
+        model: ir.attachment
+        save_as: att_a
+        as_user: base.user_admin
+        values:
+          name: pf756_a.txt
+          datas: UEY3NTYtYQ==
+      - step: Upload file a from line_25
+        action: wizard
+        model: general_audit_ws_f5a3cee_attachment_upload
+        target: line_25
+        as_user: base.user_admin
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: att_a.id"
+        method: action_submit
+      - step: Find repository file a
+        action: search
+        model: client_permanent_file.item
+        domain:
+          - - attachment_id
+            - "="
+            - "REC: att_a.id"
+        save_as: item_a
+        expect_count: 1
+      - step: Verify file a
+        action: call
+        target: item_a
+        method: action_verify
+      - step: Create file b
+        action: create
+        model: ir.attachment
+        save_as: att_b
+        as_user: base.user_admin
+        values:
+          name: pf756_b.txt
+          datas: UEY3NTYtYg==
+      - step: Find the repository
+        action: search
+        model: client_permanent_file
+        domain:
+          - - partner_id
+            - "="
+            - "REC: client.id"
+          - - data_collection_id
+            - "="
+            - "REC: master.id"
+        save_as: repo
+        expect_count: 1
+      - step: Create draft file b
+        action: create
+        model: client_permanent_file.item
+        save_as: item_b
+        values:
+          file_id: "REC: repo.id"
+          attachment_id: "REC: att_b.id"
+          date_start: 2027-01-01
+          date_end: false
+      - step: Fill the conclusion of ws_25
+        action: write
+        target: ws_25
+        values:
+          conclusion_id: "REC: conclusion.id"
+          conclusion: Complete.
+        as_user: base.user_admin
+      - step: Confirm ws_25
+        action: call
+        target: ws_25
+        method: action_confirm
+        as_user: base.user_admin
+        context:
+          bypass_policy_check: true
+      - step: Assert state after Confirm ws_25
+        action: assert
+        target: ws_25
+        refresh: true
+        asserts:
+          state:
+            type: value
+            expected: confirm
+      - step: Snapshot files cannot be written
+        action: write
+        target: line_25
+        values:
+          snapshot_item_ids:
+            - - 4
+              - "REC: item_b.id"
+        as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: managed by the system
+      - step: Snapshot flag cannot be written
+        action: write
+        target: line_25
+        values:
+          snapshot_taken: false
+        as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: managed by the system
+      - step: Repository cannot be written
+        action: write
+        target: line_25
+        values:
+          permanent_file_id: false
+        as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: managed by the system
+      - step: File side cannot be written
+        action: write
+        target: item_b
+        values:
+          snapshot_line_ids:
+            - - 4
+              - "REC: line_25.id"
+        as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: managed by the system
+      - step: Archived line keeps its master
+        action: write
+        target: line_25
+        values:
+          data_collection_id: false
+        as_user: base.user_admin
+        expect_error:
+          type: UserError
+          message_contains: archived
+      - step: Void the archived file
+        action: wizard
+        model: client_permanent_file_item_action
+        target: item_a
+        values:
+          item_id: "REC: item_a.id"
+          action: void
+          reason: Wrong
+        method: action_submit
+      - step: Archived attachment cannot be deleted
+        action: unlink
+        target: att_a
+        expect_error:
+          type: UserError
+          message_contains: archived Permanent File
+      - step: Archived attachment cannot be overwritten
+        action: write
+        target: att_a
+        values:
+          datas: UEY3NTYtY2hhbmdlZA==
+        expect_error:
+          type: UserError
+          message_contains: archived Permanent File

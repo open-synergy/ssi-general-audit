@@ -10,12 +10,20 @@ class GeneralAuditWSf5a3ceeDetailLine(models.Model):
     """Data line under a Data Collection detail (f5a3cee).
 
     Tracks one requested data item for the account type of the parent detail.
-    Lines created by migration have no master item."""
+    Lines created by migration have no master item.  Its documents are held
+    in ``file_ids`` and verified one by one.
+    """
 
     _name = "general_audit_ws_f5a3cee.detail_line"
-    _inherit = ["general_audit_ws_f5a3cee.attachment_mixin"]
+    _inherit = [
+        "general_audit_ws_f5a3cee.file_owner_mixin",
+        "general_audit_ws_f5a3cee.attachment_mixin",
+        "general_audit_ws_f5a3cee.line_guard_mixin",
+    ]
     _description = "Data Collection (f5a3cee) - Detail Lines"
     _order = "data_collection_code_sort, id"
+    _file_inverse_name = "detail_line_id"
+    _parent_field = "detail_id"
 
     detail_id = fields.Many2one(
         string="# Detail",
@@ -75,7 +83,10 @@ class GeneralAuditWSf5a3ceeDetailLine(models.Model):
     )
     date = fields.Date(
         string="Date",
-        help="Date associated with the collected data or supporting documents.",
+        help=(
+            "Day of the latest verification of the files of the line, locked "
+            "while the line has files. Entered by hand otherwise."
+        ),
     )
     attachment_ids = fields.Many2many(
         string="Attachments",
@@ -86,14 +97,15 @@ class GeneralAuditWSf5a3ceeDetailLine(models.Model):
         domain="[('res_model', '=', 'general_audit_ws_f5a3cee'), "
         "('res_id', '=', worksheet_id)]",
         help=(
-            "Files attached as supporting evidence. "
-            "Only attachments linked to this worksheet can be selected."
+            "Files linked to the line before files were verified one by one. "
+            "Kept as source data only."
         ),
     )
-    complete_ok = fields.Boolean(
-        string="Completed",
-        default=False,
-        help="Mark as completed once the data has been collected and reviewed.",
+    file_ids = fields.One2many(
+        string="Files",
+        comodel_name="general_audit_ws_f5a3cee.line_file",
+        inverse_name="detail_line_id",
+        help="Documents of the line, each verified on its own.",
     )
     state = fields.Selection(
         related="worksheet_id.state",
@@ -128,6 +140,16 @@ class GeneralAuditWSf5a3ceeDetailLine(models.Model):
             self.name = self.data_collection_id.name
             self.category_id = self.data_collection_id.category_id
 
+    @api.model
+    def _get_name_key(self, name):
+        """Return the form of a name used to tell two names apart.
+
+        :param str name: name of a line, may be empty
+        :return: the name without outer spaces, in lower case
+        :rtype: str
+        """
+        return (name or "").strip().lower()
+
     @api.constrains("detail_id", "data_collection_id", "name")
     def _check_duplicate(self):
         """Reject a repeated Data Collection item or name.
@@ -155,7 +177,7 @@ class GeneralAuditWSf5a3ceeDetailLine(models.Model):
             if detail.id not in by_name:
                 by_name[detail.id] = {}
                 for line in detail.line_ids:
-                    key = (line.name or "").strip().lower()
+                    key = self._get_name_key(line.name)
                     by_name[detail.id].setdefault(key, []).append(line)
             if record.data_collection_id:
                 sharing = by_master[worksheet.id][record.data_collection_id.id]
@@ -172,7 +194,7 @@ class GeneralAuditWSf5a3ceeDetailLine(models.Model):
                             "account_type": other_type.name,
                         }
                     )
-            name = (record.name or "").strip().lower()
+            name = self._get_name_key(record.name)
             sharing = by_name[detail.id].get(name, [])
             if any(line != record for line in sharing):
                 raise ValidationError(

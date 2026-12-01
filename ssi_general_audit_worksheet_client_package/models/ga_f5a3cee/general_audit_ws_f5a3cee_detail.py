@@ -15,6 +15,7 @@ class GeneralAuditWSf5a3ceeDetail(models.Model):
     """
 
     _name = "general_audit_ws_f5a3cee.detail"
+    _inherit = ["general_audit_ws_f5a3cee.line_guard_mixin"]
     _description = "Data Collection (f5a3cee) - Details"
 
     worksheet_id = fields.Many2one(
@@ -67,6 +68,25 @@ class GeneralAuditWSf5a3ceeDetail(models.Model):
         help="State of the parent worksheet.",
     )
 
+    def unlink(self):
+        """Refuse to delete a detail whose data lines hold a verified file.
+
+        :return: result of the parent ``unlink``
+        :rtype: bool
+        :raises UserError: if one of the data lines has a verified file
+        """
+        self.check_access_rights("unlink")
+        self.check_access_rule("unlink")
+        files = self.sudo().mapped("line_ids.file_ids")
+        files._check_no_verified_file()
+        attachments = files.mapped("attachment_id")
+        result = super().unlink()
+        # The files went with their lines in the database, without their unlink.
+        self.env["general_audit_ws_f5a3cee.line_file"]._remove_unused_attachments(
+            attachments
+        )
+        return result
+
     @api.depends("line_ids")
     def _compute_line_count(self):
         """Count the data lines of the detail."""
@@ -101,6 +121,6 @@ class GeneralAuditWSf5a3ceeDetail(models.Model):
             siblings = record.worksheet_id.detail_ids - record
             if record.account_client_type_id in siblings.account_client_type_id:
                 raise ValidationError(
-                    _("Account type %s is already used in this worksheet.")
+                    _("Account type %s is already used in this Data Collection.")
                     % record.account_client_type_id.name
                 )

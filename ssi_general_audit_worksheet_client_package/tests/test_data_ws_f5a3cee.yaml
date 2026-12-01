@@ -244,6 +244,21 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open worksheet before Populate"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet open before Populate"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
       - step: "Populate details from client account mapping"
         action: "call"
         target: "worksheet"
@@ -297,6 +312,21 @@ scenarios:
         values:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
+
+      - step: "Open worksheet before Populate"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet open before Populate"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
 
       - step: "Populate details a first time"
         action: "call"
@@ -357,6 +387,21 @@ scenarios:
         values:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
+
+      - step: "Open worksheet before Populate"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet open before Populate"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
 
       - step: "Populate details (both types mapped)"
         action: "call"
@@ -487,6 +532,21 @@ scenarios:
           general_audit_id: "REC: audit_no_mapping.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open worksheet before Populate"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet open before Populate"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
       - step: "Populate details (no client_account_mapping exists for this partner)"
         action: "call"
         target: "worksheet"
@@ -533,6 +593,13 @@ scenarios:
           state:
             type: "value"
             expected: "open"
+
+      - step: "Add a line so the worksheet can be confirmed"
+        action: "create"
+        model: "general_audit_ws_f5a3cee.primary"
+        values:
+          worksheet_id: "REC: worksheet.id"
+          description: "Engagement letter"
 
       - step: "Fill required conclusion fields before confirm"
         action: "write"
@@ -706,7 +773,7 @@ scenarios:
   # ------------------------------------------------------------------
   # permanent_ids - complete_ok toggled independently of detail_ids
   # ------------------------------------------------------------------
-  - name: "Worksheet f5a3cee - Permanent File (complete_ok independent)"
+  - name: "Worksheet f5a3cee - Current File (complete_ok independent)"
     steps:
       - step: "Create worksheet for independence check"
         action: "create"
@@ -747,26 +814,26 @@ scenarios:
           name: "Manual data"
           complete_ok: false
 
-      - step: "Create a Permanent File row, not completed"
+      - step: "Create a Current File row, not completed"
         action: "create"
-        model: "general_audit_ws_f5a3cee.permanent"
-        save_as: "permanent_line"
+        model: "general_audit_ws_f5a3cee.current"
+        save_as: "current_line"
         as_user: "base.user_admin"
         values:
           worksheet_id: "REC: worksheet.id"
           description: "Draft laporan keuangan"
           complete_ok: false
 
-      - step: "Toggle complete_ok only on the Permanent File row"
+      - step: "Toggle complete_ok only on the Current File row"
         action: "write"
-        target: "permanent_line"
+        target: "current_line"
         as_user: "base.user_admin"
         values:
           complete_ok: true
 
-      - step: "Assert the Permanent File row is now completed"
+      - step: "Assert the Current File row is now completed"
         action: "assert"
-        target: "permanent_line"
+        target: "current_line"
         asserts:
           complete_ok:
             type: "value"
@@ -775,6 +842,50 @@ scenarios:
       - step: "Assert the unrelated detail line stayed uncompleted"
         action: "assert"
         target: "detail_line"
+        asserts:
+          complete_ok:
+            type: "value"
+            expected: false
+
+      - step: "Get a seeded category"
+        action: "ref"
+        xml_id: "ssi_general_audit_worksheet_client_package.general_audit_data_collection_category_1_ffbc1f1d"
+        save_as: "category"
+
+      - step: "Create a Permanent File master item"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master"
+        as_user: "base.user_admin"
+        values:
+          name: "Master without manual completion"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+
+      - step: "Create a Permanent File row"
+        action: "create"
+        model: "general_audit_ws_f5a3cee.permanent"
+        save_as: "permanent_line"
+        as_user: "base.user_admin"
+        values:
+          worksheet_id: "REC: worksheet.id"
+          data_collection_id: "REC: master.id"
+          description: "Master without manual completion"
+
+      - step: "The Permanent File row cannot be completed by hand"
+        action: "write"
+        target: "permanent_line"
+        as_user: "base.user_admin"
+        values:
+          complete_ok: true
+        expect_error:
+          type: "UserError"
+          message_contains: "from the repository"
+
+      - step: "Assert the Permanent File row stayed uncompleted"
+        action: "assert"
+        target: "permanent_line"
         asserts:
           complete_ok:
             type: "value"
@@ -830,6 +941,12 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
       - step: "Create orphan attachment att_a"
         action: "create"
         model: "ir.attachment"
@@ -855,12 +972,13 @@ scenarios:
         values:
           detail_id: "REC: detail.id"
           name: "Manual data"
-      - step: "Add the orphan attachment to the detail line"
-        action: "write"
-        target: "detail_line"
+      - step: "Add the orphan attachment as a file of the data line"
+        action: "create"
+        model: "general_audit_ws_f5a3cee.line_file"
         as_user: "base.user_admin"
         values:
-          attachment_ids: [[6, 0, ["REC: att_a.id"]]]
+          detail_line_id: "REC: detail_line.id"
+          attachment_id: "REC: att_a.id"
 
       - step: "Assert att_a is bound to the worksheet"
         action: "assert"
@@ -887,6 +1005,12 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
       - step: "Create orphan attachment att_b"
         action: "create"
         model: "ir.attachment"
@@ -912,7 +1036,13 @@ scenarios:
         values:
           detail_id: "REC: detail.id"
           name: "Manual data"
-          attachment_ids: [[6, 0, ["REC: att_b.id"]]]
+      - step: "Add the orphan attachment as a file of the new data line"
+        action: "create"
+        model: "general_audit_ws_f5a3cee.line_file"
+        as_user: "base.user_admin"
+        values:
+          detail_line_id: "REC: detail_line.id"
+          attachment_id: "REC: att_b.id"
       - step: "Assert att_b is bound to the worksheet"
         action: "assert"
         target: "att_b"
@@ -925,9 +1055,9 @@ scenarios:
             expected: "EVAL: registry['worksheet'].id"
 
   # ------------------------------------------------------------------
-  # Attachment link (Permanent File, write)
+  # Attachment link (Current File, write)
   # ------------------------------------------------------------------
-  - name: "Worksheet f5a3cee - Attachment link (Permanent File, write)"
+  - name: "Worksheet f5a3cee - Attachment link (Current File, write)"
     steps:
       - step: "Create worksheet"
         action: "create"
@@ -938,6 +1068,12 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
       - step: "Create orphan attachment att_c"
         action: "create"
         model: "ir.attachment"
@@ -947,20 +1083,21 @@ scenarios:
           name: "Evidence att_c"
           type: "url"
           url: "https://example.com/att_c"
-      - step: "Create a Permanent File line"
+      - step: "Create a Current File line"
         action: "create"
-        model: "general_audit_ws_f5a3cee.permanent"
-        save_as: "permanent_line"
+        model: "general_audit_ws_f5a3cee.current"
+        save_as: "current_line"
         as_user: "base.user_admin"
         values:
           worksheet_id: "REC: worksheet.id"
           description: "Draft report"
-      - step: "Add the orphan attachment to the Permanent File row"
-        action: "write"
-        target: "permanent_line"
+      - step: "Add the orphan attachment as a file of the Current File row"
+        action: "create"
+        model: "general_audit_ws_f5a3cee.line_file"
         as_user: "base.user_admin"
         values:
-          attachment_ids: [[6, 0, ["REC: att_c.id"]]]
+          current_id: "REC: current_line.id"
+          attachment_id: "REC: att_c.id"
 
       - step: "Assert att_c is bound to the worksheet"
         action: "assert"
@@ -974,9 +1111,9 @@ scenarios:
             expected: "EVAL: registry['worksheet'].id"
 
   # ------------------------------------------------------------------
-  # Attachment link (Permanent File, create)
+  # Attachment link (Current File, create)
   # ------------------------------------------------------------------
-  - name: "Worksheet f5a3cee - Attachment link (Permanent File, create)"
+  - name: "Worksheet f5a3cee - Attachment link (Current File, create)"
     steps:
       - step: "Create worksheet"
         action: "create"
@@ -987,6 +1124,12 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
       - step: "Create orphan attachment att_d"
         action: "create"
         model: "ir.attachment"
@@ -996,15 +1139,21 @@ scenarios:
           name: "Evidence att_d"
           type: "url"
           url: "https://example.com/att_d"
-      - step: "Create a Permanent File line"
+      - step: "Create a Current File line"
         action: "create"
-        model: "general_audit_ws_f5a3cee.permanent"
-        save_as: "permanent_line"
+        model: "general_audit_ws_f5a3cee.current"
+        save_as: "current_line"
         as_user: "base.user_admin"
         values:
           worksheet_id: "REC: worksheet.id"
           description: "Draft report"
-          attachment_ids: [[6, 0, ["REC: att_d.id"]]]
+      - step: "Add the orphan attachment as a file of the new Current File line"
+        action: "create"
+        model: "general_audit_ws_f5a3cee.line_file"
+        as_user: "base.user_admin"
+        values:
+          current_id: "REC: current_line.id"
+          attachment_id: "REC: att_d.id"
       - step: "Assert att_d is bound to the worksheet"
         action: "assert"
         target: "att_d"
@@ -1017,9 +1166,9 @@ scenarios:
             expected: "EVAL: registry['worksheet'].id"
 
   # ------------------------------------------------------------------
-  # Attachment link (already linked record untouched)
+  # Attachment link (already linked record refused)
   # ------------------------------------------------------------------
-  - name: "Worksheet f5a3cee - Attachment link (already linked record untouched)"
+  - name: "Worksheet f5a3cee - Attachment link (already linked record refused)"
     steps:
       - step: "Create worksheet"
         action: "create"
@@ -1029,6 +1178,12 @@ scenarios:
         values:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
+
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
 
       - step: "Create partner owning an attachment"
         action: "create"
@@ -1066,16 +1221,34 @@ scenarios:
         values:
           detail_id: "REC: detail.id"
           name: "Manual data"
-          attachment_ids: [[6, 0, ["REC: att_owned.id"]]]
-      - step: "Create a Permanent File line"
+      - step: "Create a Current File line"
         action: "create"
-        model: "general_audit_ws_f5a3cee.permanent"
-        save_as: "permanent_line"
+        model: "general_audit_ws_f5a3cee.current"
+        save_as: "current_line"
         as_user: "base.user_admin"
         values:
           worksheet_id: "REC: worksheet.id"
           description: "Draft report"
-          attachment_ids: [[6, 0, ["REC: att_owned.id"]]]
+      - step: "Refuse the owned attachment to the data line"
+        action: "create"
+        model: "general_audit_ws_f5a3cee.line_file"
+        as_user: "base.user_admin"
+        values:
+          detail_line_id: "REC: detail_line.id"
+          attachment_id: "REC: att_owned.id"
+        expect_error:
+          type: "UserError"
+          message_contains: "already belongs to another record"
+      - step: "Refuse the owned attachment to the Current File line"
+        action: "create"
+        model: "general_audit_ws_f5a3cee.line_file"
+        as_user: "base.user_admin"
+        values:
+          current_id: "REC: current_line.id"
+          attachment_id: "REC: att_owned.id"
+        expect_error:
+          type: "UserError"
+          message_contains: "already belongs to another record"
       - step: "Assert the attachment kept its original model"
         action: "assert"
         target: "att_owned"
@@ -1178,6 +1351,21 @@ scenarios:
         values:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
+
+      - step: "Open worksheet before Populate"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet open before Populate"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
 
       - step: "Populate"
         action: "call"
@@ -1348,12 +1536,33 @@ scenarios:
         method: "action_populate_details"
         as_user: "base.user_admin"
 
-      - step: "Assert only the line without master survived"
+      - step: "Assert the completed line and the line without master survived"
         action: "search"
         model: "general_audit_ws_f5a3cee.detail_line"
         domain:
           - ["detail_id", "=", "REC: detail.id"]
         save_as: "found_4"
+        expect_count: 2
+
+      - step: "Reopen the line of the inactive master"
+        action: "write"
+        target: "line_a"
+        as_user: "base.user_admin"
+        values:
+          complete_ok: false
+
+      - step: "Populate removes the line that is no longer completed"
+        action: "call"
+        target: "worksheet"
+        method: "action_populate_details"
+        as_user: "base.user_admin"
+
+      - step: "Assert only one line survived"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.detail_line"
+        domain:
+          - ["detail_id", "=", "REC: detail.id"]
+        save_as: "found_4b"
         expect_count: 1
 
       - step: "Assert the surviving line has no master"
@@ -1387,6 +1596,12 @@ scenarios:
         values:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
+
+      - step: "Open the worksheet so lines can be changed"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
 
       - step: "Create a detail"
         action: "create"
@@ -1467,6 +1682,12 @@ scenarios:
         values:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
+
+      - step: "Open the worksheet so lines can be changed"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
 
       - step: "Create a detail"
         action: "create"
@@ -1551,6 +1772,12 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open the worksheet so lines can be changed"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
       - step: "Create a detail for account type A"
         action: "create"
         model: "general_audit_ws_f5a3cee.detail"
@@ -1565,7 +1792,7 @@ scenarios:
         as_user: "base.user_admin"
         expect_error:
           type: "ValidationError"
-          message_contains: "is already used in this worksheet"
+          message_contains: "is already used in this Data Collection"
         values:
           worksheet_id: "REC: worksheet.id"
           account_client_type_id: "REC: account_type_a.id"
@@ -1580,6 +1807,12 @@ scenarios:
         values:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
+
+      - step: "Open the worksheet so lines can be changed"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
 
       - step: "Create a detail with two lines of different names in one go"
         action: "create"
@@ -1627,6 +1860,12 @@ scenarios:
         values:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
+
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
 
       - step: "Create a detail"
         action: "create"
@@ -1690,6 +1929,12 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open the worksheet so lines can be changed"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
       - step: "Get a seeded category"
         action: "ref"
         xml_id: "ssi_general_audit_worksheet_client_package.general_audit_data_collection_category_1_ffbc1f1d"
@@ -1734,12 +1979,12 @@ scenarios:
           description: "Second use"
         expect_error:
           type: "ValidationError"
-          message_contains: "is already used in this worksheet"
+          message_contains: "is already used in this Data Collection"
 
   # ------------------------------------------------------------------
-  # Upload attachment wizard - opened from a Permanent File line
+  # Upload attachment wizard - opened from a Current File line
   # ------------------------------------------------------------------
-  - name: "Worksheet f5a3cee - Upload attachment wizard (Permanent File line)"
+  - name: "Worksheet f5a3cee - Upload attachment wizard (Current File line)"
     steps:
       - step: "Create worksheet"
         action: "create"
@@ -1750,47 +1995,53 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
-      - step: "Create a Permanent File line"
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Create a Current File line"
         action: "create"
-        model: "general_audit_ws_f5a3cee.permanent"
-        save_as: "permanent_line"
+        model: "general_audit_ws_f5a3cee.current"
+        save_as: "current_line"
         as_user: "base.user_admin"
         values:
           worksheet_id: "REC: worksheet.id"
-          description: "Permanent File line with upload"
+          description: "Current File line with upload"
 
       - step: "Create an uploaded file, not yet bound to any record"
         action: "create"
         model: "ir.attachment"
-        save_as: "att_permanent"
+        save_as: "att_current"
         as_user: "base.user_admin"
         values:
-          name: "Uploaded file for Permanent File"
+          name: "Uploaded file for Current File"
           type: "url"
-          url: "https://example.com/uploaded-permanent"
+          url: "https://example.com/uploaded-current"
 
-      - step: "Submit the upload wizard from the Permanent File line"
+      - step: "Submit the upload wizard from the Current File line"
         action: "wizard"
         model: "general_audit_ws_f5a3cee_attachment_upload"
-        target: "permanent_line"
+        target: "current_line"
         as_user: "base.user_admin"
         values:
-          attachment_ids: [[6, 0, ["REC: att_permanent.id"]]]
+          attachment_ids: [[6, 0, ["REC: att_current.id"]]]
         method: "action_submit"
 
-      - step: "Assert the file is attached to the Permanent File line"
-        action: "assert"
-        target: "permanent_line"
-        asserts:
-          attachment_ids:
-            type: "m2m"
-            check: "exact"
-            expected_records:
-              - "REC: att_permanent"
+      - step: "Assert the file is attached to the Current File line"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.line_file"
+        domain:
+          - ["current_id", "=", "REC: current_line.id"]
+          - ["attachment_id", "=", "REC: att_current.id"]
+          - ["state", "=", "draft"]
+        save_as: "line_file"
+        expect_count: 1
 
       - step: "Assert the file is bound to the worksheet record"
         action: "assert"
-        target: "att_permanent"
+        target: "att_current"
         asserts:
           res_model:
             type: "value"
@@ -1847,6 +2098,21 @@ scenarios:
         values:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
+
+      - step: "Open worksheet before Populate"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet open before Populate"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
 
       - step: "Populate a new worksheet"
         action: "call"
@@ -2034,6 +2300,21 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open worksheet before Populate"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet open before Populate"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
       - step: "Populate"
         action: "call"
         target: "worksheet"
@@ -2129,6 +2410,12 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
 
+      - step: "Open the worksheet so lines can be changed"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
       - step: "Create master item: Primary item used twice"
         action: "create"
         model: "general_audit_data_collection"
@@ -2159,7 +2446,7 @@ scenarios:
           description: "Second use"
         expect_error:
           type: "ValidationError"
-          message_contains: "is already used in this worksheet"
+          message_contains: "is already used in this Data Collection"
 
   # ------------------------------------------------------------------
   # Upload attachment wizard - opened from a Primary line
@@ -2174,6 +2461,12 @@ scenarios:
         values:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type.id"
+
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
 
       - step: "Create a Primary line"
         action: "create"
@@ -2204,14 +2497,14 @@ scenarios:
         method: "action_submit"
 
       - step: "Assert the file is attached to the Primary line"
-        action: "assert"
-        target: "primary_line"
-        asserts:
-          attachment_ids:
-            type: "m2m"
-            check: "exact"
-            expected_records:
-              - "REC: att_primary"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.line_file"
+        domain:
+          - ["primary_id", "=", "REC: primary_line.id"]
+          - ["attachment_id", "=", "REC: att_primary.id"]
+          - ["state", "=", "draft"]
+        save_as: "line_file"
+        expect_count: 1
 
       - step: "Assert the file is bound to the worksheet record"
         action: "assert"
@@ -2223,3 +2516,804 @@ scenarios:
           res_id:
             type: "value"
             expected: "EVAL: registry['worksheet'].id"
+
+  # ------------------------------------------------------------------
+  # permanent_ids - validity period of the master item (audit 2026)
+  # ------------------------------------------------------------------
+  - name: "Worksheet f5a3cee - Populate follows the validity period"
+    steps:
+      - step: "Get a seeded category"
+        action: "ref"
+        xml_id: "ssi_general_audit_worksheet_client_package.general_audit_data_collection_category_1_ffbc1f1d"
+        save_as: "category"
+
+      - step: "Create master item: Permanent item without dates"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master_open"
+        as_user: "base.user_admin"
+        values:
+          name: "Permanent item without dates"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+
+      - step: "Create master item: Permanent item ending on the first day"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master_first_day"
+        as_user: "base.user_admin"
+        values:
+          name: "Permanent item ending on the first day"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+          date_end: 2026-01-01
+
+      - step: "Create master item: Permanent item starting on the last day"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master_last_day"
+        as_user: "base.user_admin"
+        values:
+          name: "Permanent item starting on the last day"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+          date_start: 2026-12-31
+
+      - step: "Create master item: Permanent item ending inside the period"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master_cut"
+        as_user: "base.user_admin"
+        values:
+          name: "Permanent item ending inside the period"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+          date_start: 2020-01-01
+          date_end: 2026-06-30
+
+      - step: "Create master item: Permanent item expired before the period"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master_expired"
+        as_user: "base.user_admin"
+        values:
+          name: "Permanent item expired before the period"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+          date_end: 2025-12-31
+
+      - step: "Create master item: Permanent item starting after the period"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master_future"
+        as_user: "base.user_admin"
+        values:
+          name: "Permanent item starting after the period"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+          date_start: 2027-01-01
+
+      - step: "Create master item: Current item with a past end date"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master_current"
+        as_user: "base.user_admin"
+        values:
+          name: "Current item with a past end date"
+          code: "/"
+          type: "current_file"
+          category_id: "REC: category.id"
+          date_end: 2020-01-01
+
+      - step: "Create worksheet"
+        action: "create"
+        model: "general_audit_ws_f5a3cee"
+        save_as: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type.id"
+
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet open"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Populate"
+        action: "call"
+        target: "worksheet"
+        method: "action_populate_details"
+        as_user: "base.user_admin"
+
+      - step: "Assert 1 line: permanent item without dates"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_open.id"]
+        save_as: "found_master_open"
+        expect_count: 1
+
+      - step: "Assert 1 line: permanent item ending on the first day"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_first_day.id"]
+        save_as: "found_master_first_day"
+        expect_count: 1
+
+      - step: "Assert 1 line: permanent item starting on the last day"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_last_day.id"]
+        save_as: "found_master_last_day"
+        expect_count: 1
+
+      - step: "Assert 1 line: permanent item ending inside the period"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_cut.id"]
+        save_as: "found_master_cut"
+        expect_count: 1
+
+      - step: "Assert 0 line: permanent item expired before the period"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_expired.id"]
+        save_as: "found_master_expired"
+        expect_count: 0
+
+      - step: "Assert 0 line: permanent item starting after the period"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_future.id"]
+        save_as: "found_master_future"
+        expect_count: 0
+
+      - step: "Assert 0 line: Current item with a past end date"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.current"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_current.id"]
+        save_as: "found_master_current"
+        expect_count: 0
+
+  # ------------------------------------------------------------------
+  # permanent_ids - Populate keeps the lines that hold work
+  # ------------------------------------------------------------------
+  - name: "Worksheet f5a3cee - Populate keeps filled Permanent File lines"
+    steps:
+      - step: "Get a seeded category"
+        action: "ref"
+        xml_id: "ssi_general_audit_worksheet_client_package.general_audit_data_collection_category_1_ffbc1f1d"
+        save_as: "category"
+
+      - step: "Create master item: Item to expire without work"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master_empty_expired"
+        as_user: "base.user_admin"
+        values:
+          name: "Item to expire without work"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+
+      - step: "Create master item: Item to expire once completed"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master_done_expired"
+        as_user: "base.user_admin"
+        values:
+          name: "Item to expire once completed"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+
+      - step: "Create master item: Item to expire with attachment"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master_attached_expired"
+        as_user: "base.user_admin"
+        values:
+          name: "Item to expire with attachment"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+
+      - step: "Create master item: Item to archive without work"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master_empty_archived"
+        as_user: "base.user_admin"
+        values:
+          name: "Item to archive without work"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+
+      - step: "Create master item: Item to archive once completed"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master_done_archived"
+        as_user: "base.user_admin"
+        values:
+          name: "Item to archive once completed"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+
+      - step: "Create master item: Item to archive with attachment"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master_attached_archived"
+        as_user: "base.user_admin"
+        values:
+          name: "Item to archive with attachment"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+
+      - step: "Create master item: Current item to archive once completed"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master_current"
+        as_user: "base.user_admin"
+        values:
+          name: "Current item to archive once completed"
+          code: "/"
+          type: "current_file"
+          category_id: "REC: category.id"
+
+      - step: "Create worksheet"
+        action: "create"
+        model: "general_audit_ws_f5a3cee"
+        save_as: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type.id"
+
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet open"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Populate"
+        action: "call"
+        target: "worksheet"
+        method: "action_populate_details"
+        as_user: "base.user_admin"
+
+      - step: "Find the line: empty expired"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_empty_expired.id"]
+        save_as: "line_empty_expired"
+        expect_count: 1
+
+      - step: "Find the line: done expired"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_done_expired.id"]
+        save_as: "line_done_expired"
+        expect_count: 1
+
+      - step: "Find the line: attached expired"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_attached_expired.id"]
+        save_as: "line_attached_expired"
+        expect_count: 1
+
+      - step: "Find the line: empty archived"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_empty_archived.id"]
+        save_as: "line_empty_archived"
+        expect_count: 1
+
+      - step: "Find the line: done archived"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_done_archived.id"]
+        save_as: "line_done_archived"
+        expect_count: 1
+
+      - step: "Find the line: attached archived"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_attached_archived.id"]
+        save_as: "line_attached_archived"
+        expect_count: 1
+
+      - step: "Find the Current File line"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.current"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_current.id"]
+        save_as: "line_current"
+        expect_count: 1
+
+      - step: "Create the file of the line: done expired"
+        action: "create"
+        model: "ir.attachment"
+        save_as: "att_done_expired"
+        as_user: "base.user_admin"
+        values:
+          name: "Evidence done expired"
+          type: "url"
+          url: "https://example.com/done_expired"
+
+      - step: "Upload the file from the line: done expired"
+        action: "wizard"
+        model: "general_audit_ws_f5a3cee_attachment_upload"
+        target: "line_done_expired"
+        as_user: "base.user_admin"
+        values:
+          attachment_ids: [[6, 0, ["REC: att_done_expired.id"]]]
+        method: "action_submit"
+
+      - step: "Find the repository file: done expired"
+        action: "search"
+        model: "client_permanent_file.item"
+        domain:
+          - ["attachment_id", "=", "REC: att_done_expired.id"]
+        save_as: "item_done_expired"
+        expect_count: 1
+
+      - step: "Verify the file, which completes the line: done expired"
+        action: "call"
+        target: "item_done_expired"
+        method: "action_verify"
+
+      - step: "Create the file of the line: done archived"
+        action: "create"
+        model: "ir.attachment"
+        save_as: "att_done_archived"
+        as_user: "base.user_admin"
+        values:
+          name: "Evidence done archived"
+          type: "url"
+          url: "https://example.com/done_archived"
+
+      - step: "Upload the file from the line: done archived"
+        action: "wizard"
+        model: "general_audit_ws_f5a3cee_attachment_upload"
+        target: "line_done_archived"
+        as_user: "base.user_admin"
+        values:
+          attachment_ids: [[6, 0, ["REC: att_done_archived.id"]]]
+        method: "action_submit"
+
+      - step: "Find the repository file: done archived"
+        action: "search"
+        model: "client_permanent_file.item"
+        domain:
+          - ["attachment_id", "=", "REC: att_done_archived.id"]
+        save_as: "item_done_archived"
+        expect_count: 1
+
+      - step: "Verify the file, which completes the line: done archived"
+        action: "call"
+        target: "item_done_archived"
+        method: "action_verify"
+
+      - step: "Complete the Current File line"
+        action: "write"
+        target: "line_current"
+        as_user: "base.user_admin"
+        values:
+          complete_ok: true
+
+      - step: "Create the file of the line: attached expired"
+        action: "create"
+        model: "ir.attachment"
+        save_as: "att_expired"
+        as_user: "base.user_admin"
+        values:
+          name: "Evidence attached expired"
+          type: "url"
+          url: "https://example.com/expired"
+
+      - step: "Upload the file from the line: attached expired"
+        action: "wizard"
+        model: "general_audit_ws_f5a3cee_attachment_upload"
+        target: "line_attached_expired"
+        as_user: "base.user_admin"
+        values:
+          attachment_ids: [[6, 0, ["REC: att_expired.id"]]]
+        method: "action_submit"
+
+      - step: "Find the repository file: attached expired"
+        action: "search"
+        model: "client_permanent_file.item"
+        domain:
+          - ["attachment_id", "=", "REC: att_expired.id"]
+        save_as: "item_expired"
+        expect_count: 1
+
+      - step: "Create the file of the line: attached archived"
+        action: "create"
+        model: "ir.attachment"
+        save_as: "att_archived"
+        as_user: "base.user_admin"
+        values:
+          name: "Evidence attached archived"
+          type: "url"
+          url: "https://example.com/archived"
+
+      - step: "Upload the file from the line: attached archived"
+        action: "wizard"
+        model: "general_audit_ws_f5a3cee_attachment_upload"
+        target: "line_attached_archived"
+        as_user: "base.user_admin"
+        values:
+          attachment_ids: [[6, 0, ["REC: att_archived.id"]]]
+        method: "action_submit"
+
+      - step: "Find the repository file: attached archived"
+        action: "search"
+        model: "client_permanent_file.item"
+        domain:
+          - ["attachment_id", "=", "REC: att_archived.id"]
+        save_as: "item_archived"
+        expect_count: 1
+
+      - step: "End the master: empty expired"
+        action: "write"
+        target: "master_empty_expired"
+        as_user: "base.user_admin"
+        values:
+          date_end: 2025-12-31
+
+      - step: "End the master: done expired"
+        action: "write"
+        target: "master_done_expired"
+        as_user: "base.user_admin"
+        values:
+          date_end: 2025-12-31
+
+      - step: "End the master: attached expired"
+        action: "write"
+        target: "master_attached_expired"
+        as_user: "base.user_admin"
+        values:
+          date_end: 2025-12-31
+
+      - step: "Archive the master: empty archived"
+        action: "write"
+        target: "master_empty_archived"
+        as_user: "base.user_admin"
+        values:
+          active: false
+
+      - step: "Archive the master: done archived"
+        action: "write"
+        target: "master_done_archived"
+        as_user: "base.user_admin"
+        values:
+          active: false
+
+      - step: "Archive the master: attached archived"
+        action: "write"
+        target: "master_attached_archived"
+        as_user: "base.user_admin"
+        values:
+          active: false
+
+      - step: "Archive the master: current"
+        action: "write"
+        target: "master_current"
+        as_user: "base.user_admin"
+        values:
+          active: false
+
+      - step: "Populate after the master changes"
+        action: "call"
+        target: "worksheet"
+        method: "action_populate_details"
+        as_user: "base.user_admin"
+
+      - step: "Assert 0 line: empty expired"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_empty_expired.id"]
+        save_as: "after_empty_expired"
+        expect_count: 0
+
+      - step: "Assert 1 line: done expired"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_done_expired.id"]
+        save_as: "after_done_expired"
+        expect_count: 1
+
+      - step: "Assert 1 line: attached expired"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_attached_expired.id"]
+        save_as: "after_attached_expired"
+        expect_count: 1
+
+      - step: "Assert 0 line: empty archived"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_empty_archived.id"]
+        save_as: "after_empty_archived"
+        expect_count: 0
+
+      - step: "Assert 1 line: done archived"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_done_archived.id"]
+        save_as: "after_done_archived"
+        expect_count: 1
+
+      - step: "Assert 1 line: attached archived"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_attached_archived.id"]
+        save_as: "after_attached_archived"
+        expect_count: 1
+
+      - step: "Assert the completed Current File line is kept"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.current"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_current.id"]
+        save_as: "after_current"
+        expect_count: 1
+
+      - step: "Assert the completed line is unchanged"
+        action: "assert"
+        target: "after_done_archived"
+        asserts:
+          complete_ok:
+            type: "value"
+            expected: true
+          description:
+            type: "value"
+            expected: "Item to archive once completed"
+
+      - step: "Assert the attached line keeps its file"
+        action: "assert"
+        target: "after_attached_expired"
+        asserts:
+          item_ids:
+            type: "m2m"
+            check: "exact"
+            expected_records:
+              - "REC: item_expired"
+
+  # ------------------------------------------------------------------
+  # action_populate_details - rejected outside On Progress
+  # ------------------------------------------------------------------
+  - name: "Worksheet f5a3cee - Populate is rejected outside On Progress"
+    steps:
+      - step: "Get a seeded category"
+        action: "ref"
+        xml_id: "ssi_general_audit_worksheet_client_package.general_audit_data_collection_category_1_ffbc1f1d"
+        save_as: "category"
+
+      - step: "Create master item: Permanent item before the checks"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master_before"
+        as_user: "base.user_admin"
+        values:
+          name: "Permanent item before the checks"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+
+      - step: "Create worksheet"
+        action: "create"
+        model: "general_audit_ws_f5a3cee"
+        save_as: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type.id"
+
+      - step: "Populate in draft must be rejected"
+        action: "call"
+        target: "worksheet"
+        method: "action_populate_details"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "The Data Collection is not On Progress"
+
+      - step: "Assert nothing was populated in draft"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_before.id"]
+        save_as: "draft_lines"
+        expect_count: 0
+
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet open"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Populate while On Progress"
+        action: "call"
+        target: "worksheet"
+        method: "action_populate_details"
+        as_user: "base.user_admin"
+
+      - step: "Create master item: Permanent item added after Populate"
+        action: "create"
+        model: "general_audit_data_collection"
+        save_as: "master_after"
+        as_user: "base.user_admin"
+        values:
+          name: "Permanent item added after Populate"
+          code: "/"
+          type: "permanent_file"
+          category_id: "REC: category.id"
+
+      - step: "Fill required conclusion fields before confirm"
+        action: "write"
+        target: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          conclusion_id: "REC: conclusion.id"
+          conclusion: "Checked."
+
+      - step: "Confirm worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet confirmed"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Populate in confirm must be rejected"
+        action: "call"
+        target: "worksheet"
+        method: "action_populate_details"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "The Data Collection is not On Progress"
+
+      - step: "Assert nothing was added in confirm"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_after.id"]
+        save_as: "confirm_lines"
+        expect_count: 0
+
+      - step: "Approve worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet done"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+
+      - step: "Archive the populated master"
+        action: "write"
+        target: "master_before"
+        as_user: "base.user_admin"
+        values:
+          active: false
+
+      - step: "Populate in done must be rejected"
+        action: "call"
+        target: "worksheet"
+        method: "action_populate_details"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "The Data Collection is not On Progress"
+
+      - step: "Assert nothing was added in done"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_after.id"]
+        save_as: "done_new_lines"
+        expect_count: 0
+
+      - step: "Assert nothing was removed in done"
+        action: "search"
+        model: "general_audit_ws_f5a3cee.permanent"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["data_collection_id", "=", "REC: master_before.id"]
+        save_as: "done_old_lines"
+        expect_count: 1

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 OpenSynergy Indonesia
+     Copyright 2026 PT. Simetri Sinergi Indonesia
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html). -->
+<odoo>
+    <record id="general_audit_ws_f5a3cee_line_file_internal_user_rule" model="ir.rule">
+        <field name="name">Data Collection (f5a3cee) File - Internal Users</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_line_file" />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field name="domain_force">[
+      '|',
+      '|',
+      '|',
+      ('worksheet_id.user_id','=',user.id),
+      ('worksheet_id.reviewer_id','=',user.id),
+      ('worksheet_id.general_audit_id.user_id','=',user.id),
+      ('worksheet_id.general_audit_id.reviewer_id','=',user.id),
+    ]</field>
+        <field name="perm_unlink" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_read" eval="1" />
+        <field name="perm_create" eval="1" />
+    </record>
+    <!-- The audit team may add and verify files, not delete them; the
+         worksheet itself stays read-only for the team. -->
+    <record
+        id="general_audit_ws_f5a3cee_line_file_internal_user_team_rule"
+        model="ir.rule"
+    >
+        <field
+            name="name"
+        >Data Collection (f5a3cee) File - Internal Users - Audit Team</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_line_file" />
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field name="domain_force">[
+        ("worksheet_id.general_audit_id.team_allocation_user_ids", "in", [user.id])
+    ]</field>
+        <field name="perm_unlink" eval="0" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_read" eval="1" />
+        <field name="perm_create" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_line_file_company_rule" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) File - Responsible to company data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_line_file" />
+        <field
+            name="groups"
+            eval="[(4, ref('general_audit_ws_f5a3cee_company_group'))]"
+        />
+        <field
+            name="domain_force"
+        >[('worksheet_id.company_id','=',user.company_id.id)]</field>
+        <field name="perm_unlink" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_read" eval="1" />
+        <field name="perm_create" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_line_file_companies_rule" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) File - Responsible to company and all child companies data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_line_file" />
+        <field
+            name="groups"
+            eval="[(4, ref('general_audit_ws_f5a3cee_company_child_group'))]"
+        />
+        <field
+            name="domain_force"
+        >[('worksheet_id.company_id','in',user.company_ids.ids)]</field>
+        <field name="perm_unlink" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_read" eval="1" />
+        <field name="perm_create" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_line_file_all_rule" model="ir.rule">
+        <field name="name">Data Collection (f5a3cee) File - All</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_line_file" />
+        <field name="groups" eval="[(4, ref('general_audit_ws_f5a3cee_all_group'))]" />
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="perm_unlink" eval="1" />
+        <field name="perm_write" eval="1" />
+        <field name="perm_read" eval="1" />
+        <field name="perm_create" eval="1" />
+    </record>
+    <record id="general_audit_ws_f5a3cee_line_file_ou_role" model="ir.rule">
+        <field
+            name="name"
+        >Data Collection (f5a3cee) File - Responsible to operating unit data</field>
+        <field name="model_id" ref="model_general_audit_ws_f5a3cee_line_file" />
+        <field name="groups" eval="[(4, ref('general_audit_ws_f5a3cee_ou_group'))]" />
+        <field
+            name="domain_force"
+        >[('worksheet_id.operating_unit_id','in',[g.id for g in user.operating_unit_ids])]</field>
+        <field name="perm_unlink" eval="0" />
+        <field name="perm_write" eval="0" />
+        <field name="perm_read" eval="1" />
+        <field name="perm_create" eval="0" />
+    </record>
+</odoo>

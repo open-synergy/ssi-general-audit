@@ -11,7 +11,8 @@ class GeneralAuditWsF5a3ceeFileLineMixin(models.AbstractModel):
 
     Common part of the Permanent File and Current File lines.  Rows are
     populated from the Data Collection master items of the type of the
-    concrete model, or added by the user without a master item.
+    concrete model, or added by the user.  A concrete model may require the
+    master item.
 
     A concrete model sets ``_worksheet_field`` to the worksheet one2many
     that holds its lines, and declares what differs per table: the domain
@@ -76,7 +77,10 @@ class GeneralAuditWsF5a3ceeFileLineMixin(models.AbstractModel):
     date = fields.Date(
         string="Date",
         required=False,
-        help="Date associated with the item or its supporting documents.",
+        help=(
+            "Day of the latest verification of the files of the line, locked "
+            "while the line has files. Entered by hand otherwise."
+        ),
     )
     complete_ok = fields.Boolean(
         string="Completed",
@@ -125,9 +129,20 @@ class GeneralAuditWsF5a3ceeFileLineMixin(models.AbstractModel):
             siblings = record.worksheet_id[record._worksheet_field] - record
             if record.data_collection_id in siblings.data_collection_id:
                 raise ValidationError(
-                    _("Data Collection %s is already used in this worksheet.")
+                    _(
+                        "Data Collection item %s is already used in this Data Collection."
+                    )
                     % record.data_collection_id.code
                 )
+
+    def _filter_removable(self):
+        """Return the lines that Populate is allowed to delete.
+
+        :return: the removable lines, all of them unless a model says
+            otherwise
+        :rtype: recordset
+        """
+        return self
 
     def _fill_from_master(self):
         """Fill the empty description and category from the master item.

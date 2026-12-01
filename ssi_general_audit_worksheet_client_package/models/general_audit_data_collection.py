@@ -15,8 +15,11 @@ class GeneralAuditDataCollection(models.Model):
     client. An item of type Account Type belongs to one client account type
     and fills the Details tab of the Data Collection worksheet; an item of
     type Permanent File or Current File is not tied to an account type and
-    fills the Permanent/Current tab. An item of type Primary has no account type and
-    no category, and fills the Primary tab.
+    fills the Permanent/Current tab. An item of type Primary has no account
+    type and no category, and fills the Primary tab.
+
+    An item of type Permanent File can be limited to a validity period: it
+    only fills the worksheets whose audit period overlaps that period.
     """
 
     _name = "general_audit_data_collection"
@@ -59,6 +62,20 @@ class GeneralAuditDataCollection(models.Model):
         help=(
             "Category used to classify this data collection item. Required "
             "unless the type is Primary."
+        ),
+    )
+    date_start = fields.Date(
+        string="Valid From",
+        help=(
+            "First day the item is requested; Populate uses the item only for "
+            "audit periods that overlap its validity. Empty: no lower limit."
+        ),
+    )
+    date_end = fields.Date(
+        string="Valid Until",
+        help=(
+            "Last day the item is requested; Populate uses the item only for "
+            "audit periods that overlap its validity. Empty: no upper limit."
         ),
     )
 
@@ -129,6 +146,31 @@ class GeneralAuditDataCollection(models.Model):
                 raise ValidationError(
                     _("Category is required when the type is not Primary.")
                 )
+
+    @api.constrains("date_start", "date_end")
+    def _check_date_range(self):
+        """Require the end date not to precede the start date.
+
+        :raises ValidationError: if ``date_end`` is before ``date_start``.
+        """
+        for record in self:
+            if (
+                record.date_start
+                and record.date_end
+                and record.date_end < record.date_start
+            ):
+                error_message = (
+                    _(
+                        """
+Context: Save a Data Collection item
+Database ID: %s
+Problem: Valid Until is before Valid From
+Solution: Set Valid Until on or after Valid From
+"""
+                    )
+                    % (record.id,)
+                )
+                raise ValidationError(error_message)
 
     @api.onchange("type")
     def onchange_account_type_id(self):
