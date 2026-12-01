@@ -106,11 +106,28 @@ class GeneralAuditWSf5a3ceeAttachmentUpload(models.TransientModel):
         line = self._get_line()
         if not self.attachment_ids:
             return {"type": "ir.actions.act_window_close"}
+        self._release_own_attachments()
         if line._name == "general_audit_ws_f5a3cee.permanent":
             self._upload_to_repository(line)
         else:
             self._upload_to_line(line)
         return {"type": "ir.actions.act_window_close"}
+
+    def _release_own_attachments(self):
+        """Detach the files that Odoo linked to this upload window.
+
+        Files chosen after a refused Submit are linked to the saved wizard.
+        Without a record again, they are linked to their target like any new
+        upload.  Files of other records or other users are left untouched.
+        """
+        self.ensure_one()
+        own = self.attachment_ids.sudo().filtered(
+            lambda attachment: attachment.res_model == self._name
+            and attachment.res_id == self.id
+            and not attachment.res_field
+            and attachment.create_uid == self.env.user
+        )
+        own.write({"res_id": 0})
 
     def _upload_to_line(self, line):
         """Create one draft file per uploaded file on a line.

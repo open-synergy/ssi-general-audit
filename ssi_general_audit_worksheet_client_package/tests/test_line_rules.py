@@ -294,6 +294,37 @@ class TestLineRules(YamlTransactionCase):
             record.with_user(self.reviewer).write({"name": "reviewed"})
         line_file.with_user(self.member).write({"name": "own"})
 
+    def test_upload_again_after_a_refused_submit(self):
+        """Accept files that Odoo linked to the upload window itself.
+
+        Python-only test, trigger P10 (limitation L-09): the fixture encodes
+        files and builds the users of the engagement.
+        """
+        wizard_model = "general_audit_ws_f5a3cee_attachment_upload"
+        wizard = (
+            self.env[wizard_model]
+            .with_user(self.member)
+            .with_context(active_model=self.primary._name, active_id=self.primary.id)
+            .create({})
+        )
+        attachment = (
+            self.env["ir.attachment"]
+            .with_user(self.member)
+            .create(
+                {
+                    "name": "second try",
+                    "datas": base64.b64encode(b"second try"),
+                    "res_model": wizard_model,
+                    "res_id": wizard.id,
+                }
+            )
+        )
+        wizard.attachment_ids = attachment
+        wizard.action_submit()
+        self.assertIn(attachment, self.primary.sudo().file_ids.attachment_id)
+        self.assertEqual(attachment.sudo().res_model, self.worksheet._name)
+        self.assertEqual(attachment.sudo().res_id, self.worksheet.id)
+
     def test_attachment_of_another_record_is_refused(self):
         """Refuse an attachment that already belongs to another record.
 
