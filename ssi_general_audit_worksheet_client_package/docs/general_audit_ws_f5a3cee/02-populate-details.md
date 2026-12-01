@@ -58,9 +58,9 @@
    - Click the line to open it. **Files** lists its documents with their validity
      period. Click a document to read its details, such as the verifier and the reasons.
    - Use **Download** on a document. Users who may upload or review the documents of the
-     client also get **Verify**. A validator or a reviewer also gets **Retire**,
-     **Cancel Retirement**, **Replace** and **Void**. The text below the list explains
-     **Retire**, **Replace** and **Void**.
+     client also get **Verify**. A validator, the responsible user or a reviewer also
+     gets **Retire**, **Cancel Retirement**, **Replace** and **Void**. The text below
+     the list explains **Retire**, **Replace** and **Void**.
    - Documents of other periods are listed in the **Permanent File Repositories** menu
      (Configuration, Standard & Regulation, Data Collections), for users of the group
      _Permanent File Repository_.

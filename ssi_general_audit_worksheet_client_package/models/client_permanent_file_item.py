@@ -49,8 +49,8 @@ class ClientPermanentFileItem(models.Model):
     a newer version or voided.  Files are never deleted.
 
     Anyone who may upload documents to the repository may verify them, the own
-    uploads included; retiring, replacing and voiding need a validator or a
-    reviewer.  The state, the verifier and the action dates change only
+    uploads included; retiring, replacing and voiding need a validator, the
+    responsible user or a reviewer.  The state, the verifier and the action dates change only
     through the action methods; the attachment of a verified file, or of a file kept in
     the archive of a confirmed worksheet, cannot be deleted or overwritten.
 
@@ -890,13 +890,13 @@ Solution: Ask the uploader, a validator or a reviewer of the engagement
                 raise AccessError(error_message)
 
     def _check_action_access(self):
-        """Require access to the repository file and the role of verifier.
+        """Require access to the repository file and a role allowed to act.
 
         The superuser is not restricted.  Reading the file only through the
         archive of a worksheet is not enough.
 
-        :raises AccessError: if the user may not change the file or is not a
-            verifier of the repository
+        :raises AccessError: if the user may not change the file, or is not a
+            validator, responsible user or reviewer of the repository
         """
         self.ensure_one()
         if self.env.su:
@@ -904,14 +904,14 @@ Solution: Ask the uploader, a validator or a reviewer of the engagement
         self.check_access_rights("read")
         # The write rules, because reading an archive must not allow actions.
         self.check_access_rule("write")
-        if not self.file_id.sudo()._is_verifier(self.env.user):
+        if not self.file_id.sudo()._is_action_user(self.env.user):
             error_message = (
                 _(
                     """
 Context: Run an action on a Permanent File document
 Database ID: %s
-Problem: You are neither a validator nor a reviewer of this client
-Solution: Ask a validator or the reviewer of the engagement
+Problem: You are not a validator, the responsible user or a reviewer of this client
+Solution: Ask a validator, the responsible user or the reviewer of the engagement
 """
                 )
                 % (self.id,)

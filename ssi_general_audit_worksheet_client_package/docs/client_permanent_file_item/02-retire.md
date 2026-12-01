@@ -3,16 +3,17 @@
 > **Module:** `ssi_general_audit_worksheet_client_package`\
 > **Model:** `client_permanent_file_item`\
 > **Menu:** Risk Assessment > Client Assistance Package > Data Collection\
-> **Actor:** validator, or reviewer of a current engagement of the client
+> **Actor:** validator, or responsible user or reviewer of a current engagement of the\
+> client
 
 ## Pre-Condition
 
 - **Record:** The document is **Verified** and not retired.
 - **Access:** User may access the Permanent File repository of the client (team of a
   current engagement, or a data ownership group of Data Collection) and is a member of
-  group _Data Collection (f5a3cee) — Validator_ or the reviewer of a current engagement
-  or Data Collection of the client. The **Permanent File Repositories** menu also needs
-  the group _Permanent File Repository_.
+  group _Data Collection (f5a3cee) — Validator_, or the responsible user or reviewer of
+  a current engagement or Data Collection of the client. The **Permanent File
+  Repositories** menu also needs the group _Permanent File Repository_.
 
 ## Flow
 

@@ -33,7 +33,7 @@
 - The document is **Verified**; **Verified By** and **Verified On** are filled.
 - A user may verify the own upload; the document is then marked **Self Verified**.
 - Verifying gives no right to **Retire**, **Cancel Retirement**, **Replace** or
-  **Void**; these stay with a validator or a reviewer.
+  **Void**; these stay with a validator, the responsible user or a reviewer.
 - The file, its name and **Valid From** of the document can no longer be changed.
 - Running Data Collection documents whose line shows only verified documents mark the
   line **Completed**.

@@ -139,6 +139,23 @@ setup:
             - - "REF: base.group_user"
               - "REF:
                 ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_validator_group"
+    - step: Create user member
+      action: create
+      model: res.users
+      save_as: member
+      values:
+        name: PF member
+        login:
+          "EVAL: 'pf_member_%d' %
+          env['res.users'].with_context(active_test=False).search_count([])"
+        groups_id:
+          - - 6
+            - 0
+            - - "REF: base.group_user"
+              - "REF:
+                ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_user_group"
+              - "REF:
+                ssi_general_audit_worksheet_client_package.general_audit_ws_f5a3cee_company_group"
     - step: Create audit
       action: create
       model: general_audit
@@ -298,7 +315,7 @@ scenarios:
           attachment_id: "REC: att_reviewer.id"
         expect_error:
           type: AccessError
-  - name: Access - actions require the validator or reviewer role
+  - name: Access - actions require the validator, responsible or reviewer role
     steps:
       - step: Reviewer without the user group verifies
         action: call
@@ -322,10 +339,10 @@ scenarios:
         action: call
         target: file_a
         method: action_retire
-        as_user: auditor
+        as_user: member
         expect_error:
           type: AccessError
-          message_contains: neither a validator
+          message_contains: not a validator
         args:
           - No longer used
           - 2026-12-31
@@ -333,12 +350,25 @@ scenarios:
         action: call
         target: file_a
         method: action_void
-        as_user: auditor
+        as_user: member
         expect_error:
           type: AccessError
-          message_contains: neither a validator
+          message_contains: not a validator
         args:
           - Wrong file
+      - step: Responsible user retires
+        action: call
+        target: file_a
+        method: action_retire
+        as_user: auditor
+        args:
+          - No longer used
+          - 2026-12-31
+      - step: Responsible user cancels the retirement
+        action: call
+        target: file_a
+        method: action_unretire
+        as_user: auditor
       - step: Create attachment att_new
         action: create
         model: ir.attachment
@@ -427,7 +457,7 @@ scenarios:
         values:
           name: att_auditor.txt
           datas: Y29udGVudC1k
-        as_user: auditor
+        as_user: member
       - step: Create file file_u
         action: create
         model: client_permanent_file.item
@@ -435,12 +465,12 @@ scenarios:
         values:
           file_id: "REC: repo.id"
           attachment_id: "REC: att_auditor.id"
-        as_user: auditor
+        as_user: member
       - step: Uploader without role verifies the own file
         action: call
         target: file_u
         method: action_verify
-        as_user: auditor
+        as_user: member
       - step: Assert self verified by the uploader
         action: assert
         target: file_u
@@ -450,7 +480,7 @@ scenarios:
             expected: verified
           verified_by_id:
             type: m2o
-            expected: "REC: auditor"
+            expected: "REC: member"
           self_verified:
             type: value
             expected: true
@@ -458,10 +488,10 @@ scenarios:
         action: call
         target: file_u
         method: action_retire
-        as_user: auditor
+        as_user: member
         expect_error:
           type: AccessError
-          message_contains: neither a validator
+          message_contains: not a validator
         args:
           - No longer used
           - 2026-12-31
@@ -469,18 +499,18 @@ scenarios:
         action: call
         target: file_u
         method: action_unretire
-        as_user: auditor
+        as_user: member
         expect_error:
           type: AccessError
-          message_contains: neither a validator
+          message_contains: not a validator
       - step: Uploader without role voids the own file
         action: call
         target: file_u
         method: action_void
-        as_user: auditor
+        as_user: member
         expect_error:
           type: AccessError
-          message_contains: neither a validator
+          message_contains: not a validator
         args:
           - Wrong file
       - step: Create attachment att_other

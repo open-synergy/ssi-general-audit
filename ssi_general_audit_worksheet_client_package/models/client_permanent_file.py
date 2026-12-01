@@ -274,6 +274,23 @@ Solution: Select a Data Collection of type Permanent File
         worksheets = self._get_current_worksheets(audits)
         return user in (audits.mapped("reviewer_id") | worksheets.mapped("reviewer_id"))
 
+    def _is_action_user(self, user):
+        """Tell whether a user may retire, replace and void the files.
+
+        These are the verifiers, plus the responsible user of a current audit
+        or Data Collection worksheet of the client.
+
+        :param user: ``res.users`` record
+        :return: ``True`` if the user may run those actions
+        :rtype: bool
+        """
+        self.ensure_one()
+        if self._is_verifier(user):
+            return True
+        audits = self._get_current_audits()
+        worksheets = self._get_current_worksheets(audits)
+        return user in (audits.mapped("user_id") | worksheets.mapped("user_id"))
+
     @api.model
     def _merge_partner_files(self, partners):
         """Merge the duplicated repositories of merged partners.
