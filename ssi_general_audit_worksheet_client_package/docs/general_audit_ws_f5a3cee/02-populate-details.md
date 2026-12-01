@@ -37,7 +37,9 @@
 6. To add files to a data line, click the **Upload Attachment** button at the end of the
    line, choose the files and click **Submit**. Each file is added to the line as a
    **Draft** file and kept as an attachment of the Data Collection. The button is shown
-   for saved lines while the status is **On Progress**. Click the data line to open it:
+   for saved lines while the status is **On Progress**. When **Submit** is refused, for
+   example because the line already holds one of the files, remove that file from the
+   list, choose other files and click **Submit** again. Click the data line to open it:
    **Files** lists its files, each with **Download**, **Verify**, **Cancel
    Verification** and **Delete**. **Verify** is shown to users who may upload or review
    the files of the Data Collection, **Cancel Verification** to a validator or the
@@ -133,7 +135,9 @@
   rejected, restarted and confirmed again.
 - A draft file or draft document is renamed or its content changed only by its uploader,
   a validator or the reviewer. A file of a line cannot take an attachment that belongs
-  to another record, and a line cannot hold two files with the same content.
+  to another record, and a line cannot hold two files with the same content. The rule
+  applies per line: the same file may be added to several lines, and each line verifies
+  it separately.
 - **Completed** can be switched only by users who may change the Data Collection.
 - Lines you already filled in (date, files, completion) are not changed.
 - Data lines, **Current File** lines and **Client Assistance Package** lines whose
