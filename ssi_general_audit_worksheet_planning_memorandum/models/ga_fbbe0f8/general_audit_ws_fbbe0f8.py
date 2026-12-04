@@ -32,7 +32,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
       performance materiality (PM), and tolerable misstatement (TM).
     * **Specific materiality** (``link_4_ids``) — Material account type
       mappings.
-    * **Inherent risk finance** (``link_5_id``) — Review note.
+    * **Inherent risk finance** (``link_5_id``) — Conclusion.
     * **Team preliminary engagement** (``link_6_id``) — Communication
       dates.
     * **Team communication risk assessment** (``link_37_id``) —
@@ -654,12 +654,32 @@ class GeneralAuditWSfbbe0f8(models.Model):
         ),
     )
 
+    @api.depends(
+        "link_5_id",
+        "link_5_id.conclusion",
+    )
+    def _compute_inherent_finance_review(self):
+        """Copy the conclusion of the financial statement level inherent risk.
+
+        Follows the source while the worksheet is draft or open and
+        keeps the stored value afterwards.
+        """
+        for record in self:
+            result = record.inherent_finance_review
+            if record.state in record._get_following_states():
+                result = False
+                if record.link_5_id:
+                    result = record.link_5_id.conclusion
+            record.inherent_finance_review = result
+
     inherent_finance_review = fields.Text(
-        related="link_5_id.review",
+        string="Review Notes",
+        compute_sudo=True,
+        compute="_compute_inherent_finance_review",
         store=True,
         help=(
             "Taken from the 'Financial Statement Level Inherent Risk' "
-            "worksheet, field 'Review Notes'."
+            "worksheet, field 'Conclusion Additional Explanation'."
         ),
     )
 
