@@ -678,6 +678,7 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type_c16abd7.id"
           review: "Inherent risk financial statement review note."
+          conclusion: "Inherent risk financial statement conclusion note."
 
       - step: "Open worksheet c16abd7"
         action: "call"
@@ -1029,7 +1030,7 @@ scenarios:
         asserts:
           inherent_finance_review:
             type: "value"
-            expected: "Inherent risk financial statement review note."
+            expected: "Inherent risk financial statement conclusion note."
 
       - step:
           "Assert team_pe_review from link_37 (b1f820c) and communication dates from
