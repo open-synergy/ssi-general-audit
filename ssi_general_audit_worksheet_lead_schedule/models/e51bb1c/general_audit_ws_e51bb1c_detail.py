@@ -34,7 +34,7 @@ class GeneralAuditWSe51bb1cDetail(models.Model):
     )
     audit_procedure_category_id = fields.Many2one(
         comodel_name="general_audit_audit_procedure_category",
-        string="Key Audit Procesure",
+        string="Key Audit Procedure",
         related=False,
     )
     step_ids = fields.Many2many(
