@@ -1,0 +1,181 @@
+options:
+  auto_refresh: true
+setup:
+  steps:
+    - action: create
+      model: hr.employee
+      save_as: employee
+      step: Create employee
+      values:
+        name: Test Employee - Audit Experience
+scenarios:
+  - name: Single closed period counts both end dates
+    steps:
+      - step: Record experience period 1
+        action: create
+        model: general_audit_employee_experience
+        save_as: experience_1
+        values:
+          employee_id: "REC: employee.id"
+          date_start: 2011-01-01
+          date_end: 2020-12-31
+      - step: Assert total years of experience
+        action: assert
+        target: employee
+        asserts:
+          audit_experience_year:
+            type: value
+            expected: 10
+  - name: Gap between periods is not counted
+    steps:
+      - step: Record experience period 1
+        action: create
+        model: general_audit_employee_experience
+        save_as: experience_1
+        values:
+          employee_id: "REC: employee.id"
+          date_start: 2011-01-01
+          date_end: 2013-12-31
+      - step: Record experience period 2
+        action: create
+        model: general_audit_employee_experience
+        save_as: experience_2
+        values:
+          employee_id: "REC: employee.id"
+          date_start: 2016-01-01
+          date_end: 2017-12-31
+      - step: Assert total years of experience
+        action: assert
+        target: employee
+        asserts:
+          audit_experience_year:
+            type: value
+            expected: 5
+  - name: Overlapping periods are counted once
+    steps:
+      - step: Record experience period 1
+        action: create
+        model: general_audit_employee_experience
+        save_as: experience_1
+        values:
+          employee_id: "REC: employee.id"
+          date_start: 2011-01-01
+          date_end: 2015-12-31
+      - step: Record experience period 2
+        action: create
+        model: general_audit_employee_experience
+        save_as: experience_2
+        values:
+          employee_id: "REC: employee.id"
+          date_start: 2013-01-01
+          date_end: 2016-12-31
+      - step: Assert total years of experience
+        action: assert
+        target: employee
+        asserts:
+          audit_experience_year:
+            type: value
+            expected: 6
+  - name: Adjacent periods are merged
+    steps:
+      - step: Record experience period 1
+        action: create
+        model: general_audit_employee_experience
+        save_as: experience_1
+        values:
+          employee_id: "REC: employee.id"
+          date_start: 2019-01-01
+          date_end: 2019-06-30
+      - step: Record experience period 2
+        action: create
+        model: general_audit_employee_experience
+        save_as: experience_2
+        values:
+          employee_id: "REC: employee.id"
+          date_start: 2019-07-01
+          date_end: 2019-12-31
+      - step: Assert total years of experience
+        action: assert
+        target: employee
+        asserts:
+          audit_experience_year:
+            type: value
+            expected: 1
+  - name: Partial year is rounded down
+    steps:
+      - step: Record experience period 1
+        action: create
+        model: general_audit_employee_experience
+        save_as: experience_1
+        values:
+          employee_id: "REC: employee.id"
+          date_start: 2019-01-01
+          date_end: 2020-12-30
+      - step: Assert total years of experience
+        action: assert
+        target: employee
+        asserts:
+          audit_experience_year:
+            type: value
+            expected: 1
+  - name: Running period counts until today
+    steps:
+      - step: Record experience period 1
+        action: create
+        model: general_audit_employee_experience
+        save_as: experience_1
+        values:
+          employee_id: "REC: employee.id"
+          date_start: "EVAL: (datetime.now() - timedelta(days=3 * 365 + 10)).date()"
+      - step: Assert total years of experience
+        action: assert
+        target: employee
+        asserts:
+          audit_experience_year:
+            type: value
+            expected: 3
+  - name: Future end date counts until today only
+    steps:
+      - step: Record experience period 1
+        action: create
+        model: general_audit_employee_experience
+        save_as: experience_1
+        values:
+          employee_id: "REC: employee.id"
+          date_start: "EVAL: (datetime.now() - timedelta(days=2 * 365 + 10)).date()"
+          date_end: "EVAL: (datetime.now() + timedelta(days=900)).date()"
+      - step: Assert total years of experience
+        action: assert
+        target: employee
+        asserts:
+          audit_experience_year:
+            type: value
+            expected: 2
+  - name: Future period is ignored
+    steps:
+      - step: Record experience period 1
+        action: create
+        model: general_audit_employee_experience
+        save_as: experience_1
+        values:
+          employee_id: "REC: employee.id"
+          date_start: "EVAL: (datetime.now() + timedelta(days=30)).date()"
+      - step: Assert total years of experience
+        action: assert
+        target: employee
+        asserts:
+          audit_experience_year:
+            type: value
+            expected: 0
+  - name: Date end earlier than date start is rejected
+    steps:
+      - step: Record a period that ends before it starts
+        action: create
+        model: general_audit_employee_experience
+        expect_error:
+          type: ValidationError
+          message_contains: Date End is earlier than Date Start
+        values:
+          employee_id: "REC: employee.id"
+          date_start: 2020-01-02
+          date_end: 2020-01-01
