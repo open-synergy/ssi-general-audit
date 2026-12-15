@@ -1,0 +1,309 @@
+options:
+  auto_refresh: true
+
+scenarios:
+  - name: "Load Client Accounts maps only the accounts valid in the audit period"
+    steps:
+      - step: "Get config parameter model"
+        action: "search"
+        model: "ir.config_parameter"
+        domain: []
+        save_as: "config_parameter"
+        limit: 1
+
+      - step: "Allow enough CPA licenses for this scenario"
+        action: "call"
+        target: "config_parameter"
+        method: "set_param"
+        args:
+          - "ssi_general_audit.max_number_of_cpa_license"
+          - "100"
+
+      - step: "Create client partner"
+        action: "create"
+        model: "res.partner"
+        save_as: "client"
+        as_user: "base.user_admin"
+        values:
+          name: "Test Client - Validity"
+          is_company: true
+
+      - step: "Create accountant partner"
+        action: "create"
+        model: "res.partner"
+        save_as: "accountant"
+        as_user: "base.user_admin"
+        values:
+          name: "Test Accountant - Validity"
+
+      - step: "Get CPA license id category"
+        action: "ref"
+        xml_id: "ssi_partner_identification_cpa_license.partner_identification_accountant_cpa_license"
+        save_as: "cpa_category"
+
+      - step: "Grant accountant a CPA license"
+        action: "create"
+        model: "res.partner.id_number"
+        save_as: "cpa_license"
+        as_user: "base.user_admin"
+        values:
+          partner_id: "REC: accountant.id"
+          category_id: "REC: cpa_category.id"
+          name: "CPA-VALID-0001"
+
+      - step: "Create account type set"
+        action: "create"
+        model: "client_account_type_set"
+        save_as: "account_type_set"
+        as_user: "base.user_admin"
+        values:
+          name: "Test Account Type Set - Validity"
+          code: "/"
+
+      - step: "Create financial accounting standard"
+        action: "create"
+        model: "accountant.financial_accounting_standard"
+        save_as: "standard"
+        as_user: "base.user_admin"
+        values:
+          name: "Test Financial Accounting Standard - Validity"
+          code: "/"
+
+      - step: "Create general audit"
+        action: "create"
+        model: "general_audit"
+        save_as: "audit"
+        as_user: "base.user_admin"
+        values:
+          title: "Test General Audit - Validity"
+          partner_id: "REC: client.id"
+          accountant_id: "REC: accountant.id"
+          account_type_set_id: "REC: account_type_set.id"
+          financial_accounting_standard_id: "REC: standard.id"
+          date_start: 2026-01-01
+          date_end: 2026-12-31
+          need_interim: false
+          need_previous: false
+          num_of_consecutive_audit_firm: 1
+          num_of_consecutive_audit_accountant: 1
+
+      - step: "Open general audit"
+        action: "call"
+        target: "audit"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Create client account group"
+        action: "create"
+        model: "client_account_group"
+        save_as: "group"
+        as_user: "base.user_admin"
+        values:
+          name: "Test Group - Validity"
+          code: "/"
+          sequence: 1
+          normal_balance: "dr"
+
+      - step: "Create client account type"
+        action: "create"
+        model: "client_account_type"
+        save_as: "account_type"
+        as_user: "base.user_admin"
+        values:
+          name: "Cash - Validity"
+          code: "/"
+          group_id: "REC: group.id"
+          sequence: 1
+          normal_balance: "dr"
+
+      - step: "Create account V-NODATE"
+        action: "create"
+        model: "client_account"
+        save_as: "undated"
+        as_user: "base.user_admin"
+        values:
+          name: "Account V-NODATE - Validity"
+          code: "V-NODATE"
+          partner_id: "REC: client.id"
+          type_id: "REC: account_type.id"
+
+      - step: "Create account V-EDGESTART"
+        action: "create"
+        model: "client_account"
+        save_as: "edge_start"
+        as_user: "base.user_admin"
+        values:
+          name: "Account V-EDGESTART - Validity"
+          code: "V-EDGESTART"
+          partner_id: "REC: client.id"
+          type_id: "REC: account_type.id"
+          date_start: 2025-01-01
+          date_end: 2026-01-01
+
+      - step: "Create account V-EDGEEND"
+        action: "create"
+        model: "client_account"
+        save_as: "edge_end"
+        as_user: "base.user_admin"
+        values:
+          name: "Account V-EDGEEND - Validity"
+          code: "V-EDGEEND"
+          partner_id: "REC: client.id"
+          type_id: "REC: account_type.id"
+          date_start: 2026-12-31
+          date_end: 2027-12-31
+
+      - step: "Create account V-EXPIRED"
+        action: "create"
+        model: "client_account"
+        save_as: "expired"
+        as_user: "base.user_admin"
+        values:
+          name: "Account V-EXPIRED - Validity"
+          code: "V-EXPIRED"
+          partner_id: "REC: client.id"
+          type_id: "REC: account_type.id"
+          date_end: 2025-12-31
+
+      - step: "Create account V-FUTURE"
+        action: "create"
+        model: "client_account"
+        save_as: "future"
+        as_user: "base.user_admin"
+        values:
+          name: "Account V-FUTURE - Validity"
+          code: "V-FUTURE"
+          partner_id: "REC: client.id"
+          type_id: "REC: account_type.id"
+          date_start: 2027-01-01
+
+      - step: "Create account V-MAPPED"
+        action: "create"
+        model: "client_account"
+        save_as: "mapped"
+        as_user: "base.user_admin"
+        values:
+          name: "Account V-MAPPED - Validity"
+          code: "V-MAPPED"
+          partner_id: "REC: client.id"
+          type_id: "REC: account_type.id"
+          date_end: 2025-12-31
+
+      - step: "Create another client partner"
+        action: "create"
+        model: "res.partner"
+        save_as: "other_client"
+        as_user: "base.user_admin"
+        values:
+          name: "Test Other Client - Validity"
+          is_company: true
+
+      - step: "Create account V-OTHER"
+        action: "create"
+        model: "client_account"
+        save_as: "other"
+        as_user: "base.user_admin"
+        values:
+          name: "Account V-OTHER - Validity"
+          code: "V-OTHER"
+          partner_id: "REC: other_client.id"
+          type_id: "REC: account_type.id"
+
+      - step: "Valid To before Valid From is refused"
+        action: "create"
+        model: "client_account"
+        as_user: "base.user_admin"
+        values:
+          name: "Account V-INVALID - Validity"
+          code: "V-INVALID"
+          partner_id: "REC: client.id"
+          type_id: "REC: account_type.id"
+          date_start: 2026-02-01
+          date_end: 2026-01-31
+        expect_error:
+          type: "UserError"
+          message_contains: "Valid To is before Valid From"
+
+      - step: "Create client account mapping"
+        action: "create"
+        model: "client_account_mapping"
+        save_as: "mapping"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+
+      - step: "Loading accounts on a draft mapping is refused"
+        action: "call"
+        target: "mapping"
+        method: "action_load_client_accounts"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "not in Open status"
+
+      - step: "Open the mapping"
+        action: "call"
+        target: "mapping"
+        method: "action_open"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Map the expired account by hand beforehand"
+        action: "create"
+        model: "client_account_mapping.detail"
+        save_as: "mapped_line"
+        as_user: "base.user_admin"
+        values:
+          mapping_id: "REC: mapping.id"
+          account_id: "REC: mapped.id"
+
+      - step: "Load the client accounts"
+        action: "call"
+        target: "mapping"
+        method: "action_load_client_accounts"
+        as_user: "base.user_admin"
+        asserts:
+          detail_ids.account_id:
+            type: "m2m"
+            check: "exact"
+            expected_records:
+              - "REC: mapped"
+              - "REC: undated"
+              - "REC: edge_start"
+              - "REC: edge_end"
+          detail_ids:
+            type: "o2m"
+            check: "count"
+            expected_count: 4
+
+      - step: "Loading again adds nothing"
+        action: "call"
+        target: "mapping"
+        method: "action_load_client_accounts"
+        as_user: "base.user_admin"
+        asserts:
+          detail_ids.account_id:
+            type: "m2m"
+            check: "exact"
+            expected_records:
+              - "REC: mapped"
+              - "REC: undated"
+              - "REC: edge_start"
+              - "REC: edge_end"
+          detail_ids:
+            type: "o2m"
+            check: "count"
+            expected_count: 4
+
+      - step: "The line added by hand is still there"
+        action: "assert"
+        target: "mapping"
+        asserts:
+          detail_ids:
+            type: "o2m"
+            check: "contains"
+            expected_records:
+              - "REC: mapped_line"

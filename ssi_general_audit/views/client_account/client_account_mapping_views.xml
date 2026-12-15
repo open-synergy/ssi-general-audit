@@ -151,8 +151,14 @@
                             accounts directly in a form. Each account is created for
                             this client and added to the mapping below.
                         </p>
+                        <p>
+                            <b>Load Client Accounts</b>
+                            : add every account of this client that is valid in the
+                            audit period and is not in the mapping below yet. Existing
+                            lines are not changed. Not shown on the client's first audit.
+                        </p>
                         <p class="mb-0">
-                            Both buttons are only shown while the document is in
+                            These buttons are only shown while the document is in
                             <b>Open</b> status.
                         </p>
                     </div>
@@ -166,6 +172,15 @@
                             style="margin-right:4px"
                         />
                     <button
+                            name="action_load_client_accounts"
+                            type="object"
+                            string="Load Client Accounts"
+                            class="oe_highlight"
+                            icon="fa-refresh"
+                            attrs="{'invisible':['|', ('state','!=','open'), ('load_account_ok','=',False)]}"
+                            style="margin-right:4px"
+                        />
+                    <button
                             name="%(add_client_account_action)d"
                             type="action"
                             string="Add Accounts"
@@ -174,13 +189,20 @@
                             attrs="{'invisible':[('state','!=','open')]}"
                             style="margin-right:4px"
                         />
+                    <field name="load_account_ok" invisible="1" />
                     <field name="detail_ids">
                         <tree editable="top">
                             <field name="sequence" invisible="1" />
                             <field name="code" />
                             <field
                                     name="account_id"
-                                    domain="[('partner_id', '=', parent.partner_id)]"
+                                    domain="[
+                                        ('partner_id', '=', parent.partner_id),
+                                        '|', ('date_start', '=', False),
+                                        ('date_start', '&lt;=', parent.date_end),
+                                        '|', ('date_end', '=', False),
+                                        ('date_end', '&gt;=', parent.date_start),
+                                    ]"
                                     options="{'no_create': True, 'no_create_edit': True}"
                                 />
                             <field name="type_id" />

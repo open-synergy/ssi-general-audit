@@ -20,7 +20,9 @@ class ImportClientAccount(models.TransientModel):
     are blank, a header, or carry an over-length code are skipped
     instead of being created, and a new account whose name collides
     with another active account of the same partner is still created
-    but flagged in the closing notification.
+    but flagged in the closing notification. An existing account that is
+    not valid in the audit period is still mapped, keeps its validity
+    dates and is named in the notification.
     """
 
     _name = "import_client_account"
@@ -140,7 +142,8 @@ computing this preview.""",
         ``has_header`` is set) the file's first row are skipped
         without creating anything. Accounts whose name collides with
         another active account of the same partner are still created,
-        but flagged in the returned notification.
+        but flagged in the returned notification. Accounts that are not
+        valid in the audit period are mapped too and listed there.
 
         Duplicate-name warnings are collected in a local ``warnings``
         list, never on ``self`` — a ``TransientModel`` recordset is
@@ -158,7 +161,27 @@ computing this preview.""",
         for row in rows:
             result = self._import_client_account(row, warnings)
             counter[result] += 1
-        return self._prepare_import_notification(counter, warnings)
+        out_of_period_codes = self._get_out_of_period_codes(rows)
+        return self._prepare_import_notification(counter, warnings, out_of_period_codes)
+
+    def _get_out_of_period_codes(self, rows):
+        """List imported accounts not valid in the audit period.
+
+        :param rows: parsed CSV data rows, header already removed
+        :return: codes of the client's accounts found in ``rows`` whose
+            validity does not overlap the audit period
+        """
+        self.ensure_one()
+        mapping = self.mapping_id
+        codes = [row[0] for row in rows if self._is_valid_account_row(row)]
+        accounts = self.env["client_account"].search(
+            [("partner_id", "=", mapping.partner_id.id), ("code", "in", codes)]
+        )
+        return [
+            account.code
+            for account in accounts
+            if not account._is_valid_for_period(mapping.date_start, mapping.date_end)
+        ]
 
     def _get_type_id(self, row):
         if len(row) < 4 or not row[3]:
@@ -253,13 +276,15 @@ computing this preview.""",
             )
         return result
 
-    def _prepare_import_notification(self, counter, warnings):
+    def _prepare_import_notification(self, counter, warnings, out_of_period_codes):
         """Build the closing ``display_notification`` action.
 
         :param counter: dict with ``imported``/``updated``/``skipped``
             row counts
         :param warnings: local list of ``(code, name)`` duplicate-name
             pairs collected by ``button_import``
+        :param out_of_period_codes: codes of mapped accounts that are not
+            valid in the audit period
         :return: an ``ir.actions.client`` dict of type
             ``display_notification``
         """
@@ -275,11 +300,15 @@ computing this preview.""",
             remaining = len(warnings) - len(shown)
             if remaining > 0:
                 lines.append(_("...and %s more.") % remaining)
+        if out_of_period_codes:
+            lines.append(
+                _("Not valid in the audit period: %s") % ", ".join(out_of_period_codes)
+            )
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "type": "warning" if warnings else "success",
+                "type": "warning" if warnings or out_of_period_codes else "success",
                 "title": _("Import Client Account"),
                 "message": "\n".join(lines),
                 "sticky": True,

@@ -193,6 +193,37 @@ class ClientAccountMapping(models.Model):
         help="Mapping lines between client accounts and standard account types.",
     )
 
+    @api.depends(
+        "partner_id",
+        "date_start",
+    )
+    def _compute_load_account_ok(self):
+        """Offer loading from the client's second audit period onwards.
+
+        The first audit has no earlier mapping. A later one gets the button
+        when the client already has accounts to load.
+        """
+        Account = self.env["client_account"]
+        for record in self:
+            result = False
+            if record.partner_id and record.date_start:
+                criteria = [
+                    ("partner_id", "=", record.partner_id.id),
+                    ("date_start", "<", record.date_start),
+                    ("state", "!=", "cancel"),
+                ]
+                if self.search_count(criteria):
+                    criteria = [("partner_id", "=", record.partner_id.id)]
+                    result = bool(Account.search_count(criteria))
+            record.load_account_ok = result
+
+    load_account_ok = fields.Boolean(
+        string="Can Load Client Accounts",
+        compute="_compute_load_account_ok",
+        compute_sudo=True,
+        help="Set when the client has a mapping for an earlier period and accounts.",
+    )
+
     @api.model
     def _get_policy_field(self):
         res = super(ClientAccountMapping, self)._get_policy_field()
@@ -243,6 +274,69 @@ class ClientAccountMapping(models.Model):
         self.ensure_one()
         self.general_audit_id.action_reload_account()
         self.general_audit_id.action_reload_standard_account()
+
+    def action_load_client_accounts(self):
+        """Add a line for every client account valid in the audit period.
+
+        :return: an ``ir.actions.client`` displaying the number of
+            added accounts
+        """
+        for record in self:
+            result = record._load_client_accounts()
+        return result
+
+    def _load_client_accounts(self):
+        """Create the missing mapping lines of the client's accounts.
+
+        Only active accounts of the client whose validity overlaps the
+        audit period are added. An account or account code already in the
+        mapping is skipped, so existing lines are never changed and the
+        action can be repeated.
+
+        :raises UserError: when the document is not in Open status
+        :return: an ``ir.actions.client`` displaying the number of
+            added accounts
+        """
+        self.ensure_one()
+        if self.state != "open":
+            error_message = (
+                _(
+                    """
+Context: Load Client Accounts
+Database ID: %(id)s
+Problem: The document is not in Open status
+Solution: Open the document first
+"""
+                )
+                % {"id": self.id}
+            )
+            raise UserError(error_message)
+        mapped_accounts = self.detail_ids.mapped("account_id")
+        mapped_codes = set(mapped_accounts.mapped("code"))
+        accounts = (
+            self.env["client_account"]
+            .search([("partner_id", "=", self.partner_id.id)])
+            .filtered(
+                lambda account: account not in mapped_accounts
+                and account.code not in mapped_codes
+                and account._is_valid_for_period(self.date_start, self.date_end)
+            )
+        )
+        self.env["client_account_mapping.detail"].create(
+            [{"mapping_id": self.id, "account_id": account.id} for account in accounts]
+        )
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "type": "success",
+                "title": _("Load Client Accounts"),
+                "message": _("%(count)s accounts added.") % {"count": len(accounts)},
+                "sticky": False,
+                # Closing reloads the form so the new lines show up.
+                "next": {"type": "ir.actions.act_window_close"},
+            },
+        }
 
     def copy(self, default=None):
         raise UserError(_("Duplicating this record is not allowed."))

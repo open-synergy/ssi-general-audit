@@ -60,6 +60,14 @@ class ClientAccount(models.Model):
         store=True,
         help="Account group derived from the selected type.",
     )
+    date_start = fields.Date(
+        string="Valid From",
+        help="First day the account is valid. Empty means no lower limit.",
+    )
+    date_end = fields.Date(
+        string="Valid To",
+        help="Last day the account is valid. Empty means no upper limit.",
+    )
     normal_balance = fields.Selection(
         related="type_id.normal_balance",
         compute_sudo=True,
@@ -182,6 +190,48 @@ Solution: Untick Receive Closing on account %(other)s first
                     % {"id": record.id, "other": other.display_name}
                 )
                 raise UserError(error_message)
+
+    @api.constrains("date_start", "date_end")
+    def _check_validity_period(self):
+        """Refuse a validity period that ends before it starts.
+
+        :raises UserError: when Valid To is earlier than Valid From
+        """
+        for record in self:
+            if not record.date_start or not record.date_end:
+                continue
+            if record.date_end < record.date_start:
+                error_message = (
+                    _(
+                        """
+Context: Set the validity period of a client account
+Database ID: %(id)s
+Problem: Valid To is before Valid From
+Solution: Set Valid To on or after Valid From
+"""
+                    )
+                    % {"id": record.id}
+                )
+                raise UserError(error_message)
+
+    def _is_valid_for_period(self, date_start, date_end):
+        """Tell whether the account is valid at some time in a period.
+
+        The validity of the account must overlap the period, limits
+        included; an empty date is unbounded.
+
+        :param date_start: first day of the period, or ``False``
+        :param date_end: last day of the period, or ``False``
+        :return: ``True`` when the two periods overlap
+        """
+        self.ensure_one()
+        starts_in_time = (
+            not self.date_start or not date_end or self.date_start <= date_end
+        )
+        ends_in_time = (
+            not self.date_end or not date_start or self.date_end >= date_start
+        )
+        return starts_in_time and ends_in_time
 
     @api.constrains("code")
     def _check_duplicate_code(self):
