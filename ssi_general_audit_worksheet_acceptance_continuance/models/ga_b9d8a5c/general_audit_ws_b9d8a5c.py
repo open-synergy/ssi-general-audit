@@ -111,6 +111,16 @@ class GeneralAuditWSb9d8a5c(models.Model):
             record._create_summary()
 
     def _populate_personnel(self):
+        """Synchronise the personnel lines with the auditable employees.
+
+        New lines are created with the job and the years of experience of the
+        employee. On existing lines the years of experience is only filled
+        when it is still 0 and the employee has experience data, so a value
+        typed manually is never overwritten. Lines of employees that are no
+        longer auditable are removed.
+
+        :return: None
+        """
         self.ensure_one()
         Employee = self.env["hr.employee"]
         Personnel = self.env["general_audit_ws_b9d8a5c.personnel"]
@@ -125,14 +135,18 @@ class GeneralAuditWSb9d8a5c(models.Model):
 
         # 1. Tambah / update
         for emp in emps:
+            experience = emp.audit_experience_year
             if emp.id not in emp_map:
                 Personnel.create(
                     {
                         "worksheet_id": self.id,
                         "employee_id": emp.id,
                         "job_id": emp.job_id.id,
+                        "year_experience": experience,
                     }
                 )
+            elif not emp_map[emp.id].year_experience and experience > 0:
+                emp_map[emp.id].year_experience = experience
 
         # 2. Hapus yang sudah tidak ada di master
         emp_ids = set(emps.ids)

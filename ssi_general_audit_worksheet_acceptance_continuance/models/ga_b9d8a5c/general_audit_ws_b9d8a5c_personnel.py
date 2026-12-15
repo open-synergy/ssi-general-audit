@@ -110,3 +110,15 @@ class GeneralAuditWSb9d8a5cPersonnel(models.Model):
         self.job_id = False
         if self.employee_id:
             self.job_id = self.employee_id.job_id
+
+    @api.onchange(
+        "employee_id",
+    )
+    def onchange_year_experience(self):
+        """Fill the years of experience from the selected employee.
+
+        ``sudo()`` is needed because auditors without HR access cannot read
+        the experience of an employee. The result is 0 when the employee has
+        no experience data, so it can be typed manually.
+        """
+        self.year_experience = self.employee_id.sudo().audit_experience_year
