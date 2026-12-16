@@ -156,6 +156,17 @@ msgid ""
 msgstr ""
 
 #. module: ssi_general_audit
+#: code:addons/ssi_general_audit/models/client_account/client_account_mapping.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Load Client Accounts\n"
+"Database ID: %(id)s\n"
+"Problem: The document is not in Open status\n"
+"Solution: Open the document first\n"
+msgstr ""
+
+#. module: ssi_general_audit
 #: code:addons/ssi_general_audit/models/general_audit/general_audit.py:0
 #, python-format
 msgid ""
@@ -165,6 +176,17 @@ msgid ""
 "Problem: Some accounts cannot be removed:\n"
 "%s\n"
 "Solution: Keep these accounts in the account mapping\n"
+msgstr ""
+
+#. module: ssi_general_audit
+#: code:addons/ssi_general_audit/models/client_account/client_account.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Set the validity period of a client account\n"
+"Database ID: %(id)s\n"
+"Problem: Valid To is before Valid From\n"
+"Solution: Set Valid To on or after Valid From\n"
 msgstr ""
 
 #. module: ssi_general_audit
@@ -326,9 +348,23 @@ msgid "%(accounts)s accounts and %(details)s mapping rows created."
 msgstr ""
 
 #. module: ssi_general_audit
+#: code:addons/ssi_general_audit/models/client_account/client_account_mapping.py:0
+#, python-format
+msgid "%(count)s accounts added."
+msgstr ""
+
+#. module: ssi_general_audit
+#: code:addons/ssi_general_audit/wizards/set_client_account_valid_to.py:0
+#, python-format
+msgid "%(count)s accounts are valid until %(date)s."
+msgstr ""
+
+#. module: ssi_general_audit
 #: code:addons/ssi_general_audit/wizards/import_client_account.py:0
 #, python-format
-msgid "%(imported)s imported, %(updated)s updated, %(skipped)s skipped."
+msgid ""
+"%(imported)s imported, %(updated)s updated, %(unchanged)s unchanged, "
+"%(skipped)s skipped."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -441,6 +477,15 @@ msgid ""
 "                            the standard account type code. A code that already exists\n"
 "                            for this client is reused, a new code creates a new account.\n"
 "                            Every account in the file is added to the mapping below."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_account_mapping_view_form
+msgid ""
+"<b>Load Client Accounts</b>\n"
+"                            : add every account of this client that is valid in the\n"
+"                            audit period and is not in the mapping below yet. Existing\n"
+"                            lines are not changed. Not shown on the client's first audit."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -958,6 +1003,7 @@ msgstr ""
 #: model:ir.actions.act_window,name:ssi_general_audit.client_account_action
 #: model:ir.model.fields,field_description:ssi_general_audit.field_add_client_account__line_ids
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit__account_ids
+#: model:ir.model.fields,field_description:ssi_general_audit.field_set_client_account_valid_to__account_ids
 #: model:ir.ui.menu,name:ssi_general_audit.client_account_menu
 msgid "Accounts"
 msgstr ""
@@ -1921,13 +1967,6 @@ msgid "Borrowing Costs"
 msgstr ""
 
 #. module: ssi_general_audit
-#: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_account_mapping_view_form
-msgid ""
-"Both buttons are only shown while the document is in\n"
-"                            <b>Open</b> status."
-msgstr ""
-
-#. module: ssi_general_audit
 #: model:ir.ui.menu,name:ssi_general_audit.menu_configuration_business_environment
 msgid "Business & Environment"
 msgstr ""
@@ -2050,6 +2089,11 @@ msgid "Can Input Manual Document Number"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_client_account_mapping__load_account_ok
+msgid "Can Load Client Accounts"
+msgstr ""
+
+#. module: ssi_general_audit
 #: model:ir.model.fields,field_description:ssi_general_audit.field_client_account_mapping__reject_ok
 #: model:ir.model.fields,field_description:ssi_general_audit.field_client_adjusting_coa__reject_ok
 #: model:ir.model.fields,field_description:ssi_general_audit.field_client_adjustment_entry__reject_ok
@@ -2096,6 +2140,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.import_adjustment_entry_detail_view_form
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.import_client_account_view_form
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.import_trial_balance_detail_view_form
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.set_client_account_valid_to_view_form
 msgid "Cancel"
 msgstr ""
 
@@ -2381,6 +2426,11 @@ msgstr ""
 #. module: ssi_general_audit
 #: model:ir.model.fields,help:ssi_general_audit.field_general_audit__account_ids
 msgid "Client accounts included in this audit's detail lines."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_set_client_account_valid_to__account_ids
+msgid "Client accounts that stop being valid on the date below."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -2912,6 +2962,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_import_adjustment_entry_detail__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_import_client_account__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_import_trial_balance_detail__create_uid
+#: model:ir.model.fields,field_description:ssi_general_audit.field_set_client_account_valid_to__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__create_uid
 msgid "Created by"
@@ -2964,6 +3015,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_import_adjustment_entry_detail__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_import_client_account__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_import_trial_balance_detail__create_date
+#: model:ir.model.fields,field_description:ssi_general_audit.field_set_client_account_valid_to__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__create_date
 msgid "Created on"
@@ -3451,6 +3503,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_mixin_checklist_item__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_mixin_checklist_value__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_res_company__display_name
+#: model:ir.model.fields,field_description:ssi_general_audit.field_set_client_account_valid_to__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__display_name
 msgid "Display Name"
@@ -4060,6 +4113,17 @@ msgid "First day of the experience period."
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_client_account__date_start
+msgid "First day the account is valid. Empty means no lower limit."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_client_account_mapping_detail__valid_from
+msgid ""
+"First day the client account is valid. Change it on the client account."
+msgstr ""
+
+#. module: ssi_general_audit
 #: model:client_relevant_account_type,name:ssi_general_audit.client_relevant_account_type_21_4f6d9c7c
 msgid "Fixed Assets"
 msgstr ""
@@ -4536,6 +4600,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_mixin_checklist_item__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_mixin_checklist_value__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_res_company__id
+#: model:ir.model.fields,field_description:ssi_general_audit.field_set_client_account_valid_to__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__id
 msgid "ID"
@@ -5354,6 +5419,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_mixin_checklist_item____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_mixin_checklist_value____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_res_company____last_update
+#: model:ir.model.fields,field_description:ssi_general_audit.field_set_client_account_valid_to____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item____last_update
 msgid "Last Modified on"
@@ -5406,6 +5472,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_import_adjustment_entry_detail__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_import_client_account__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_import_trial_balance_detail__write_uid
+#: model:ir.model.fields,field_description:ssi_general_audit.field_set_client_account_valid_to__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__write_uid
 msgid "Last Updated by"
@@ -5458,6 +5525,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_import_adjustment_entry_detail__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_import_client_account__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_import_trial_balance_detail__write_date
+#: model:ir.model.fields,field_description:ssi_general_audit.field_set_client_account_valid_to__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__write_date
 msgid "Last Updated on"
@@ -5468,6 +5536,25 @@ msgstr ""
 msgid ""
 "Last day of the experience period. Leave empty while the period is still "
 "running."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_client_account__date_end
+msgid "Last day the account is valid. Empty means no upper limit."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_set_client_account_valid_to__date_end
+msgid ""
+"Last day the accounts are valid, this day included. It cannot be before the "
+"Valid From of an account."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_client_account_mapping_detail__valid_to
+msgid ""
+"Last day the client account is valid. Set it from the client account list "
+"with Action, Set Valid To."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -5606,6 +5693,13 @@ msgstr ""
 #. module: ssi_general_audit
 #: model:ir.model.fields,help:ssi_general_audit.field_general_audit_relevant_regulation__item_ids
 msgid "List of detailed items under this regulation."
+msgstr ""
+
+#. module: ssi_general_audit
+#: code:addons/ssi_general_audit/models/client_account/client_account_mapping.py:0
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_account_mapping_view_form
+#, python-format
+msgid "Load Client Accounts"
 msgstr ""
 
 #. module: ssi_general_audit
@@ -6343,6 +6437,12 @@ msgstr ""
 #. module: ssi_general_audit
 #: model:ir.model.fields.selection,name:ssi_general_audit.selection__general_audit__restatement_option__no
 msgid "Not a restatement"
+msgstr ""
+
+#. module: ssi_general_audit
+#: code:addons/ssi_general_audit/wizards/import_client_account.py:0
+#, python-format
+msgid "Not valid in the audit period: %s"
 msgstr ""
 
 #. module: ssi_general_audit
@@ -7927,6 +8027,24 @@ msgid "Service Concession Arrangements: Disclosures"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model,name:ssi_general_audit.model_set_client_account_valid_to
+msgid "Set Client Account Valid To"
+msgstr ""
+
+#. module: ssi_general_audit
+#: code:addons/ssi_general_audit/wizards/set_client_account_valid_to.py:0
+#: model:ir.actions.act_window,name:ssi_general_audit.set_client_account_valid_to_action
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.set_client_account_valid_to_view_form
+#, python-format
+msgid "Set Valid To"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_client_account_mapping__load_account_ok
+msgid "Set when the client has a mapping for an earlier period and accounts."
+msgstr ""
+
+#. module: ssi_general_audit
 #: model:client_account_type,name:ssi_general_audit.client_account_type_37_eaf27dc8
 msgid "Share Capital"
 msgstr ""
@@ -8340,6 +8458,13 @@ msgid ""
 "The total duration is rounded up to full years: 2 years\n"
 "                                11 months count as 3 years, and anything under 1 year\n"
 "                                counts as 1 year. 31 days make a month."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_account_mapping_view_form
+msgid ""
+"These buttons are only shown while the document is in\n"
+"                            <b>Open</b> status."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -9031,6 +9156,19 @@ msgstr ""
 #. module: ssi_general_audit
 #: model:general_audit_standard_audit,name:ssi_general_audit.general_audit_standard_audit_29_6f3a24e2
 msgid "Using the Work of an Auditor's Expert"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_client_account__date_start
+#: model:ir.model.fields,field_description:ssi_general_audit.field_client_account_mapping_detail__valid_from
+msgid "Valid From"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_client_account__date_end
+#: model:ir.model.fields,field_description:ssi_general_audit.field_client_account_mapping_detail__valid_to
+#: model:ir.model.fields,field_description:ssi_general_audit.field_set_client_account_valid_to__date_end
+msgid "Valid To"
 msgstr ""
 
 #. module: ssi_general_audit
