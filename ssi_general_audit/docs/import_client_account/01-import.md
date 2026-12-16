@@ -27,7 +27,11 @@
      number of rows to be skipped. Nothing is created yet.
    - Uncheck **File Has Header Row** if the file has no header row.
 5. Click **Import** in the dialog footer.
-6. Read the notification that reports how many rows were imported, updated, and skipped.
+6. Read the notification that reports how many rows were imported, updated, unchanged,
+   and skipped. The dialog closes by itself.
+   - An account with the same code is updated with the name in the file (and the type,
+     when **Keep Existing Account Type** is unchecked). A row that changes nothing is
+     counted as unchanged.
    - If a new account has the same name as another account of the client, the
      notification also lists the duplicate names.
 7. Check the **Account Mappings** tab for the new lines.

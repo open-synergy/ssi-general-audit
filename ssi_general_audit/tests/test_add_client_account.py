@@ -139,6 +139,7 @@ class TestAddClientAccount(YamlTransactionCase):
         self.assertEqual(sorted(accounts.mapped("code")), ["N-1", "N-2"])
         self.assertEqual(len(mapping.detail_ids), 2)
         self.assertEqual(mapping.detail_ids.mapped("account_id"), accounts)
+        self.assertEqual(accounts.mapped("date_start"), [mapping.date_start] * 2)
         self.assertEqual(result["params"]["type"], "success")
         self.assertEqual(
             result["params"]["next"], {"type": "ir.actions.act_window_close"}

@@ -16,6 +16,7 @@ from . import test_adjusting_coa
 from . import test_adjusting_coa_negative
 from . import test_client_account_mapping_detail_duplicate
 from . import test_client_account_name_search
+from . import test_client_account_validity
 from . import test_client_adjustment_entry_search
 from . import test_client_account_receive_closing
 from . import test_client_account_running_audit_warning
@@ -28,3 +29,4 @@ from . import test_closing_recompute
 from . import test_general_audit_closing_amount
 from . import test_worksheet_type_conclusion_source
 from . import test_general_audit_employee_experience
+from . import test_set_client_account_valid_to

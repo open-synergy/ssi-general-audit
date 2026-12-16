@@ -116,7 +116,8 @@ class AddClientAccount(models.TransientModel):
         """Build the ``client_account`` values for one line.
 
         :param line: an ``add_client_account_line`` record
-        :return: dict of values for ``client_account.create``
+        :return: dict of values for ``client_account.create``; the account
+            is valid from the first day of the audit period
         """
         self.ensure_one()
         return {
@@ -124,6 +125,7 @@ class AddClientAccount(models.TransientModel):
             "code": line.code.strip(),
             "name": line.name,
             "type_id": line.type_id.id,
+            "date_start": self.mapping_id.date_start,
         }
 
     def action_add(self):
