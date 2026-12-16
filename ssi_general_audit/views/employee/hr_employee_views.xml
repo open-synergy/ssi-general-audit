@@ -30,6 +30,24 @@
                             <field name="audit_experience_year" />
                         </group>
                     </group>
+                    <div class="alert alert-info" role="alert">
+                        <b>How Experience (years) is calculated</b>
+                        <ul class="mb-0">
+                            <li>
+                                Periods in the table below that overlap or follow each
+                                other are counted once. Gaps between periods are not counted.
+                            </li>
+                            <li>
+                                An empty End Date counts until today. A period that has
+                                not started yet is ignored.
+                            </li>
+                            <li>
+                                The total duration is rounded up to full years: 2 years
+                                11 months count as 3 years, and anything under 1 year
+                                counts as 1 year. 31 days make a month.
+                            </li>
+                        </ul>
+                    </div>
                     <separator name="audit_experience" string="Audit Experiences" />
                     <field name="audit_experience_ids">
                         <tree editable="bottom">

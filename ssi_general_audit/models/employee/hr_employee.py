@@ -33,8 +33,8 @@ class HrEmployee(models.Model):
         string="Experience (years)",
         compute="_compute_audit_experience_year",
         compute_sudo=True,
-        help="Full years of general audit experience as of today. Overlapping "
-        "periods are counted once and gaps are not counted.",
+        help="Years of general audit experience as of today, rounded up. "
+        "Overlapping periods are counted once and gaps are not counted.",
     )
 
     @api.depends(
@@ -42,13 +42,14 @@ class HrEmployee(models.Model):
         "audit_experience_ids.date_end",
     )
     def _compute_audit_experience_year(self):
-        """Compute the full years of general audit experience as of today.
+        """Compute the years of general audit experience as of today.
 
         Periods starting in the future are ignored, and an empty or future
         ``date_end`` counts until today. ``date_end`` is inclusive, so
         overlapping or adjacent periods are merged before being measured.
         The years, months, and days of the merged periods are summed (31
-        days make a month) and rounded down to full years.
+        days make a month) and rounded up to full years, so 2 years 11
+        months count as 3 and any experience under one year counts as 1.
         """
         today = fields.Date.context_today(self)
         one_day = relativedelta(days=1)
@@ -70,5 +71,8 @@ class HrEmployee(models.Model):
                 years += duration.years
                 months += duration.months
                 days += duration.days
-            result = years + (months + days // 31) // 12
+            months += days // 31
+            result = years + months // 12
+            if months % 12 or days % 31:
+                result += 1
             record.audit_experience_year = result

@@ -101,7 +101,7 @@ scenarios:
           audit_experience_year:
             type: value
             expected: 1
-  - name: Partial year is rounded down
+  - name: Partial year is rounded up
     steps:
       - step: Record experience period 1
         action: create
@@ -117,6 +117,23 @@ scenarios:
         asserts:
           audit_experience_year:
             type: value
+            expected: 2
+  - name: Experience shorter than one year counts as one year
+    steps:
+      - step: Record experience period 1
+        action: create
+        model: general_audit_employee_experience
+        save_as: experience_1
+        values:
+          employee_id: "REC: employee.id"
+          date_start: 2019-01-01
+          date_end: 2019-03-31
+      - step: Assert total years of experience
+        action: assert
+        target: employee
+        asserts:
+          audit_experience_year:
+            type: value
             expected: 1
   - name: Running period counts until today
     steps:
@@ -126,7 +143,7 @@ scenarios:
         save_as: experience_1
         values:
           employee_id: "REC: employee.id"
-          date_start: "EVAL: (datetime.now() - timedelta(days=3 * 365 + 10)).date()"
+          date_start: "EVAL: (datetime.now() - timedelta(days=2 * 365 + 200)).date()"
       - step: Assert total years of experience
         action: assert
         target: employee
@@ -142,7 +159,7 @@ scenarios:
         save_as: experience_1
         values:
           employee_id: "REC: employee.id"
-          date_start: "EVAL: (datetime.now() - timedelta(days=2 * 365 + 10)).date()"
+          date_start: "EVAL: (datetime.now() - timedelta(days=365 + 200)).date()"
           date_end: "EVAL: (datetime.now() + timedelta(days=900)).date()"
       - step: Assert total years of experience
         action: assert
