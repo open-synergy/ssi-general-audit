@@ -62,6 +62,20 @@ class ClientAccountMappingDetail(models.Model):
         compute_sudo=True,
         help="Normal balance derived from the mapped type.",
     )
+    valid_from = fields.Date(
+        string="Valid From",
+        related="account_id.date_start",
+        compute_sudo=True,
+        help="First day the client account is valid. Change it on the client "
+        "account.",
+    )
+    valid_to = fields.Date(
+        string="Valid To",
+        related="account_id.date_end",
+        compute_sudo=True,
+        help="Last day the client account is valid. Set it from the client "
+        "account list with Action, Set Valid To.",
+    )
 
     @api.constrains("mapping_id", "account_id")
     def _check_duplicate_account(self):

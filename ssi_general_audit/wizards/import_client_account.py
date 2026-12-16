@@ -20,7 +20,8 @@ class ImportClientAccount(models.TransientModel):
     are blank, a header, or carry an over-length code are skipped
     instead of being created, and a new account whose name collides
     with another active account of the same partner is still created
-    but flagged in the closing notification. An existing account that is
+    but flagged in the closing notification. A new account is valid from
+    the first day of the audit period. An existing account that is
     not valid in the audit period is still mapped, keeps its validity
     dates and is named in the notification.
     """
@@ -157,7 +158,7 @@ computing this preview.""",
         rows = self._read_csv_rows()
         if self.has_header and rows:
             rows = rows[1:]
-        counter = {"imported": 0, "updated": 0, "skipped": 0}
+        counter = {"imported": 0, "updated": 0, "unchanged": 0, "skipped": 0}
         for row in rows:
             result = self._import_client_account(row, warnings)
             counter[result] += 1
@@ -223,16 +224,18 @@ computing this preview.""",
         """Import or update a single CSV row into ``client_account``.
 
         Skips the row (returns ``"skipped"``) when
-        ``_is_valid_account_row`` rejects it. Otherwise updates the
-        matching existing account (``"updated"``; its type is only
-        overwritten when ``keep_existing_type`` is unset) or creates a
-        new one (``"imported"``), flagging a name collision via
+        ``_is_valid_account_row`` rejects it. Otherwise the matching
+        existing account gets the name of the file, and its type when
+        ``keep_existing_type`` is unset: ``"updated"`` when a value
+        changed, ``"unchanged"`` when nothing did. A missing account is
+        created (``"imported"``), flagging a name collision via
         ``_check_duplicate_name`` without blocking the creation.
 
         :param row: one parsed CSV row (list of column strings)
         :param warnings: local list accumulating ``(code, name)``
             duplicate-name pairs, owned by ``button_import``
-        :return: ``"imported"``, ``"updated"``, or ``"skipped"``
+        :return: ``"imported"``, ``"updated"``, ``"unchanged"`` or
+            ``"skipped"``
         """
         self.ensure_one()
         if not self._is_valid_account_row(row):
@@ -246,9 +249,21 @@ computing this preview.""",
         accounts = Account.search(criteria)
         if len(accounts) > 0:
             account = accounts[0]
-            if type_id and not self.keep_existing_type:
-                account.write({"type_id": type_id})
-            result = "updated"
+            vals = {}
+            name = row[1].strip() if len(row) > 1 else ""
+            if name and name != account.name:
+                vals["name"] = name
+            if (
+                type_id
+                and not self.keep_existing_type
+                and type_id != account.type_id.id
+            ):
+                vals["type_id"] = type_id
+            if vals:
+                account.write(vals)
+                result = "updated"
+            else:
+                result = "unchanged"
         else:
             self._check_duplicate_name(row, warnings)
             account = Account.create(
@@ -257,6 +272,7 @@ computing this preview.""",
                     "name": row[1],
                     "partner_id": self.mapping_id.partner_id.id,
                     "type_id": type_id,
+                    "date_start": self.mapping_id.date_start,
                 }
             )
             result = "imported"
@@ -279,18 +295,21 @@ computing this preview.""",
     def _prepare_import_notification(self, counter, warnings, out_of_period_codes):
         """Build the closing ``display_notification`` action.
 
-        :param counter: dict with ``imported``/``updated``/``skipped``
-            row counts
+        :param counter: dict with ``imported``/``updated``/``unchanged``/
+            ``skipped`` row counts
         :param warnings: local list of ``(code, name)`` duplicate-name
             pairs collected by ``button_import``
         :param out_of_period_codes: codes of mapped accounts that are not
             valid in the audit period
         :return: an ``ir.actions.client`` dict of type
-            ``display_notification``
+            ``display_notification`` that closes the dialog afterwards
         """
         self.ensure_one()
         lines = [
-            _("%(imported)s imported, %(updated)s updated, %(skipped)s skipped.")
+            _(
+                "%(imported)s imported, %(updated)s updated, "
+                "%(unchanged)s unchanged, %(skipped)s skipped."
+            )
             % counter
         ]
         if warnings:
@@ -312,5 +331,6 @@ computing this preview.""",
                 "title": _("Import Client Account"),
                 "message": "\n".join(lines),
                 "sticky": True,
+                "next": {"type": "ir.actions.act_window_close"},
             },
         }

@@ -99,7 +99,8 @@ class TestImportClientAccount(YamlTransactionCase):
         accounts = self.env["client_account"].search([("partner_id", "=", partner.id)])
         self.assertEqual(len(accounts), 2)
         self.assertEqual(
-            result["params"]["message"], "2 imported, 0 updated, 0 skipped."
+            result["params"]["message"],
+            "2 imported, 0 updated, 0 unchanged, 0 skipped.",
         )
 
     def test_import_skips_empty_and_overlength_code_rows(self):
@@ -125,7 +126,8 @@ class TestImportClientAccount(YamlTransactionCase):
         accounts = self.env["client_account"].search([("partner_id", "=", partner.id)])
         self.assertEqual(len(accounts), 0)
         self.assertEqual(
-            result["params"]["message"], "0 imported, 0 updated, 2 skipped."
+            result["params"]["message"],
+            "0 imported, 0 updated, 0 unchanged, 2 skipped.",
         )
 
     def test_import_duplicate_name_created_but_warned(self):
@@ -292,3 +294,60 @@ class TestImportClientAccount(YamlTransactionCase):
             [("mapping_id", "=", mapping.id), ("account_id", "=", existing.id)]
         )
         self.assertEqual(len(details), 1)
+
+    def test_import_existing_code_updates_name_and_closes_dialog(self):
+        """A known code takes the file name, and the dialog closes.
+
+        Pure Python -- trigger P1 (L-01: the returned action of
+        ``button_import`` cannot be asserted from a scenario).
+        """
+        mapping, partner = self._create_mapping("Import Update Name")
+        account = self.env["client_account"].create(
+            {"code": "ACC-900", "name": "Old Name", "partner_id": partner.id}
+        )
+        csv_content = "Code,Name,Extra,TypeCode\nACC-900,New Name,,\n"
+        wizard = self.env["import_client_account"].create(
+            {
+                "mapping_id": mapping.id,
+                "data": base64.b64encode(csv_content.encode("utf-8")),
+            }
+        )
+        result = wizard.button_import()
+        self.assertEqual(account.name, "New Name")
+        self.assertIn("0 imported, 1 updated, 0 unchanged", result["params"]["message"])
+        self.assertEqual(
+            result["params"]["next"], {"type": "ir.actions.act_window_close"}
+        )
+        again = self.env["import_client_account"].create(
+            {
+                "mapping_id": mapping.id,
+                "data": base64.b64encode(csv_content.encode("utf-8")),
+            }
+        )
+        result = again.button_import()
+        self.assertIn("0 imported, 0 updated, 1 unchanged", result["params"]["message"])
+
+    def test_import_new_account_valid_from_audit_start(self):
+        """A new account starts with the audit, an existing one is kept.
+
+        Pure Python -- trigger P10 (L-09..L-11: the wizard's ``data``
+        field needs a base64-encoded CSV fixture, unavailable in
+        ``EVAL:``).
+        """
+        mapping, partner = self._create_mapping("Import Valid From")
+        old = self.env["client_account"].create(
+            {"code": "ACC-1", "name": "Old", "partner_id": partner.id}
+        )
+        csv_content = "Code,Name,Extra,TypeCode\nACC-1,Old,,\nACC-2,New,,\n"
+        wizard = self.env["import_client_account"].create(
+            {
+                "mapping_id": mapping.id,
+                "data": base64.b64encode(csv_content.encode("utf-8")),
+            }
+        )
+        wizard.button_import()
+        new = self.env["client_account"].search(
+            [("partner_id", "=", partner.id), ("code", "=", "ACC-2")]
+        )
+        self.assertEqual(new.date_start, mapping.date_start)
+        self.assertFalse(old.date_start)
