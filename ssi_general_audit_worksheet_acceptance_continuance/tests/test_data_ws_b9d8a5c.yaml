@@ -277,6 +277,305 @@ scenarios:
             expected: "REC: job"
 
   # ------------------------------------------------------------------
+  # year_experience - general_audit_ws_b9d8a5c.personnel auto fill
+  # ------------------------------------------------------------------
+  - name: "Personnel b9d8a5c - Populate fills experience on new and zero rows"
+    steps:
+      - step: "Create worksheet b9d8a5c"
+        action: "create"
+        model: "general_audit_ws_b9d8a5c"
+        save_as: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type.id"
+
+      - step: "Create candidate employee emp_new"
+        action: "create"
+        model: "hr.employee"
+        save_as: "emp_new"
+        values:
+          name: "Test Auditor Exp New"
+          job_id: "REC: job.id"
+          audit_ok: true
+
+      - step: "Give emp_new five years of audit experience"
+        action: "create"
+        model: "general_audit_employee_experience"
+        values:
+          employee_id: "REC: emp_new.id"
+          date_start: 2010-01-01
+          date_end: 2014-12-31
+
+      - step: "Create candidate employee emp_zero"
+        action: "create"
+        model: "hr.employee"
+        save_as: "emp_zero"
+        values:
+          name: "Test Auditor Exp Zero"
+          job_id: "REC: job.id"
+          audit_ok: true
+
+      - step: "Give emp_zero five years of audit experience"
+        action: "create"
+        model: "general_audit_employee_experience"
+        values:
+          employee_id: "REC: emp_zero.id"
+          date_start: 2010-01-01
+          date_end: 2014-12-31
+
+      - step: "Create candidate employee emp_manual"
+        action: "create"
+        model: "hr.employee"
+        save_as: "emp_manual"
+        values:
+          name: "Test Auditor Exp Manual"
+          job_id: "REC: job.id"
+          audit_ok: true
+
+      - step: "Give emp_manual five years of audit experience"
+        action: "create"
+        model: "general_audit_employee_experience"
+        values:
+          employee_id: "REC: emp_manual.id"
+          date_start: 2010-01-01
+          date_end: 2014-12-31
+
+      - step: "Create candidate employee emp_nodata"
+        action: "create"
+        model: "hr.employee"
+        save_as: "emp_nodata"
+        values:
+          name: "Test Auditor Exp None"
+          job_id: "REC: job.id"
+          audit_ok: true
+
+      - step: "Create candidate employee emp_nodata_manual"
+        action: "create"
+        model: "hr.employee"
+        save_as: "emp_nodata_manual"
+        values:
+          name: "Test Auditor Exp None Manual"
+          job_id: "REC: job.id"
+          audit_ok: true
+
+      - step: "Create personnel line line_zero"
+        action: "create"
+        model: "general_audit_ws_b9d8a5c.personnel"
+        save_as: "line_zero"
+        values:
+          worksheet_id: "REC: worksheet.id"
+          employee_id: "REC: emp_zero.id"
+          job_id: "REC: job.id"
+          year_experience: 0
+
+      - step: "Create personnel line line_manual"
+        action: "create"
+        model: "general_audit_ws_b9d8a5c.personnel"
+        save_as: "line_manual"
+        values:
+          worksheet_id: "REC: worksheet.id"
+          employee_id: "REC: emp_manual.id"
+          job_id: "REC: job.id"
+          year_experience: 7
+
+      - step: "Create personnel line line_nodata_manual"
+        action: "create"
+        model: "general_audit_ws_b9d8a5c.personnel"
+        save_as: "line_nodata_manual"
+        values:
+          worksheet_id: "REC: worksheet.id"
+          employee_id: "REC: emp_nodata_manual.id"
+          job_id: "REC: job.id"
+          year_experience: 3
+
+      - step: "Populate personnel"
+        action: "call"
+        target: "worksheet"
+        method: "action_populate_personnel"
+
+      - step: "Get the personnel line of emp_new"
+        action: "search"
+        model: "general_audit_ws_b9d8a5c.personnel"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["employee_id", "=", "REC: emp_new.id"]
+        save_as: "line_new"
+        limit: 1
+        expect_count: 1
+
+      - step: "Get the personnel line of emp_nodata"
+        action: "search"
+        model: "general_audit_ws_b9d8a5c.personnel"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["employee_id", "=", "REC: emp_nodata.id"]
+        save_as: "line_nodata"
+        limit: 1
+        expect_count: 1
+
+      - step: "Assert line_new has 5 years of experience"
+        action: "assert"
+        target: "line_new"
+        refresh: true
+        asserts:
+          year_experience:
+            type: "value"
+            expected: 5
+
+      - step: "Assert line_zero has 5 years of experience"
+        action: "assert"
+        target: "line_zero"
+        refresh: true
+        asserts:
+          year_experience:
+            type: "value"
+            expected: 5
+
+      - step: "Assert line_manual has 7 years of experience"
+        action: "assert"
+        target: "line_manual"
+        refresh: true
+        asserts:
+          year_experience:
+            type: "value"
+            expected: 7
+
+      - step: "Assert line_nodata has 0 years of experience"
+        action: "assert"
+        target: "line_nodata"
+        refresh: true
+        asserts:
+          year_experience:
+            type: "value"
+            expected: 0
+
+      - step: "Assert line_nodata_manual has 3 years of experience"
+        action: "assert"
+        target: "line_nodata_manual"
+        refresh: true
+        asserts:
+          year_experience:
+            type: "value"
+            expected: 3
+
+      - step: "Populate personnel again"
+        action: "call"
+        target: "worksheet"
+        method: "action_populate_personnel"
+
+      - step: "Assert line_manual has 7 years of experience"
+        action: "assert"
+        target: "line_manual"
+        refresh: true
+        asserts:
+          year_experience:
+            type: "value"
+            expected: 7
+
+      - step: "Assert line_nodata_manual has 3 years of experience"
+        action: "assert"
+        target: "line_nodata_manual"
+        refresh: true
+        asserts:
+          year_experience:
+            type: "value"
+            expected: 3
+
+  - name: "Personnel b9d8a5c - Onchange employee_id fills and saves experience"
+    steps:
+      - step: "Create worksheet b9d8a5c"
+        action: "create"
+        model: "general_audit_ws_b9d8a5c"
+        save_as: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type.id"
+
+      - step: "Create candidate employee emp_data"
+        action: "create"
+        model: "hr.employee"
+        save_as: "emp_data"
+        values:
+          name: "Test Auditor Onchange Data"
+          job_id: "REC: job.id"
+          audit_ok: true
+
+      - step: "Give emp_data five years of audit experience"
+        action: "create"
+        model: "general_audit_employee_experience"
+        values:
+          employee_id: "REC: emp_data.id"
+          date_start: 2010-01-01
+          date_end: 2014-12-31
+
+      - step: "Create candidate employee emp_nodata"
+        action: "create"
+        model: "hr.employee"
+        save_as: "emp_nodata"
+        values:
+          name: "Test Auditor Onchange None"
+          job_id: "REC: job.id"
+          audit_ok: true
+
+      - step: "Add a personnel line for emp_data on the worksheet form"
+        action: "form"
+        target: "worksheet"
+        ops:
+          - new:
+              field: "personnel_ids"
+              values:
+                employee_id: "REC: emp_data"
+
+      - step: "Add a personnel line for emp_nodata on the worksheet form"
+        action: "form"
+        target: "worksheet"
+        ops:
+          - new:
+              field: "personnel_ids"
+              values:
+                employee_id: "REC: emp_nodata"
+
+      - step: "Get the personnel line of emp_data"
+        action: "search"
+        model: "general_audit_ws_b9d8a5c.personnel"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["employee_id", "=", "REC: emp_data.id"]
+        save_as: "line_data"
+        limit: 1
+        expect_count: 1
+
+      - step: "Get the personnel line of emp_nodata"
+        action: "search"
+        model: "general_audit_ws_b9d8a5c.personnel"
+        domain:
+          - ["worksheet_id", "=", "REC: worksheet.id"]
+          - ["employee_id", "=", "REC: emp_nodata.id"]
+        save_as: "line_nodata"
+        limit: 1
+        expect_count: 1
+
+      - step: "Assert line_data has 5 years of experience"
+        action: "assert"
+        target: "line_data"
+        refresh: true
+        asserts:
+          year_experience:
+            type: "value"
+            expected: 5
+
+      - step: "Assert line_nodata has 0 years of experience"
+        action: "assert"
+        target: "line_nodata"
+        refresh: true
+        asserts:
+          year_experience:
+            type: "value"
+            expected: 0
+
+  # ------------------------------------------------------------------
   # action_create_summary (+idempotency +removal)
   # ------------------------------------------------------------------
   - name: "Worksheet b9d8a5c - action_create_summary builds analysis and summary"

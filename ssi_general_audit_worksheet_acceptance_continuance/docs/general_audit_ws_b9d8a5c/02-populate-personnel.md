@@ -28,4 +28,7 @@
 
 - The personnel list has one row for every employee flagged for audit assignments, with
   the employee's job position; employees no longer flagged are removed from the list.
+- **Experience (years)** is filled from the general audit experience of the employee on
+  new rows and on rows that are still 0. It stays 0 for an employee without experience
+  data, and you can type it manually. A value above 0 is not changed.
 - Clicking **Populate** again does not duplicate rows.
