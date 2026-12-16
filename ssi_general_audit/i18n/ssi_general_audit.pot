@@ -428,6 +428,11 @@ msgid ""
 msgstr ""
 
 #. module: ssi_general_audit
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.hr_employee_view_form
+msgid "<b>How Experience (years) is calculated</b>"
+msgstr ""
+
+#. module: ssi_general_audit
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_account_mapping_view_form
 msgid ""
 "<b>Import Accounts</b>\n"
@@ -1254,6 +1259,11 @@ msgid "Additional Worksheet(s)"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_experience__note
+msgid "Additional information about this experience period."
+msgstr ""
+
+#. module: ssi_general_audit
 #: model:ir.model.fields,help:ssi_general_audit.field_general_audit_worksheet_control_additional__type_id
 msgid "Additional worksheet type configured for the audit."
 msgstr ""
@@ -1515,6 +1525,13 @@ msgid "Amount to debit. Use 0 if none."
 msgstr ""
 
 #. module: ssi_general_audit
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.hr_employee_view_form
+msgid ""
+"An empty End Date counts until today. A period that has\n"
+"                                not started yet is ignored."
+msgstr ""
+
+#. module: ssi_general_audit
 #: model:general_audit_standard_audit,name:ssi_general_audit.general_audit_standard_audit_20_29207a3e
 #: model:ir.ui.menu,name:ssi_general_audit.menu_configuration_analytical_procedure
 #: model:ir.ui.menu,name:ssi_general_audit.menu_general_audit_analytical_procedure
@@ -1649,6 +1666,11 @@ msgstr ""
 #. module: ssi_general_audit
 #: model:general_audit_standard_audit,name:ssi_general_audit.general_audit_standard_audit_17_ee551ffe
 msgid "Audit Evidence – Additional Considerations for Specific Items"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.hr_employee_view_form
+msgid "Audit Experiences"
 msgstr ""
 
 #. module: ssi_general_audit
@@ -2183,6 +2205,11 @@ msgid "Checklist values generated from master items for this document."
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_experience__location
+msgid "City or place where the work was performed."
+msgstr ""
+
+#. module: ssi_general_audit
 #: model:ir.model.fields,help:ssi_general_audit.field_trial_balance_computation_item__category
 msgid "Classification of the computation item for reporting."
 msgstr ""
@@ -2595,6 +2622,11 @@ msgid ""
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_experience__employer_id
+msgid "Company where the employee gained this audit experience."
+msgstr ""
+
+#. module: ssi_general_audit
 #: model:general_audit_standard_audit,name:ssi_general_audit.general_audit_standard_audit_34_366e8d7e
 msgid ""
 "Comparative Information - Corresponding Figures and Comparative Financial "
@@ -2864,6 +2896,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_closing_type_mapping__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_computation__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_detail__create_uid
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_detail__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_relevant_regulation__create_uid
@@ -2915,6 +2948,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_closing_type_mapping__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_computation__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_detail__create_date
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_detail__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_relevant_regulation__create_date
@@ -3109,6 +3143,7 @@ msgid "Date"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__date_end
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_account_mapping_view_search
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_trial_balance_view_search
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_trial_balance_view_tree
@@ -3116,6 +3151,7 @@ msgid "Date End"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__date_start
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_account_mapping_view_search
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_trial_balance_view_search
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_trial_balance_view_tree
@@ -3390,6 +3426,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_conclusion_line_mixin__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_conclusion_mixin__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_detail__display_name
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_adjustment__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_detail__display_name
@@ -3538,6 +3575,7 @@ msgstr ""
 
 #. module: ssi_general_audit
 #: model:ir.model,name:ssi_general_audit.model_hr_employee
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__employee_id
 msgid "Employee"
 msgstr ""
 
@@ -3549,6 +3587,16 @@ msgstr ""
 #. module: ssi_general_audit
 #: model:ir.model.fields,help:ssi_general_audit.field_general_audit_worksheet_control__user_id
 msgid "Employee responsible for preparing the worksheet."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_experience__employee_id
+msgid "Employee who owns this audit experience period."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__employer_id
+msgid "Employer"
 msgstr ""
 
 #. module: ssi_general_audit
@@ -3748,6 +3796,11 @@ msgstr ""
 #. module: ssi_general_audit
 #: model:res.groups,name:ssi_general_audit.general_audit_evidence_configurator
 msgid "Evidence Configurator"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_hr_employee__audit_experience_year
+msgid "Experience (years)"
 msgstr ""
 
 #. module: ssi_general_audit
@@ -4002,6 +4055,11 @@ msgid "Finished worksheets"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_experience__date_start
+msgid "First day of the experience period."
+msgstr ""
+
+#. module: ssi_general_audit
 #: model:client_relevant_account_type,name:ssi_general_audit.client_relevant_account_type_21_4f6d9c7c
 msgid "Fixed Assets"
 msgstr ""
@@ -4220,8 +4278,18 @@ msgid "General Audit Conclusion Mixin"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model,name:ssi_general_audit.model_general_audit_employee_experience
+msgid "General Audit Employee Experience"
+msgstr ""
+
+#. module: ssi_general_audit
 #: model:ir.model,name:ssi_general_audit.model_general_audit_evidence
 msgid "General Audit Evidence"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_hr_employee__audit_experience_ids
+msgid "General Audit Experiences"
 msgstr ""
 
 #. module: ssi_general_audit
@@ -4443,6 +4511,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_conclusion_line_mixin__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_conclusion_mixin__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_detail__id
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_adjustment__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_detail__id
@@ -5165,6 +5234,16 @@ msgid "Items"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__job_level
+msgid "Job Level"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_experience__job_level
+msgid "Job level held by the employee during this period."
+msgstr ""
+
+#. module: ssi_general_audit
 #: model:client_account_type,name:ssi_general_audit.client_account_type_12_c50cff3a
 msgid "Join venture"
 msgstr ""
@@ -5250,6 +5329,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_conclusion_line_mixin____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_conclusion_mixin____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_detail____last_update
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_adjustment____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_detail____last_update
@@ -5310,6 +5390,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_closing_type_mapping__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_computation__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_detail__write_uid
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_detail__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_relevant_regulation__write_uid
@@ -5361,6 +5442,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_closing_type_mapping__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_computation__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_detail__write_date
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_detail__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_relevant_regulation__write_date
@@ -5379,6 +5461,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__write_date
 msgid "Last Updated on"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_experience__date_end
+msgid ""
+"Last day of the experience period. Leave empty while the period is still "
+"running."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -5517,6 +5606,11 @@ msgstr ""
 #. module: ssi_general_audit
 #: model:ir.model.fields,help:ssi_general_audit.field_general_audit_relevant_regulation__item_ids
 msgid "List of detailed items under this regulation."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__location
+msgid "Location"
 msgstr ""
 
 #. module: ssi_general_audit
@@ -6268,6 +6362,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit__note
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_business_environment__note
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_closing_type__note
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__note
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence__note
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_relevant_regulation__note
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_standard_audit__note
@@ -7000,6 +7095,18 @@ msgstr ""
 msgid ""
 "Period of the balances closed by this line. Previous lines exist only when "
 "the General Audit has a previous trial balance."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.hr_employee_view_form
+msgid ""
+"Periods in the table below that overlap or follow each\n"
+"                                other are counted once. Gaps between periods are not counted."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_hr_employee__audit_experience_ids
+msgid "Periods of general audit work experience of this employee."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -8228,6 +8335,14 @@ msgid "The auditor's responses to assessed risks"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.hr_employee_view_form
+msgid ""
+"The total duration is rounded up to full years: 2 years\n"
+"                                11 months count as 3 years, and anything under 1 year\n"
+"                                counts as 1 year. 31 days make a month."
+msgstr ""
+
+#. module: ssi_general_audit
 #: code:addons/ssi_general_audit/models/client_account/client_account.py:0
 #, python-format
 msgid ""
@@ -9161,6 +9276,13 @@ msgstr ""
 #. module: ssi_general_audit
 #: model:general_audit_standard_audit,name:ssi_general_audit.general_audit_standard_audit_26_75d27bec
 msgid "Written Representations"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_hr_employee__audit_experience_year
+msgid ""
+"Years of general audit experience as of today, rounded up. Overlapping "
+"periods are counted once and gaps are not counted."
 msgstr ""
 
 #. module: ssi_general_audit
