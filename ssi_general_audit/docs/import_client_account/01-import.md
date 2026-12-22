@@ -23,8 +23,9 @@
 2. Open the Open record that receives the accounts.
 3. On the **Account Mappings** tab, click the **Import Accounts** button.
 4. In the **Import Client Account** dialog, select the CSV file in **File**.
-   - The **Import Preview** shows the client name, the number of valid rows, and the
-     number of rows to be skipped. Nothing is created yet.
+   - The **Import Preview** shows the client name, the number of valid rows, the number
+     of rows to be skipped, and the number of valid rows with an unknown account type
+     code. Nothing is created yet.
    - Uncheck **File Has Header Row** if the file has no header row.
 5. Click **Import** in the dialog footer.
 6. Read the notification that reports how many rows were imported, updated, unchanged,
@@ -34,6 +35,8 @@
      counted as unchanged.
    - If a new account has the same name as another account of the client, the
      notification also lists the duplicate names.
+   - If the file has an account type code that does not exist, the notification is a
+     warning that lists the unknown codes. The accounts are still imported.
 7. Check the **Account Mappings** tab for the new lines.
 
 ## Post-Condition
@@ -42,5 +45,7 @@
 - A new client account is created for each row whose code is new for the client, and the
   existing account is reused for a code that already exists.
 - Each valid row is listed on the **Account Mappings** tab.
+- A new account whose type code is unknown is created without **Type** and **Normal
+  Balance**. An empty type code is allowed and is not reported.
 - Rows with an empty code, a code longer than 32 characters, and the header row are
   skipped and not created.

@@ -351,3 +351,82 @@ class TestImportClientAccount(YamlTransactionCase):
         )
         self.assertEqual(new.date_start, mapping.date_start)
         self.assertFalse(old.date_start)
+
+    def _prepare_type_wizard(self, label, rows):
+        """Build a wizard for a CSV file with the given data rows.
+
+        :param label: unique label passed to ``_create_mapping``
+        :param rows: list of ``(account_code, type_code)`` pairs
+        :return: tuple ``(wizard, partner)``
+        """
+        mapping, partner = self._create_mapping(label)
+        lines = ["Code,Name,Extra,TypeCode"]
+        lines += ["%s,Account %s,,%s" % (code, code, kind) for code, kind in rows]
+        content = "\n".join(lines) + "\n"
+        wizard = self.env["import_client_account"].create(
+            {
+                "mapping_id": mapping.id,
+                "data": base64.b64encode(content.encode("utf-8")),
+            }
+        )
+        return wizard, partner
+
+    def test_import_unknown_type_code_is_warned(self):
+        """An unknown type code is reported and the account still created.
+
+        Pure Python -- trigger P10 (L-09..L-11: the wizard's ``data``
+        field needs a base64-encoded CSV fixture, unavailable in
+        ``EVAL:``).
+        """
+        wizard, partner = self._prepare_type_wizard(
+            "Import Unknown Type", [("ACC-X", "XXXX")]
+        )
+        wizard.onchange_import_summary()
+        self.assertIn("Unknown account type code: 1", wizard.import_summary)
+        result = wizard.button_import()
+        self.assertIn(
+            "Unknown account type code for: XXXX", result["params"]["message"]
+        )
+        self.assertEqual(result["params"]["type"], "warning")
+        account = self.env["client_account"].search(
+            [("partner_id", "=", partner.id), ("code", "=", "ACC-X")]
+        )
+        self.assertEqual(len(account), 1)
+        self.assertFalse(account.type_id)
+
+    def test_import_valid_or_empty_type_code_is_not_warned(self):
+        """A valid or an empty type code is not reported.
+
+        Pure Python -- trigger P10 (L-09..L-11: the wizard's ``data``
+        field needs a base64-encoded CSV fixture, unavailable in
+        ``EVAL:``).
+        """
+        account_type = self.env.ref("ssi_general_audit.client_account_type_1_e046f813")
+        wizard, _partner = self._prepare_type_wizard(
+            "Import Known Type", [("ACC-K", account_type.code), ("ACC-E", "")]
+        )
+        wizard.onchange_import_summary()
+        self.assertIn("Unknown account type code: 0", wizard.import_summary)
+        result = wizard.button_import()
+        self.assertEqual(
+            result["params"]["message"],
+            "2 imported, 0 updated, 0 unchanged, 0 skipped.",
+        )
+        self.assertEqual(result["params"]["type"], "success")
+
+    def test_import_unknown_type_codes_are_truncated(self):
+        """Only five unknown type codes are listed, the rest counted.
+
+        Pure Python -- trigger P10 (L-09..L-11: the wizard's ``data``
+        field needs a base64-encoded CSV fixture, unavailable in
+        ``EVAL:``).
+        """
+        rows = [("ACC-%s" % index, "BAD-%s" % index) for index in range(1, 8)]
+        wizard, _partner = self._prepare_type_wizard("Import Many Types", rows)
+        message = wizard.button_import()["params"]["message"]
+        self.assertIn(
+            "Unknown account type code for: BAD-1, BAD-2, BAD-3, BAD-4, BAD-5",
+            message,
+        )
+        self.assertNotIn("BAD-6", message)
+        self.assertIn("...and 2 more.", message)
