@@ -21,7 +21,9 @@ class ImportClientAccount(models.TransientModel):
     instead of being created, and a new account whose name collides
     with another active account of the same partner is still created
     but flagged in the closing notification. A new account is valid from
-    the first day of the audit period. An existing account that is
+    the first day of the audit period. A row whose account type code
+    is not found is still imported, without that type, and is reported
+    in the preview and the notification. An existing account that is
     not valid in the audit period is still mapped, keeps its validity
     dates and is named in the notification.
     """
@@ -82,7 +84,8 @@ computing this preview.""",
 
         Parses the CSV currently held in ``data`` without creating any
         record, so the user can review the client name and the row
-        counts (valid vs. to-be-skipped) before pressing Import.
+        counts (valid vs. to-be-skipped, plus valid rows with an
+        unknown account type code) before pressing Import.
         """
         self.import_summary = False
         if not self.data:
@@ -106,6 +109,8 @@ computing this preview.""",
             "valid": valid,
             "skipped": skipped,
         }
+        unknown = len([row for row in rows if self._has_unknown_type_code(row)])
+        self.import_summary += "\n" + _("Unknown account type code: %s") % unknown
 
     def _read_csv_rows(self):
         """Decode ``data`` and parse it as CSV rows.
@@ -163,7 +168,10 @@ computing this preview.""",
             result = self._import_client_account(row, warnings)
             counter[result] += 1
         out_of_period_codes = self._get_out_of_period_codes(rows)
-        return self._prepare_import_notification(counter, warnings, out_of_period_codes)
+        unknown_type_codes = self._get_unknown_type_codes(rows)
+        return self._prepare_import_notification(
+            counter, warnings, out_of_period_codes, unknown_type_codes
+        )
 
     def _get_out_of_period_codes(self, rows):
         """List imported accounts not valid in the audit period.
@@ -189,6 +197,31 @@ computing this preview.""",
             return False
         types = self.env["client_account_type"].search([("code", "=", row[3])], limit=1)
         return types.id if types else False
+
+    def _has_unknown_type_code(self, row):
+        """Check whether a row names an account type that does not exist.
+
+        Only a row that will be imported and has a non-blank type code
+        (index 3) counts, matched exactly as ``_get_type_id`` does.
+
+        :param row: one parsed CSV row (list of column strings)
+        :return: ``True`` when the type code is not found
+        """
+        if not self._is_valid_account_row(row):
+            return False
+        if len(row) < 4 or not row[3].strip():
+            return False
+        return not self._get_type_id(row)
+
+    def _get_unknown_type_codes(self, rows):
+        """List the account type codes of ``rows`` that do not exist.
+
+        :param rows: parsed CSV data rows, header already removed
+        :return: distinct unknown type codes, in file order
+        """
+        self.ensure_one()
+        codes = [row[3] for row in rows if self._has_unknown_type_code(row)]
+        return list(dict.fromkeys(codes))
 
     def _check_duplicate_name(self, row, warnings):
         """Record a warning when a new account's name collides.
@@ -292,7 +325,9 @@ computing this preview.""",
             )
         return result
 
-    def _prepare_import_notification(self, counter, warnings, out_of_period_codes):
+    def _prepare_import_notification(
+        self, counter, warnings, out_of_period_codes, unknown_type_codes
+    ):
         """Build the closing ``display_notification`` action.
 
         :param counter: dict with ``imported``/``updated``/``unchanged``/
@@ -301,6 +336,8 @@ computing this preview.""",
             pairs collected by ``button_import``
         :param out_of_period_codes: codes of mapped accounts that are not
             valid in the audit period
+        :param unknown_type_codes: distinct account type codes of the
+            file that do not exist
         :return: an ``ir.actions.client`` dict of type
             ``display_notification`` that closes the dialog afterwards
         """
@@ -319,6 +356,12 @@ computing this preview.""",
             remaining = len(warnings) - len(shown)
             if remaining > 0:
                 lines.append(_("...and %s more.") % remaining)
+        if unknown_type_codes:
+            shown = unknown_type_codes[:5]
+            lines.append(_("Unknown account type code for: %s") % ", ".join(shown))
+            remaining = len(unknown_type_codes) - len(shown)
+            if remaining > 0:
+                lines.append(_("...and %s more.") % remaining)
         if out_of_period_codes:
             lines.append(
                 _("Not valid in the audit period: %s") % ", ".join(out_of_period_codes)
@@ -327,7 +370,9 @@ computing this preview.""",
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "type": "warning" if warnings or out_of_period_codes else "success",
+                "type": "warning"
+                if warnings or out_of_period_codes or unknown_type_codes
+                else "success",
                 "title": _("Import Client Account"),
                 "message": "\n".join(lines),
                 "sticky": True,
