@@ -24,7 +24,8 @@
 3. On the **Details** tab, click the **Import** button.
 4. In the **Import Adjustment Entry Detail** dialog, select the CSV file in **File**.
    - The **Import Preview** shows the client name, the number of lines to be created,
-     and the number of rows with an unknown account code.
+     the number of rows with an unknown account code, and the number of rows identical
+     to existing lines that will be skipped.
    - Uncheck **File Has Header Row** if the file has no header row.
 5. Click **Import** in the dialog footer.
 6. Check the **Details** tab for the new lines.
@@ -33,6 +34,9 @@
 
 - The dialog is closed and the record stays in **Draft** status.
 - One new line is listed on the **Details** tab for each imported row.
+- A row is skipped when an existing line has the same account, AJE code, description,
+  debit, and credit. Each existing line matches one row only, so identical rows within
+  the file are all imported when the record does not have that line yet.
 - Existing lines are not changed.
 - If an account code is not found for the client, an error is shown and no line is
   created.
