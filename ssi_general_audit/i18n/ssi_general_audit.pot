@@ -390,6 +390,7 @@ msgstr ""
 #. module: ssi_general_audit
 #: code:addons/ssi_general_audit/wizards/add_client_account.py:0
 #: code:addons/ssi_general_audit/wizards/import_client_account.py:0
+#: code:addons/ssi_general_audit/wizards/import_client_account.py:0
 #, python-format
 msgid "...and %s more."
 msgstr ""
@@ -2466,7 +2467,8 @@ msgstr ""
 msgid ""
 "Client: %(client)s\n"
 "Lines to be created: %(lines)s\n"
-"Rows with unknown account code: %(unknown)s"
+"Rows with unknown account code: %(unknown)s\n"
+"Rows identical to existing lines (skipped): %(skipped)s"
 msgstr ""
 
 #. module: ssi_general_audit
@@ -4920,9 +4922,10 @@ msgid ""
 "Import Preview\n"
 "\n"
 "Preview computed from the uploaded file before the Import button is\n"
-"pressed: the client name, how many lines will be created and how many\n"
+"pressed: the client name, how many lines will be created, how many\n"
 "rows carry an account code that is not found (these make the import\n"
-"fail). No record is created while computing this preview."
+"fail) and how many rows are identical to existing lines (these are\n"
+"skipped). No record is created while computing this preview."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -9022,6 +9025,18 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_general_audit.field_client_relevant_account_type__code
 #: model:ir.model.fields,help:ssi_general_audit.field_team_role__code
 msgid "Unique short code for the team role. Use '/' to auto-generate."
+msgstr ""
+
+#. module: ssi_general_audit
+#: code:addons/ssi_general_audit/wizards/import_client_account.py:0
+#, python-format
+msgid "Unknown account type code for: %s"
+msgstr ""
+
+#. module: ssi_general_audit
+#: code:addons/ssi_general_audit/wizards/import_client_account.py:0
+#, python-format
+msgid "Unknown account type code: %s"
 msgstr ""
 
 #. module: ssi_general_audit
