@@ -18,7 +18,8 @@ class TestImportAdjustmentEntryDetail(YamlTransactionCase):
     creates new detail lines, an unknown account code raises
     ``UserError`` without creating any line. The CSV column order was
     changed by open-synergy/ssi-general-audit#365 to insert an AJE
-    code column before the description.
+    code column before the description. Rows identical to existing
+    lines are skipped (open-synergy/ssi-general-audit#779).
     """
 
     def _create_adjustment_entry(self):
@@ -218,3 +219,88 @@ class TestImportAdjustmentEntryDetail(YamlTransactionCase):
         self.assertIn("Lines to be created: 2", wizard.import_summary)
         self.assertIn("Rows with unknown account code: 1", wizard.import_summary)
         self.assertEqual(len(entry.detail_ids), 0)
+
+    def _create_wizard(self, entry, rows):
+        """Build an import wizard for a header-less CSV of ``rows``.
+
+        Pure Python -- trigger P10 (L-09..L-11: the wizard's ``data``
+        field needs a base64-encoded CSV fixture, unavailable in
+        ``EVAL:``).
+
+        :param entry: target ``client_adjustment_entry``
+        :param rows: CSV lines as strings
+        :return: the ``import_adjustment_entry_detail`` record
+        """
+        csv_content = "".join("%s\n" % row for row in rows)
+        return self.env["import_adjustment_entry_detail"].create(
+            {
+                "entry_id": entry.id,
+                "has_header": False,
+                "data": base64.b64encode(csv_content.encode("utf-8")),
+            }
+        )
+
+    def test_import_same_file_twice_skips_identical_rows(self):
+        """Importing one file twice does not duplicate its lines.
+
+        Pure Python -- trigger P10 (L-09..L-11: base64 CSV fixture).
+        The rows leave the AJE code and one amount empty, so the match
+        must treat empty cells like the stored values.
+        """
+        entry, known_account = self._create_adjustment_entry()
+        rows = [
+            "%s,,Cash adjustment,100," % known_account.code,
+            "%s,AJE-002,Reversal,,40.0" % known_account.code,
+        ]
+        self._create_wizard(entry, rows).button_import()
+        wizard = self._create_wizard(entry, rows)
+        wizard.onchange_import_summary()
+        self.assertIn("Lines to be created: 0", wizard.import_summary)
+        self.assertIn(
+            "Rows identical to existing lines (skipped): 2", wizard.import_summary
+        )
+        wizard.button_import()
+        self.assertEqual(len(entry.detail_ids), 2)
+
+    def test_import_identical_rows_into_empty_entry_keeps_both(self):
+        """Two identical rows in one file both reach an empty entry.
+
+        Pure Python -- trigger P10 (L-09..L-11: base64 CSV fixture).
+        """
+        entry, known_account = self._create_adjustment_entry()
+        row = "%s,AJE-001,Cash adjustment,100.0,0.0" % known_account.code
+        self._create_wizard(entry, [row, row]).button_import()
+        self.assertEqual(len(entry.detail_ids), 2)
+
+    def test_import_existing_line_consumes_one_row(self):
+        """One existing line makes only one of two equal rows skipped.
+
+        Pure Python -- trigger P10 (L-09..L-11: base64 CSV fixture).
+        """
+        entry, known_account = self._create_adjustment_entry()
+        row = "%s,AJE-001,Cash adjustment,100.0,0.0" % known_account.code
+        self._create_wizard(entry, [row]).button_import()
+        wizard = self._create_wizard(entry, [row, row])
+        wizard.onchange_import_summary()
+        self.assertIn("Lines to be created: 1", wizard.import_summary)
+        self.assertIn(
+            "Rows identical to existing lines (skipped): 1", wizard.import_summary
+        )
+        wizard.button_import()
+        self.assertEqual(len(entry.detail_ids), 2)
+
+    def test_import_unknown_code_with_identical_row_changes_nothing(self):
+        """An unknown code still fails a file that has identical rows.
+
+        Pure Python -- trigger P10 (L-09..L-11: base64 CSV fixture).
+        """
+        entry, known_account = self._create_adjustment_entry()
+        row = "%s,AJE-001,Cash adjustment,100.0,0.0" % known_account.code
+        self._create_wizard(entry, [row]).button_import()
+        line = entry.detail_ids
+        wizard = self._create_wizard(
+            entry, [row, "DOES-NOT-EXIST,AJE-999,Unmapped line,10.0,0.0"]
+        )
+        with self.assertRaises(UserError):
+            wizard.button_import()
+        self.assertEqual(entry.detail_ids, line)
