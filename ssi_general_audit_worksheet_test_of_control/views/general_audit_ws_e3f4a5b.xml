@@ -51,15 +51,34 @@
                     <group string="Attribute" name="attr_header" col="2">
                         <field name="currency_id" invisible="1" />
                         <field name="worksheet_id" invisible="1" />
-                        <field name="sequence" />
-                        <field name="name" />
-                        <field name="description" />
+                        <field name="worksheet_state" invisible="1" />
+                        <field
+                            name="sequence"
+                            attrs="{'readonly': [('worksheet_state', 'in', ['confirm', 'done'])]}"
+                        />
+                        <field
+                            name="name"
+                            attrs="{'readonly': [('worksheet_state', 'in', ['confirm', 'done'])]}"
+                        />
+                        <field
+                            name="description"
+                            attrs="{'readonly': [('worksheet_state', 'in', ['confirm', 'done'])]}"
+                        />
                     </group>
                     <group string="Sampling Plan" name="attr_plan" col="2">
                         <group name="plan_left" colspan="1">
-                            <field name="eper" />
-                            <field name="tdr" />
-                            <field name="aro" />
+                            <field
+                                name="eper"
+                                attrs="{'readonly': [('worksheet_state', 'in', ['confirm', 'done'])]}"
+                            />
+                            <field
+                                name="tdr"
+                                attrs="{'readonly': [('worksheet_state', 'in', ['confirm', 'done'])]}"
+                            />
+                            <field
+                                name="aro"
+                                attrs="{'readonly': [('worksheet_state', 'in', ['confirm', 'done'])]}"
+                            />
                         </group>
                         <group name="plan_right" colspan="1">
                             <field name="sample_5pct" />
@@ -91,15 +110,22 @@
                                     type="object"
                                     string="Generate Sample"
                                     class="btn-primary"
+                                    attrs="{'invisible': [('worksheet_state', 'in', ['confirm', 'done'])]}"
                                 />
                                 <button
                                     name="action_compute_deviation"
                                     type="object"
                                     string="Compute Deviation"
                                     class="btn-secondary"
+                                    attrs="{'invisible': [('worksheet_state', 'in', ['confirm', 'done'])]}"
                                 />
                             </div>
-                            <field name="sample_data" nolabel="1" widget="csv_table" />
+                            <field
+                                name="sample_data"
+                                nolabel="1"
+                                widget="csv_table"
+                                attrs="{'readonly': [('worksheet_state', 'in', ['confirm', 'done'])]}"
+                            />
                         </page>
                     </notebook>
                 </sheet>
@@ -218,9 +244,15 @@
                                 type="object"
                                 string="Generate Sample"
                                 class="btn-primary"
+                                attrs="{'invisible': [('state', 'in', ['confirm', 'done'])]}"
                             />
                         </div>
-                        <field name="sample_data" nolabel="1" widget="csv_table" />
+                        <field
+                            name="sample_data"
+                            nolabel="1"
+                            widget="csv_table"
+                            attrs="{'readonly': [('state', 'in', ['confirm', 'done'])]}"
+                        />
                     </page>
                 </xpath>
 
@@ -284,6 +316,7 @@
                             nolabel="1"
                             widget="html"
                             colspan="1"
+                            attrs="{'readonly': [('state', 'in', ['confirm', 'done'])]}"
                         />
                     </group>
                 </xpath>

@@ -304,6 +304,13 @@ class GeneralAuditWSe3f4a5bAttribute(models.Model):
         required=True,
         ondelete="cascade",
     )
+    worksheet_state = fields.Selection(
+        string="Worksheet State",
+        related="worksheet_id.state",
+        store=False,
+        compute_sudo=True,
+        help="Status of the worksheet, used to lock the attribute.",
+    )
     currency_id = fields.Many2one(
         comodel_name="res.currency",
         string="Currency",
@@ -507,12 +514,77 @@ class GeneralAuditWSe3f4a5bAttribute(models.Model):
             record.sample_actual = sample_actual
             record.deviation_count = deviation_count
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Create attributes unless their worksheet is locked.
+
+        :param list vals_list: values of the new records
+        :return: the new records
+        :rtype: recordset
+        :raises UserError: when a worksheet is waiting for approval or done
+        """
+        _super = super(GeneralAuditWSe3f4a5bAttribute, self)
+        records = _super.create(vals_list)
+        records.mapped("worksheet_id")._check_worksheet_unlocked()
+        return records
+
+    def write(self, values):
+        """Write the values unless they edit a locked attribute.
+
+        Only the values filled in by hand are guarded, so computed results
+        are still written.
+
+        :param dict values: values to write
+        :return: result of the parent ``write``
+        :rtype: bool
+        :raises UserError: when a worksheet is waiting for approval or done
+        """
+        manual_fields = {
+            "worksheet_id",
+            "sequence",
+            "name",
+            "description",
+            "eper",
+            "tdr",
+            "aro",
+            "sample_data",
+        }
+        if manual_fields & set(values):
+            self.mapped("worksheet_id")._check_worksheet_unlocked()
+            if values.get("worksheet_id"):
+                Worksheet = self.env["general_audit_ws_e3f4a5b"]
+                Worksheet.browse(values["worksheet_id"])._check_worksheet_unlocked()
+        _super = super(GeneralAuditWSe3f4a5bAttribute, self)
+        return _super.write(values)
+
+    def unlink(self):
+        """Delete attributes unless their worksheet is locked.
+
+        :return: result of the parent ``unlink``
+        :rtype: bool
+        :raises UserError: when a worksheet is waiting for approval or done
+        """
+        self.mapped("worksheet_id")._check_worksheet_unlocked()
+        _super = super(GeneralAuditWSe3f4a5bAttribute, self)
+        return _super.unlink()
+
     def action_compute_deviation(self):
+        """Recount the tested items and deviations from the sample data.
+
+        :raises UserError: when a worksheet is waiting for approval or done
+        """
+        self.mapped("worksheet_id")._check_worksheet_unlocked()
         self._compute_sample_actual_deviation()
 
     def action_generate_sample(self):
+        """Copy the worksheet sample into this attribute, resetting results.
+
+        :raises UserError: when the worksheet is waiting for approval or
+            done, or has no sample yet
+        """
         self.ensure_one()
         ws = self.worksheet_id
+        ws._check_worksheet_unlocked()
         if not ws.sample_data:
             raise UserError(
                 _(

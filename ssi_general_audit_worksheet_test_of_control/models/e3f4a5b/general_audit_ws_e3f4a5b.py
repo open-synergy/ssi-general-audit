@@ -317,8 +317,51 @@ class GeneralAuditWSe3f4a5b(models.Model):
     def onchange_subledger_id(self):
         self.subledger_id = False
 
+    def _check_worksheet_unlocked(self):
+        """Refuse to change the testing data of a locked worksheet.
+
+        The view hides the buttons and locks the fields, but the data is
+        still reachable through RPC or from a form that was not refreshed.
+
+        :raises UserError: when a worksheet is waiting for approval or done
+        """
+        for record in self.sudo():
+            if record.state in ("confirm", "done"):
+                error_message = """
+Context: Change test of control data
+Database ID: %s
+Problem: Worksheet %s is waiting for approval or done
+Solution: Cancel and restart the worksheet first
+""" % (
+                    record.id,
+                    record.name,
+                )
+                raise UserError(_(error_message))
+
+    def write(self, values):
+        """Write the values unless they change locked testing data.
+
+        Only ``sample_data`` and ``worksheet_result`` are guarded, so state
+        transitions and computed values are still written.
+
+        :param dict values: values to write
+        :return: result of the parent ``write``
+        :rtype: bool
+        :raises UserError: when a locked worksheet gets new testing data
+        """
+        if {"sample_data", "worksheet_result"} & set(values):
+            self._check_worksheet_unlocked()
+        _super = super(GeneralAuditWSe3f4a5b, self)
+        return _super.write(values)
+
     def action_generate_sample(self):
+        """Draw a new random sample and pass it on to every attribute.
+
+        :raises UserError: when the worksheet is waiting for approval or
+            done, or the population or sample size is empty
+        """
         self.ensure_one()
+        self._check_worksheet_unlocked()
         if not self.raw_data:
             raise UserError(
                 _("No raw data available. Please select a data source first.")
