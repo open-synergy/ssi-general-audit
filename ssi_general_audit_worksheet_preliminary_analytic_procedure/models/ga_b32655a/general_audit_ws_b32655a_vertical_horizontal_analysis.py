@@ -116,35 +116,107 @@ class WS1401VerticalHorizontalAnalysis(models.Model):
             "figure item for this line."
         ),
     )
+
+    @api.depends(
+        "general_audit_computation_item_id.interim_amount",
+        "worksheet_id.state",
+    )
+    def _compute_interim_base_figure(self):
+        """Take the interim base figure from the computation.
+
+        Lines of a locked worksheet keep the stored value.
+        """
+        for record in self:
+            if record.worksheet_id.state in ["confirm", "done"]:
+                result = record.interim_base_figure
+            else:
+                result = record.general_audit_computation_item_id.interim_amount
+            record.interim_base_figure = result
+
     interim_base_figure = fields.Float(
         string="Interim Base Figure",
-        related="general_audit_computation_item_id.interim_amount",
+        compute="_compute_interim_base_figure",
+        compute_sudo=True,
         store=True,
         help=(
             "Interim total used as the denominator for interim vertical " "analysis."
         ),
     )
+
+    @api.depends(
+        "general_audit_computation_item_id.extrapolation_amount",
+        "worksheet_id.state",
+    )
+    def _compute_extrapolation_base_figure(self):
+        """Take the extrapolation base figure from the computation.
+
+        Lines of a locked worksheet keep the stored value.
+        """
+        for record in self:
+            if record.worksheet_id.state in ["confirm", "done"]:
+                result = record.extrapolation_base_figure
+            else:
+                result = record.general_audit_computation_item_id.extrapolation_amount
+            record.extrapolation_base_figure = result
+
     extrapolation_base_figure = fields.Float(
         string="Extrapolation Base Figure",
-        related="general_audit_computation_item_id.extrapolation_amount",
+        compute="_compute_extrapolation_base_figure",
+        compute_sudo=True,
         store=True,
         help=(
             "Extrapolated total used as the denominator for current vertical "
             "analysis when Balance Type is Extrapolation."
         ),
     )
+
+    @api.depends(
+        "general_audit_computation_item_id.previous_amount",
+        "worksheet_id.state",
+    )
+    def _compute_previous_base_figure(self):
+        """Take the previous base figure from the computation.
+
+        Lines of a locked worksheet keep the stored value.
+        """
+        for record in self:
+            if record.worksheet_id.state in ["confirm", "done"]:
+                result = record.previous_base_figure
+            else:
+                result = record.general_audit_computation_item_id.previous_amount
+            record.previous_base_figure = result
+
     previous_base_figure = fields.Float(
         string="Previous Base Figure",
-        related="general_audit_computation_item_id.previous_amount",
+        compute="_compute_previous_base_figure",
+        compute_sudo=True,
         store=True,
         help=(
             "Previous period total used as the denominator for previous "
             "vertical analysis."
         ),
     )
+
+    @api.depends(
+        "standard_detail_id.interim_balance",
+        "worksheet_id.state",
+    )
+    def _compute_interim_balance(self):
+        """Take the interim balance from the standard detail.
+
+        Lines of a locked worksheet keep the stored value.
+        """
+        for record in self:
+            if record.worksheet_id.state in ["confirm", "done"]:
+                result = record.interim_balance
+            else:
+                result = record.standard_detail_id.interim_balance
+            record.interim_balance = result
+
     interim_balance = fields.Monetary(
         string="Interim Balance",
-        related="standard_detail_id.interim_balance",
+        compute="_compute_interim_balance",
+        compute_sudo=True,
         store=True,
         help="Interim balance of the account from the standard detail.",
     )
@@ -152,9 +224,20 @@ class WS1401VerticalHorizontalAnalysis(models.Model):
     @api.depends(
         "worksheet_id.base_amount_source",
         "standard_detail_id",
+        "standard_detail_id.adjusted_extrapolation_balance",
+        "standard_detail_id.home_statement_balance",
+        "worksheet_id.state",
     )
     def _compute_extrapolation_balance(self):
+        """Take the current balance from the standard detail.
+
+        Lines of a locked worksheet keep the stored value.
+        """
         for record in self:
+            if record.worksheet_id.state in ["confirm", "done"]:
+                record.extrapolation_balance = record.extrapolation_balance
+                continue
+
             result = 0
             if record.worksheet_id.base_amount_source and record.standard_detail_id:
                 if record.worksheet_id.base_amount_source == "extrapolation":
@@ -176,9 +259,27 @@ class WS1401VerticalHorizontalAnalysis(models.Model):
             "uses end-period (home statement) balance."
         ),
     )
+
+    @api.depends(
+        "standard_detail_id.previous_balance",
+        "worksheet_id.state",
+    )
+    def _compute_previous_balance(self):
+        """Take the previous balance from the standard detail.
+
+        Lines of a locked worksheet keep the stored value.
+        """
+        for record in self:
+            if record.worksheet_id.state in ["confirm", "done"]:
+                result = record.previous_balance
+            else:
+                result = record.standard_detail_id.previous_balance
+            record.previous_balance = result
+
     previous_balance = fields.Monetary(
         string="Previous Balance",
-        related="standard_detail_id.previous_balance",
+        compute="_compute_previous_balance",
+        compute_sudo=True,
         store=True,
         help="Previous period balance of the account from the standard detail.",
     )
