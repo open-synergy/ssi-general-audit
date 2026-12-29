@@ -924,3 +924,362 @@ scenarios:
         target: "worksheet"
         method: "action_open_attributes"
         as_user: "base.user_admin"
+
+  # ------------------------------------------------------------------
+  # Testing data is locked from Waiting for Approval until Done, and is
+  # editable again after Cancel and Restart.
+  # ------------------------------------------------------------------
+  - name: "WS e3f4a5b - Testing data locked from confirm to done"
+    options: {auto_refresh: true}
+    steps:
+      - step: "Create worksheet"
+        action: "create"
+        model: "general_audit_ws_e3f4a5b"
+        save_as: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "EVAL: self.fx_audit.id"
+          type_id: "EVAL: self.fx_ws_type.id"
+          data_mode: "gl"
+          general_ledger_id: "EVAL: self.fx_gl.id"
+          ref_col_number: 1
+          note_col_number: 2
+
+      - step: "Create attribute"
+        action: "create"
+        model: "general_audit_ws_e3f4a5b.attribute"
+        save_as: "attribute"
+        as_user: "base.user_admin"
+        values:
+          worksheet_id: "REC: worksheet.id"
+          name: "Otorisasi"
+          eper: 0.0
+          tdr: 5
+          aro: "5"
+
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Open worksheet - assert state open"
+        action: "assert"
+        target: "worksheet"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Generate Sample while On Progress"
+        action: "call"
+        target: "worksheet"
+        method: "action_generate_sample"
+        as_user: "base.user_admin"
+
+      - step: "Generate Sample while On Progress - assert state open"
+        action: "assert"
+        target: "worksheet"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Record a deviation"
+        action: "write"
+        target: "attribute"
+        as_user: "base.user_admin"
+        values:
+          sample_data: "Seq,Item No,Ref,Deviation,Note\n1,1,REF-0001,TRUE,\n"
+
+      - step: "Compute Deviation while On Progress"
+        action: "call"
+        target: "attribute"
+        method: "action_compute_deviation"
+        as_user: "base.user_admin"
+
+      - step: "Compute Deviation while On Progress - assert state open"
+        action: "assert"
+        target: "worksheet"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Fill required conclusion fields"
+        action: "write"
+        target: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          conclusion_id: "EVAL: self.fx_conclusion.id"
+          conclusion: "Control attributes tested are operating effectively."
+
+      - step: "Confirm worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+
+      - step: "Confirm worksheet - assert state confirm"
+        action: "assert"
+        target: "worksheet"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Waiting for Approval: worksheet Generate Sample"
+        action: "call"
+        target: "worksheet"
+        method: "action_generate_sample"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+
+      - step: "Waiting for Approval: attribute Generate Sample"
+        action: "call"
+        target: "attribute"
+        method: "action_generate_sample"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+
+      - step: "Waiting for Approval: Compute Deviation"
+        action: "call"
+        target: "attribute"
+        method: "action_compute_deviation"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+
+      - step: "Waiting for Approval: write attribute sample_data"
+        action: "write"
+        target: "attribute"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+        values:
+          sample_data: "Seq,Deviation\n1,FALSE\n"
+
+      - step: "Waiting for Approval: write attribute name"
+        action: "write"
+        target: "attribute"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+        values:
+          name: "Changed"
+
+      - step: "Waiting for Approval: write worksheet sample_data"
+        action: "write"
+        target: "worksheet"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+        values:
+          sample_data: "Seq\n1\n"
+
+      - step: "Waiting for Approval: write Worksheet Result"
+        action: "write"
+        target: "worksheet"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+        values:
+          worksheet_result: "<p>Changed</p>"
+
+      - step: "Waiting for Approval: create attribute"
+        action: "create"
+        model: "general_audit_ws_e3f4a5b.attribute"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+        values:
+          worksheet_id: "REC: worksheet.id"
+          name: "Extra"
+
+      - step: "Waiting for Approval: delete attribute"
+        action: "unlink"
+        target: "attribute"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+
+      - step: "Deviation mark is kept"
+        action: "assert"
+        target: "attribute"
+        asserts:
+          name:
+            type: "value"
+            expected: "Otorisasi"
+          sample_data:
+            type: "value"
+            expected: "Seq,Item No,Ref,Deviation,Note\n1,1,REF-0001,TRUE,\n"
+          deviation_count:
+            type: "value"
+            expected: 1
+
+      - step: "Approve worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+
+      - step: "Approve worksheet - assert state done"
+        action: "assert"
+        target: "worksheet"
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+
+      - step: "Done: worksheet Generate Sample"
+        action: "call"
+        target: "worksheet"
+        method: "action_generate_sample"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+
+      - step: "Done: attribute Generate Sample"
+        action: "call"
+        target: "attribute"
+        method: "action_generate_sample"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+
+      - step: "Done: Compute Deviation"
+        action: "call"
+        target: "attribute"
+        method: "action_compute_deviation"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+
+      - step: "Done: write attribute sample_data"
+        action: "write"
+        target: "attribute"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+        values:
+          sample_data: "Seq,Deviation\n1,FALSE\n"
+
+      - step: "Done: write attribute name"
+        action: "write"
+        target: "attribute"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+        values:
+          name: "Changed"
+
+      - step: "Done: write worksheet sample_data"
+        action: "write"
+        target: "worksheet"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+        values:
+          sample_data: "Seq\n1\n"
+
+      - step: "Done: write Worksheet Result"
+        action: "write"
+        target: "worksheet"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+        values:
+          worksheet_result: "<p>Changed</p>"
+
+      - step: "Done: create attribute"
+        action: "create"
+        model: "general_audit_ws_e3f4a5b.attribute"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+        values:
+          worksheet_id: "REC: worksheet.id"
+          name: "Extra"
+
+      - step: "Done: delete attribute"
+        action: "unlink"
+        target: "attribute"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+
+      - step: "Deviation mark is kept"
+        action: "assert"
+        target: "attribute"
+        asserts:
+          name:
+            type: "value"
+            expected: "Otorisasi"
+          sample_data:
+            type: "value"
+            expected: "Seq,Item No,Ref,Deviation,Note\n1,1,REF-0001,TRUE,\n"
+          deviation_count:
+            type: "value"
+            expected: 1
+
+      - step: "Cancel worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_cancel"
+        as_user: "base.user_admin"
+
+      - step: "Cancel worksheet - assert state cancel"
+        action: "assert"
+        target: "worksheet"
+        asserts:
+          state:
+            type: "value"
+            expected: "cancel"
+
+      - step: "Restart worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_restart"
+        as_user: "base.user_admin"
+
+      - step: "Restart worksheet - assert state draft"
+        action: "assert"
+        target: "worksheet"
+        asserts:
+          state:
+            type: "value"
+            expected: "draft"
+
+      - step: "Sample Data is editable after restart"
+        action: "write"
+        target: "attribute"
+        as_user: "base.user_admin"
+        values:
+          sample_data: "Seq,Deviation\n1,FALSE\n"
+
+      - step: "Worksheet Result is editable after restart"
+        action: "write"
+        target: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          worksheet_result: "<p>Retested</p>"
