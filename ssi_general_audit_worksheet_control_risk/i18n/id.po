@@ -871,6 +871,16 @@ msgstr ""
 "setiap lembar kerja rinci."
 
 #. module: ssi_general_audit_worksheet_control_risk
+#: model:ir.model.fields,help:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_a58e29c__link_3_ids
+msgid ""
+"Collection of all 'Significant Account' worksheets linked to this General "
+"Audit. Automatically computed; use it to navigate to each detailed "
+"worksheet."
+msgstr ""
+"Kumpulan seluruh lembar kerja 'Akun Signifikan' yang tertaut ke Audit Umum "
+"ini. Dihitung otomatis; gunakan untuk membuka tiap lembar kerja rinci."
+
+#. module: ssi_general_audit_worksheet_control_risk
 #: model:general_audit_general_control,name:ssi_general_audit_worksheet_control_risk.general_audit_general_control_2_b52a9c7a
 msgid "Commitment to competence"
 msgstr "Komitmen terhadap kompetensi"
@@ -952,7 +962,6 @@ msgstr ""
 #. module: ssi_general_audit_worksheet_control_risk
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_a58e29c__conclusion_id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_a58e29c__link_1_conclusion
-#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_a58e29c__link_3_conclusion
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_b59b886__conclusion_id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_ba9b2f0__conclusion_id
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_d3d2719__conclusion_id
@@ -968,11 +977,6 @@ msgid "Conclusion (RA.220.1)"
 msgstr "Kesimpulan (RA.220.1)"
 
 #. module: ssi_general_audit_worksheet_control_risk
-#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_a58e29c__link_3_conclusion_id
-msgid "Conclusion (RA.220.3)"
-msgstr "Kesimpulan (RA.220.3)"
-
-#. module: ssi_general_audit_worksheet_control_risk
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_a58e29c__conclusion
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_b59b886__conclusion
 #: model:ir.model.fields,field_description:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_ba9b2f0__conclusion
@@ -983,14 +987,7 @@ msgid "Conclusion Additional Explanation"
 msgstr "Penjelasan Tambahan Kesimpulan"
 
 #. module: ssi_general_audit_worksheet_control_risk
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_a58e29c__link_3_conclusion_id
-msgid "Conclusion from the worksheet. Read-only, mirrors the linked record."
-msgstr ""
-"Kesimpulan dari lembar kerja. Hanya baca, mencerminkan catatan tertaut."
-
-#. module: ssi_general_audit_worksheet_control_risk
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_a58e29c__link_1_conclusion
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_a58e29c__link_3_conclusion
 msgid "Conclusion on the worksheet. Read-only, mirrors the linked record."
 msgstr ""
 "Kesimpulan pada lembar kerja. Hanya baca, mencerminkan catatan tertaut."
@@ -2591,15 +2588,6 @@ msgstr ""
 "Umum ini. Dihitung otomatis dan disimpan untuk akses cepat."
 
 #. module: ssi_general_audit_worksheet_control_risk
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_a58e29c__link_3_id
-msgid ""
-"Link to worksheet 'Significant Account' for this General Audit. "
-"Automatically computed and stored."
-msgstr ""
-"Tautan ke lembar kerja 'Akun Signifikan' untuk Audit Umum ini. Dihitung "
-"otomatis dan disimpan."
-
-#. module: ssi_general_audit_worksheet_control_risk
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_control_risk.selection__general_audit_ws_ba9b2f0__risk__low
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_control_risk.selection__general_audit_ws_ba9b2f0_detail__result__low
 #: model:ir.model.fields.selection,name:ssi_general_audit_worksheet_control_risk.selection__general_audit_ws_eabdaad__risk__low
@@ -3474,7 +3462,7 @@ msgid "RA.220.2"
 msgstr "RA.220.2"
 
 #. module: ssi_general_audit_worksheet_control_risk
-#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_a58e29c__link_3_id
+#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_a58e29c__link_3_ids
 msgid "RA.220.3"
 msgstr "RA.220.3"
 
@@ -4057,11 +4045,6 @@ msgid "State (RA.220.1)"
 msgstr "Status (RA.220.1)"
 
 #. module: ssi_general_audit_worksheet_control_risk
-#: model:ir.model.fields,field_description:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_a58e29c__link_3_state
-msgid "State (RA.220.3)"
-msgstr "Status (RA.220.3)"
-
-#. module: ssi_general_audit_worksheet_control_risk
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_b59b886_general_control__state
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_b59b886_it_control__state
 msgid "State of the parent worksheet."
@@ -4359,7 +4342,6 @@ msgstr "Apa yang Dapat Salah"
 
 #. module: ssi_general_audit_worksheet_control_risk
 #: model:ir.model.fields,help:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_a58e29c__link_1_state
-#: model:ir.model.fields,help:ssi_general_audit_worksheet_control_risk.field_general_audit_ws_a58e29c__link_3_state
 msgid ""
 "Workflow state of the linked worksheet. Read-only and follows the linked "
 "record."
