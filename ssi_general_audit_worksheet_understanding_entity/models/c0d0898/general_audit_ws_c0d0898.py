@@ -22,8 +22,9 @@ class GeneralAuditWSc0d0898(models.Model):
     module). It flags early indicators of financial distress or uncertainty
     about the entity's ability to continue as a going concern.
 
-    When the worksheet is opened, it is automatically populated with all
-    going concern indicators from the master list (``general_audit_going_concern``).
+    When the worksheet is opened, a line is added for every active going concern
+    indicator of the master list (``general_audit_going_concern``) that has no
+    line yet. Lines already filled by the auditor are kept.
     For each indicator, the auditor assesses:
     - Whether the indicator exists at the entity (``going_concern_exist``)
     - The potential impact on the financial report (``consideration``)
@@ -52,17 +53,31 @@ class GeneralAuditWSc0d0898(models.Model):
         },
         help=(
             "Going concern assessment lines for this worksheet. "
-            "Re-loaded from master list when the worksheet is opened."
+            "Missing indicators are added when the worksheet is opened; "
+            "filled lines are kept."
         ),
     )
 
     @ssi_decorator.post_open_action()
     def _01_reload_item(self):
+        """Synchronize the detail lines with the active indicators.
+
+        Runs each time the worksheet is started. A line is filled when
+        ``going_concern_exist`` is ticked or ``consideration`` is not empty,
+        and filled lines are always kept. Empty lines of indicators that are
+        no longer active are removed, and active indicators without a line
+        get one.
+        """
         self.ensure_one()
-        self.detail_ids.unlink()
         GoingConcern = self.env["general_audit_going_concern"]
         Detail = self.env["general_audit_ws_c0d0898.detail"]
-        for gc in GoingConcern.search([]):
+        concerns = GoingConcern.search([])
+        self.detail_ids.filtered(
+            lambda line: line.going_concern_id not in concerns
+            and not line.going_concern_exist
+            and not line.consideration
+        ).unlink()
+        for gc in concerns - self.detail_ids.mapped("going_concern_id"):
             data = {
                 "going_concern_id": gc.id,
                 "worksheet_id": self.id,
