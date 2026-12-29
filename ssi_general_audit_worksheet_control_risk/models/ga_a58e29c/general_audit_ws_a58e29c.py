@@ -16,9 +16,8 @@ class GeneralAuditWSa58e29c(models.Model):
       reflecting the entity-wide control environment assessment.
     * ``link_2_ids`` — links to all Business Cycle Internal Control worksheets
       (eabdaad) in the same engagement, one per in-scope business cycle.
-    * ``link_3_id``  — links to the Key Audit Procedures worksheet (lead schedule)
-      to provide traceability between the control-risk conclusion and the
-      planned audit response.
+    * ``link_3_ids`` — links to all Significant Account worksheets (ba9b2f0)
+      in the same engagement, one per significant standard account.
 
     Workflow: Draft → Open → Confirm → Done
     ISA/SA references: ISA 315/SA 315 (Identifying and Assessing Risks);
@@ -37,10 +36,11 @@ class GeneralAuditWSa58e29c(models.Model):
             record._reload_links()
 
     def _reload_links(self):
+        """Recompute the links to the source worksheets."""
         self.ensure_one()
         self._compute_link_1_id()
         self._compute_link_2_ids()
-        self._compute_link_3_id()
+        self._compute_link_3_ids()
 
     # Control Risk - Entity Level
     # LINK - 1 b59b886 (RA.220.1)
@@ -127,59 +127,46 @@ class GeneralAuditWSa58e29c(models.Model):
     @api.depends(
         "general_audit_id",
     )
-    def _compute_link_3_id(self):
+    def _compute_link_3_ids(self):
+        """Link every Significant Account worksheet of the General Audit."""
         for record in self:
-            result = False
             obj = self.env["general_audit_ws_ba9b2f0"]
             criteria = [
                 ("general_audit_id", "=", record.general_audit_id.id),
             ]
-            link_3_ids = obj.search(criteria)
-            if link_3_ids:
-                result = link_3_ids.id
-            record.link_3_id = result
+            result = obj.search(criteria)
+            record.link_3_ids = result
 
-    link_3_id = fields.Many2one(
+    link_3_ids = fields.Many2many(
         string="RA.220.3",
         comodel_name="general_audit_ws_ba9b2f0",
         compute_sudo=True,
-        compute="_compute_link_3_id",
+        compute="_compute_link_3_ids",
         store=True,
         help=(
-            "Link to worksheet 'Significant Account' for this General Audit. "
-            "Automatically computed and stored."
+            "Collection of all 'Significant Account' worksheets linked to this "
+            "General Audit. Automatically computed; use it to navigate to each "
+            "detailed worksheet."
         ),
-    )
-    link_3_state = fields.Selection(
-        string="State (RA.220.3)",
-        related="link_3_id.state",
-        help=(
-            "Workflow state of the linked worksheet. "
-            "Read-only and follows the linked record."
-        ),
-    )
-    link_3_conclusion_id = fields.Many2one(
-        string="Conclusion (RA.220.3)",
-        related="link_3_id.conclusion_id",
-        help=(
-            "Conclusion from the worksheet. " "Read-only, mirrors the linked record."
-        ),
-    )
-    link_3_conclusion = fields.Text(
-        string="Conclusion",
-        related="link_3_id.conclusion",
-        help=("Conclusion on the worksheet. " "Read-only, mirrors the linked record."),
     )
 
     def _get_fields_required_before_confirm(self):
+        """Require every worksheet link before confirmation.
+
+        :return: list of field names
+        """
         _super = super(GeneralAuditWSa58e29c, self)
         res = _super._get_fields_required_before_confirm()
-        res += ["link_1_id", "link_2_ids", "link_3_id"]
+        res += ["link_1_id", "link_2_ids", "link_3_ids"]
         return res
 
     def _get_custom_field_labels(self):
+        """Return the labels used in the missing-field error message.
+
+        :return: dict mapping field name to label
+        """
         return {
             "link_1_id": _("Control Risk - Entity Level"),
             "link_2_ids": _("Control Risk - Cycle Level"),
-            "link_3_id": _("Significant Account"),
+            "link_3_ids": _("Significant Account"),
         }

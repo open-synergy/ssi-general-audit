@@ -116,9 +116,9 @@ setup:
 
 scenarios:
   # ------------------------------------------------------------------
-  # a58e29c - Compute link_1_id / link_2_ids / link_3_id (normal)
+  # a58e29c - Compute link_1_id / link_2_ids / link_3_ids (normal)
   # ------------------------------------------------------------------
-  - name: "Worksheet a58e29c - Compute link_1_id/link_2_ids/link_3_id (normal)"
+  - name: "Worksheet a58e29c - Compute link_1_id/link_2_ids/link_3_ids (normal)"
     steps:
       - step: "Create worksheet b59b886 for the audit (link_1 source)"
         action: "create"
@@ -156,7 +156,7 @@ scenarios:
           general_audit_id: "REC: audit.id"
           type_id: "REC: ws_type_a58e29c.id"
 
-      - step: "Assert link_1_id / link_2_ids / link_3_id resolved at create time"
+      - step: "Assert link_1_id / link_2_ids / link_3_ids resolved at create time"
         action: "assert"
         target: "worksheet"
         asserts:
@@ -168,14 +168,16 @@ scenarios:
             check: "exact"
             expected_records:
               - "REC: ws_eabdaad"
-          link_3_id:
-            type: "m2o"
-            expected: "REC: ws_ba9b2f0"
+          link_3_ids:
+            type: "m2m"
+            check: "exact"
+            expected_records:
+              - "REC: ws_ba9b2f0"
 
   # ------------------------------------------------------------------
-  # a58e29c - Compute link_1_id / link_2_ids / link_3_id (kosong)
+  # a58e29c - Compute link_1_id / link_2_ids / link_3_ids (kosong)
   # ------------------------------------------------------------------
-  - name: "Worksheet a58e29c - Compute link_1_id/link_2_ids/link_3_id (kosong)"
+  - name: "Worksheet a58e29c - Compute link_1_id/link_2_ids/link_3_ids (kosong)"
     steps:
       - step: "Create worksheet a58e29c without any source worksheet for the audit"
         action: "create"
@@ -193,9 +195,10 @@ scenarios:
           link_1_id:
             type: "value"
             operator: "is_falsy"
-          link_3_id:
-            type: "value"
-            operator: "is_falsy"
+          link_3_ids:
+            type: "m2m"
+            check: "count"
+            expected_count: 0
 
       - step: "Assert link_2_ids is empty"
         action: "assert"
@@ -227,9 +230,10 @@ scenarios:
           link_1_id:
             type: "value"
             operator: "is_falsy"
-          link_3_id:
-            type: "value"
-            operator: "is_falsy"
+          link_3_ids:
+            type: "m2m"
+            check: "count"
+            expected_count: 0
           link_2_ids:
             type: "m2m"
             check: "count"
@@ -285,9 +289,11 @@ scenarios:
             check: "exact"
             expected_records:
               - "REC: ws_eabdaad"
-          link_3_id:
-            type: "m2o"
-            expected: "REC: ws_ba9b2f0"
+          link_3_ids:
+            type: "m2m"
+            check: "exact"
+            expected_records:
+              - "REC: ws_ba9b2f0"
 
   # ------------------------------------------------------------------
   # a58e29c - Workflow confirm to done
@@ -475,6 +481,130 @@ scenarios:
           state:
             type: "value"
             expected: "draft"
+
+  # ------------------------------------------------------------------
+  # a58e29c - Several Significant Account worksheets
+  # ------------------------------------------------------------------
+  - name: "Worksheet a58e29c - Two Significant Account worksheets"
+    steps:
+      - step: "Create first worksheet ba9b2f0"
+        action: "create"
+        model: "general_audit_ws_ba9b2f0"
+        save_as: "ws_ba9b2f0_first"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type_ba9b2f0.id"
+
+      - step: "Create second worksheet ba9b2f0"
+        action: "create"
+        model: "general_audit_ws_ba9b2f0"
+        save_as: "ws_ba9b2f0_second"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type_ba9b2f0.id"
+
+      - step: "Create worksheet a58e29c"
+        action: "create"
+        model: "general_audit_ws_a58e29c"
+        save_as: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type_a58e29c.id"
+
+      - step: "Call action_reload_links"
+        action: "call"
+        target: "worksheet"
+        method: "action_reload_links"
+        as_user: "base.user_admin"
+
+      - step: "Assert both Significant Account worksheets are linked"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          link_3_ids:
+            type: "m2m"
+            check: "exact"
+            expected_records:
+              - "REC: ws_ba9b2f0_first"
+              - "REC: ws_ba9b2f0_second"
+
+  # ------------------------------------------------------------------
+  # a58e29c - Confirm rejected without Significant Account
+  # ------------------------------------------------------------------
+  - name: "Worksheet a58e29c - Confirm rejected without Significant Account"
+    steps:
+      - step: "Create conclusion for a58e29c worksheet type"
+        action: "create"
+        model: "general_audit_worksheet_conclusion"
+        save_as: "conclusion"
+        as_user: "base.user_admin"
+        values:
+          name: "Control risk conclusion without significant account"
+          code: "/"
+          type_id: "REC: ws_type_a58e29c.id"
+
+      - step: "Create worksheet b59b886 for the audit (link_1 source)"
+        action: "create"
+        model: "general_audit_ws_b59b886"
+        save_as: "ws_b59b886"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type_b59b886.id"
+
+      - step: "Create worksheet eabdaad for the audit (link_2 source)"
+        action: "create"
+        model: "general_audit_ws_eabdaad"
+        save_as: "ws_eabdaad"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type_eabdaad.id"
+
+      - step: "Create worksheet a58e29c"
+        action: "create"
+        model: "general_audit_ws_a58e29c"
+        save_as: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type_a58e29c.id"
+
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Fill conclusion fields"
+        action: "write"
+        target: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          conclusion_id: "REC: conclusion.id"
+          conclusion: "Conclusion recorded without a significant account."
+
+      - step: "Assert worksheet open"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Confirm is rejected without a Significant Account worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "Significant Account"
 
   # ------------------------------------------------------------------
   # Installed data - worksheet_type_a58e29c.standard_item_ids

@@ -25,4 +25,6 @@
 
 - The **Control Risk - Entity Level**, **Control Risk - Cycle Level**, and **Significant
   Account** sections show the worksheets of the same General Audit that currently exist.
+- The **Significant Account** section is a list with one row per worksheet, showing its
+  **Standard Account**, state, and conclusion.
 - Clicking **Reload** again does not duplicate entries.

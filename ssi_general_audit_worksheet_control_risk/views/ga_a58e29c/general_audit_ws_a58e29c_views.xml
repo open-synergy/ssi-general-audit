@@ -83,23 +83,15 @@
                                 <field name="conclusion" string="Conclusion" />
                             </tree>
                         </field>
-                        <group name="activity_3" string="Significant Account">
-                            <label for="link_3_id" string="# Worksheet" />
-                            <div class="o_row">
-                                <field
-                                    name="link_3_id"
-                                    class="oe_inline"
-                                    force_save="1"
-                                />
-                                <label
-                                    for="link_3_state"
-                                    string="State"
-                                    style="font-weight: bold;"
-                                />
-                                <field name="link_3_state" class="oe_inline" />
-                            </div>
-                            <field name="link_3_conclusion" string="Conclusion" />
-                        </group>
+                        <separator name="activity_3" string="Significant Account" />
+                        <field name="link_3_ids" widget="many2many_tree" nolabel="1">
+                            <tree>
+                                <field name="name" />
+                                <field name="account_type_id" />
+                                <field name="state" />
+                                <field name="conclusion" string="Conclusion" />
+                            </tree>
+                        </field>
                     </page>
                     <page name="standard_audit" string="Relevant Audit Standard Items">
                         <field name="standard_item_ids" nolabel="1" />
