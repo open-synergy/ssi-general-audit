@@ -689,3 +689,77 @@ scenarios:
         expect_error:
           type: "ValidationError"
           message_contains: "already used"
+
+  # ------------------------------------------------------------------
+  # _compute_main_business_activity_process_id - RA.150.3 created AFTER
+  # this worksheet. The field is not stored, so the link resolves whatever
+  # the creation order is. The cache is invalidated before asserting
+  # because the value stays cached within one transaction.
+  # ------------------------------------------------------------------
+  - name: "Worksheet a604795 - Main Business Activity Process created later"
+    steps:
+      - step: "Create worksheet a604795 first"
+        action: "create"
+        model: "general_audit_ws_a604795"
+        save_as: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type.id"
+
+      - step: "Assert link is empty before RA.150.3 exists"
+        action: "assert"
+        target: "worksheet"
+        asserts:
+          main_business_activity_process_id:
+            type: "value"
+            operator: "is_falsy"
+
+      - step: "Get worksheet type ae11f7e"
+        action: "ref"
+        xml_id: "ssi_general_audit_worksheet_understanding_entity.worksheet_type_ae11f7e"
+        save_as: "ws_type_ae11f7e"
+
+      - step: "Create Main Business Activity Process on the same audit"
+        action: "create"
+        model: "general_audit_ws_ae11f7e"
+        save_as: "ws_ae11f7e"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type_ae11f7e.id"
+
+      - step: "Invalidate cache so the link recomputes"
+        action: "call"
+        target: "worksheet"
+        method: "invalidate_cache"
+
+      - step: "Assert link points to the Main Business Activity Process"
+        action: "assert"
+        target: "worksheet"
+        asserts:
+          main_business_activity_process_id:
+            type: "m2o"
+            expected: "REC: ws_ae11f7e"
+
+  # ------------------------------------------------------------------
+  # _compute_main_business_activity_process_id - no RA.150.3 on the audit
+  # ------------------------------------------------------------------
+  - name: "Worksheet a604795 - No Main Business Activity Process"
+    steps:
+      - step: "Create worksheet a604795 on an audit without RA.150.3"
+        action: "create"
+        model: "general_audit_ws_a604795"
+        save_as: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type.id"
+
+      - step: "Assert link is empty"
+        action: "assert"
+        target: "worksheet"
+        asserts:
+          main_business_activity_process_id:
+            type: "value"
+            operator: "is_falsy"
