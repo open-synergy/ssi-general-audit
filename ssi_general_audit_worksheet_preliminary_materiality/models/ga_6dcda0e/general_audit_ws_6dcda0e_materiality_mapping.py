@@ -36,6 +36,8 @@ class GeneralAuditWS6dcda0e1MaterialityMapping(models.Model):
         "specific_materiality",
         "worksheet_id.worksheet_d9d2b44_id.overall_materiality",
         "worksheet_id.worksheet_d9d2b44_id.performance_materiality",
+        "worksheet_id.worksheet_d9d2b44_id.base_amount_source",
+        "worksheet_id.state",
         "standard_detail_id",
         "standard_detail_id.home_statement_balance",
         "standard_detail_id.adjusted_extrapolation_balance",
@@ -49,8 +51,17 @@ class GeneralAuditWS6dcda0e1MaterialityMapping(models.Model):
         absolute value against the overall/performance materiality
         threshold of the linked computation worksheet, and forces
         *Material* when ``use_specific_materiality`` is ticked.
+
+        Lines of a worksheet that waits for approval or is done keep
+        their stored values.
         """
         for document in self:
+            if document.worksheet_id.state in ["confirm", "done"]:
+                document.balance = document.balance
+                document.materiality = document.materiality
+                document.final_materiality = document.final_materiality
+                continue
+
             materiality = "im"
             base = balance = 0.0
             worksheet = document.worksheet_id

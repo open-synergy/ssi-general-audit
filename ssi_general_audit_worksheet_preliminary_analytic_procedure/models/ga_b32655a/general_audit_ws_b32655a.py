@@ -2,7 +2,7 @@
 # Copyright 2022 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.ssi_decorator import ssi_decorator
 
@@ -84,8 +84,17 @@ class GeneralAuditWSb32655a(models.Model):
         "base_amount_source",
         "general_audit_id",
         "general_audit_id.computation_ids",
+        "general_audit_id.computation_ids.computation_item_id",
+        "general_audit_id.computation_ids.extrapolation_amount",
+        "general_audit_id.computation_ids.home_amount",
+        "state",
     )
     def _compute_total_asset_revenue(self):
+        """Take total assets and revenue from the General Audit.
+
+        A worksheet that waits for approval or is done keeps its stored
+        totals.
+        """
         company = self.env.company
         ta_item_id = (
             company.ta_computation_item_id
@@ -98,6 +107,11 @@ class GeneralAuditWSb32655a(models.Model):
             or False
         )
         for record in self:
+            if record.state in ["confirm", "done"]:
+                record.total_asset = record.total_asset
+                record.total_revenue = record.total_revenue
+                continue
+
             ta = tr = 0.0
             if record.base_amount_source == "extrapolation":
                 if ta_item_id:
@@ -142,7 +156,29 @@ class GeneralAuditWSb32655a(models.Model):
         ),
     )
 
+    def _check_worksheet_unlocked(self):
+        """Refuse to rebuild figures of a locked worksheet.
+
+        The buttons are hidden outside On Progress, but the methods are
+        still reachable through RPC or from a form that was not refreshed.
+
+        :raises UserError: when a worksheet is waiting for approval or done
+        """
+        for record in self.sudo():
+            if record.state in ("confirm", "done"):
+                error_message = """
+Context: Reload vertical and horizontal analysis
+Database ID: %s
+Problem: Worksheet %s is waiting for approval or done
+Solution: Cancel or restart the worksheet first
+""" % (
+                    record.id,
+                    record.name,
+                )
+                raise UserError(_(error_message))
+
     def action_reload_analysis_ids(self):
+        self._check_worksheet_unlocked()
         for record in self.sudo():
             record._reload_analysis_ids()
             record.analysis_ids._compute_computation_item()

@@ -2,7 +2,7 @@
 # Copyright 2022 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.ssi_decorator import ssi_decorator
 
@@ -66,12 +66,24 @@ class GeneralAuditWSd4289e4(models.Model):
         string="Ratio Ratio",
         comodel_name="general_audit_ws_d4289e4.ratio",
         inverse_name="worksheet_id",
+        readonly=True,
+        states={
+            "open": [
+                ("readonly", False),
+            ],
+        },
         help="All ratio lines computed for this worksheet.",
     )
     liquidity_ratio_ids = fields.One2many(
         string="Liquidity Ratio",
         comodel_name="general_audit_ws_d4289e4.ratio",
         inverse_name="worksheet_id",
+        readonly=True,
+        states={
+            "open": [
+                ("readonly", False),
+            ],
+        },
         domain=[
             ("financial_ratio_id.category", "=", "liquidity"),
         ],
@@ -81,6 +93,12 @@ class GeneralAuditWSd4289e4(models.Model):
         string="Activity Ratio",
         comodel_name="general_audit_ws_d4289e4.ratio",
         inverse_name="worksheet_id",
+        readonly=True,
+        states={
+            "open": [
+                ("readonly", False),
+            ],
+        },
         domain=[
             ("financial_ratio_id.category", "=", "activity"),
         ],
@@ -90,6 +108,12 @@ class GeneralAuditWSd4289e4(models.Model):
         string="Solvency Ratio",
         comodel_name="general_audit_ws_d4289e4.ratio",
         inverse_name="worksheet_id",
+        readonly=True,
+        states={
+            "open": [
+                ("readonly", False),
+            ],
+        },
         domain=[
             ("financial_ratio_id.category", "=", "solvency"),
         ],
@@ -99,17 +123,46 @@ class GeneralAuditWSd4289e4(models.Model):
         string="Profitability Ratio",
         comodel_name="general_audit_ws_d4289e4.ratio",
         inverse_name="worksheet_id",
+        readonly=True,
+        states={
+            "open": [
+                ("readonly", False),
+            ],
+        },
         domain=[
             ("financial_ratio_id.category", "=", "profitability"),
         ],
         help="Filtered view of profitability ratios only.",
     )
 
+    def _check_worksheet_unlocked(self):
+        """Refuse to rebuild figures of a locked worksheet.
+
+        The buttons are hidden outside On Progress, but the methods are
+        still reachable through RPC or from a form that was not refreshed.
+
+        :raises UserError: when a worksheet is waiting for approval or done
+        """
+        for record in self.sudo():
+            if record.state in ("confirm", "done"):
+                error_message = """
+Context: Reload or compute ratio analysis
+Database ID: %s
+Problem: Worksheet %s is waiting for approval or done
+Solution: Cancel or restart the worksheet first
+""" % (
+                    record.id,
+                    record.name,
+                )
+                raise UserError(_(error_message))
+
     def action_compute_ratio(self):
+        self._check_worksheet_unlocked()
         for record in self:
             record._recompute_computation()
 
     def action_reload_ratio(self):
+        self._check_worksheet_unlocked()
         for record in self:
             record._reload_ratio()
             record._recompute_computation()

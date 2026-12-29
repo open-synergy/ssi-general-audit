@@ -778,3 +778,246 @@ scenarios:
             check: "exact"
             expected_records:
               - "REC: isa_520"
+
+  - name: "b32655a - Figures follow sources until locked"
+    steps:
+      - step: "Create computation_item"
+        action: "create"
+        model: "trial_balance_computation_item"
+        save_as: "computation_item"
+        values:
+          name: "Test Computation Item - Lock"
+          code: "PAPB1-CI-LOCK"
+          category: "summary"
+          python_code: "result = 0.0"
+        as_user: "base.user_admin"
+
+      - step: "Create account_type"
+        action: "create"
+        model: "client_account_type"
+        save_as: "account_type"
+        values:
+          name: "Test Type - Lock"
+          code: "PAPB1-TYPE-LOCK"
+          group_id: "ssi_general_audit.client_account_group_1_885ef902"
+          normal_balance: "dr"
+          analytic_procedure_computation_item_id: "REC: computation_item.id"
+          python_code: "result = 250.0"
+        as_user: "base.user_admin"
+
+      - step: "Create standard_detail"
+        action: "create"
+        model: "general_audit.standard_detail"
+        save_as: "standard_detail"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: account_type.id"
+        as_user: "base.user_admin"
+
+      - step: "Create computation"
+        action: "create"
+        model: "general_audit.computation"
+        save_as: "computation"
+        values:
+          general_audit_id: "REC: audit.id"
+          computation_item_id: "REC: computation_item.id"
+          extrapolation_amount: 500.0
+        as_user: "base.user_admin"
+
+      - step: "Create computation_ta"
+        action: "create"
+        model: "general_audit.computation"
+        save_as: "computation_ta"
+        values:
+          general_audit_id: "REC: audit.id"
+          computation_item_id: "ssi_general_audit.trial_balance_computation_item_1_d0b0cb3e"
+          extrapolation_amount: 1000.0
+        as_user: "base.user_admin"
+
+      - step: "Create worksheet"
+        action: "create"
+        model: "general_audit_ws_b32655a"
+        save_as: "worksheet"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "ssi_general_audit_worksheet_preliminary_analytic_procedure.worksheet_type_b32655a"
+          base_amount_source: "extrapolation"
+        as_user: "base.user_admin"
+
+      - step: "action_open on worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet open"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Create line"
+        action: "create"
+        model: "general_audit_ws_b32655a.vertical_horizontal_analysis"
+        save_as: "line"
+        values:
+          worksheet_id: "REC: worksheet.id"
+          standard_detail_id: "REC: standard_detail.id"
+          explanation: "Manual note"
+        as_user: "base.user_admin"
+
+      - step: "Change the audit balance"
+        action: "write"
+        target: "standard_detail"
+        values:
+          extrapolation_adjustment: 50.0
+        as_user: "base.user_admin"
+
+      - step: "Change the base figure"
+        action: "write"
+        target: "computation"
+        values:
+          extrapolation_amount: 600.0
+        as_user: "base.user_admin"
+
+      - step: "Change total assets"
+        action: "write"
+        target: "computation_ta"
+        values:
+          extrapolation_amount: 1100.0
+        as_user: "base.user_admin"
+
+      - step: "Line follows"
+        action: "assert"
+        target: "line"
+        refresh: true
+        asserts:
+          extrapolation_balance:
+            type: "value"
+            expected: 300.0
+          extrapolation_base_figure:
+            type: "value"
+            expected: 600.0
+          extrapolation_vertical_analysis:
+            type: "value"
+            expected: 50.0
+          extrapolation_change:
+            type: "value"
+            expected: 300.0
+          explanation:
+            type: "value"
+            expected: "Manual note"
+
+      - step: "Total follows"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          total_asset:
+            type: "value"
+            expected: 1100.0
+
+      - step: "Create conclusion"
+        action: "create"
+        model: "general_audit_worksheet_conclusion"
+        save_as: "conclusion"
+        values:
+          name: "No unusual fluctuation."
+          code: "/"
+          type_id: "ssi_general_audit_worksheet_preliminary_analytic_procedure.worksheet_type_b32655a"
+        as_user: "base.user_admin"
+
+      - step: "Fill conclusion of worksheet"
+        action: "write"
+        target: "worksheet"
+        values:
+          conclusion_id: "REC: conclusion.id"
+          conclusion: "Adequately determined."
+        as_user: "base.user_admin"
+
+      - step: "action_confirm on worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet waiting for approval"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "action_approve_approval on worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet done"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+
+      - step: "Change the audit balance again"
+        action: "write"
+        target: "standard_detail"
+        values:
+          extrapolation_adjustment: 150.0
+        as_user: "base.user_admin"
+
+      - step: "Change the base figure again"
+        action: "write"
+        target: "computation"
+        values:
+          extrapolation_amount: 800.0
+        as_user: "base.user_admin"
+
+      - step: "Change total assets again"
+        action: "write"
+        target: "computation_ta"
+        values:
+          extrapolation_amount: 1200.0
+        as_user: "base.user_admin"
+
+      - step: "Locked line"
+        action: "assert"
+        target: "line"
+        refresh: true
+        asserts:
+          extrapolation_balance:
+            type: "value"
+            expected: 300.0
+          extrapolation_base_figure:
+            type: "value"
+            expected: 600.0
+          extrapolation_vertical_analysis:
+            type: "value"
+            expected: 50.0
+
+      - step: "Locked total"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          total_asset:
+            type: "value"
+            expected: 1100.0
+
+      - step: "Reload of the analysis is refused on a locked worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_reload_analysis_ids"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+        as_user: "base.user_admin"

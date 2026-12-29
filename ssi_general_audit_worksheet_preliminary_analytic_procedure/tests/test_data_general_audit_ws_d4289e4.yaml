@@ -638,3 +638,37 @@ scenarios:
             check: "exact"
             expected_records:
               - "REC: isa_520"
+
+  - name: "d4289e4 - ratios cannot be rebuilt on a locked worksheet"
+    steps:
+      - step: "Create worksheet"
+        action: "create"
+        model: "general_audit_ws_d4289e4"
+        save_as: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "ssi_general_audit_worksheet_preliminary_analytic_procedure.worksheet_type_d4289e4"
+      - step: "Lock the worksheet"
+        action: "write"
+        target: "worksheet"
+        values:
+          state: "done"
+
+      - step: "Reload of the ratios is refused on a locked worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_reload_ratio"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+        as_user: "base.user_admin"
+
+      - step: "Compute of the ratios is refused on a locked worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_compute_ratio"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+        as_user: "base.user_admin"
