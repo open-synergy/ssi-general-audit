@@ -2,7 +2,7 @@
 # Copyright 2022 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.ssi_decorator import ssi_decorator
 
@@ -60,8 +60,34 @@ class GeneralAuditWS6dcda0e(models.Model):
         ),
     )
 
+    @api.depends(
+        "worksheet_d9d2b44_id.base_amount_source",
+        "state",
+    )
+    def _compute_base_amount_source(self):
+        """Follow the balance type of the Materiality Computation.
+
+        A worksheet that waits for approval or is done keeps its stored
+        value. An empty stored value, as in a column that was just added,
+        is still filled from the source.
+        """
+        for record in self:
+            result = False
+            if record.state in ["confirm", "done"]:
+                result = record.base_amount_source
+            if not result:
+                result = record.worksheet_d9d2b44_id.base_amount_source
+            record.base_amount_source = result
+
     base_amount_source = fields.Selection(
-        related="worksheet_d9d2b44_id.base_amount_source",
+        string="Balance Type",
+        selection=[
+            ("extrapolation", "Extrapolation"),
+            ("end_period", "End Period"),
+        ],
+        compute="_compute_base_amount_source",
+        compute_sudo=True,
+        store=True,
         help=(
             "Balance source used when deriving the base amount: "
             "Extrapolation or End Period."
@@ -71,9 +97,21 @@ class GeneralAuditWS6dcda0e(models.Model):
     @api.depends(
         "worksheet_d9d2b44_id",
         "materiality_type",
+        "worksheet_d9d2b44_id.overall_materiality",
+        "worksheet_d9d2b44_id.performance_materiality",
+        "state",
     )
     def _compute_base_amount(self):
+        """Take the threshold from the Materiality Computation.
+
+        A worksheet that waits for approval or is done keeps its stored
+        threshold.
+        """
         for record in self:
+            if record.state in ["confirm", "done"]:
+                record.base = record.base
+                continue
+
             base = 0.0
             if record.worksheet_d9d2b44_id:
                 worksheet_d9d2b44 = record.worksheet_d9d2b44_id
@@ -130,7 +168,29 @@ class GeneralAuditWS6dcda0e(models.Model):
         help="Mapping lines of standard details with their materiality assessment.",
     )
 
+    def _check_worksheet_unlocked(self):
+        """Refuse to rebuild figures of a locked worksheet.
+
+        The buttons are hidden outside On Progress, but the methods are
+        still reachable through RPC or from a form that was not refreshed.
+
+        :raises UserError: when a worksheet is waiting for approval or done
+        """
+        for record in self.sudo():
+            if record.state in ("confirm", "done"):
+                error_message = """
+Context: Reload specific materiality
+Database ID: %s
+Problem: Worksheet %s is waiting for approval or done
+Solution: Cancel or restart the worksheet first
+""" % (
+                    record.id,
+                    record.name,
+                )
+                raise UserError(_(error_message))
+
     def action_reload_materiality_mapping(self):
+        self._check_worksheet_unlocked()
         for record in self.sudo():
             record._populate()
 

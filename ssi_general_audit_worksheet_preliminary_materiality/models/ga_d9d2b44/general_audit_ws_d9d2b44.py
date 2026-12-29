@@ -2,7 +2,7 @@
 # Copyright 2022 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.ssi_decorator import ssi_decorator
 
@@ -95,6 +95,27 @@ class GeneralAuditWSd9d2b44(models.Model):
         ),
     )
 
+    def _check_worksheet_unlocked(self):
+        """Refuse to rebuild figures of a locked worksheet.
+
+        The buttons are hidden outside On Progress, but the methods are
+        still reachable through RPC or from a form that was not refreshed.
+
+        :raises UserError: when a worksheet is waiting for approval or done
+        """
+        for record in self.sudo():
+            if record.state in ("confirm", "done"):
+                error_message = """
+Context: Reload materiality computation
+Database ID: %s
+Problem: Worksheet %s is waiting for approval or done
+Solution: Cancel or restart the worksheet first
+""" % (
+                    record.id,
+                    record.name,
+                )
+                raise UserError(_(error_message))
+
     def action_reload_worksheet_6dcda0e_id(self):
         """Force a refresh of the linked Specific Materiality worksheet.
 
@@ -104,6 +125,7 @@ class GeneralAuditWSd9d2b44(models.Model):
         recomputation. Useful when the link was created before this
         field existed on the record.
         """
+        self._check_worksheet_unlocked()
         for record in self.sudo():
             record._compute_worksheet_6dcda0e_id()
 
@@ -113,9 +135,21 @@ class GeneralAuditWSd9d2b44(models.Model):
         "performance_materiality_percentage",
         "overall_materiality_percentage",
         "tolerable_misstatement_percentage",
+        "state",
     )
     def _compute_materiality(self):
+        """Derive the three materiality amounts from the base amount.
+
+        A worksheet that waits for approval or is done keeps its stored
+        amounts.
+        """
         for document in self:
+            if document.state in ["confirm", "done"]:
+                document.overall_materiality = document.overall_materiality
+                document.performance_materiality = document.performance_materiality
+                document.tolerable_misstatement = document.tolerable_misstatement
+                continue
+
             document.overall_materiality = (
                 document.overall_materiality_percentage / 100.00
             ) * document.base_computation_amount
@@ -132,10 +166,27 @@ class GeneralAuditWSd9d2b44(models.Model):
         "other_amount_ok",
         "other_base_amount",
         "base_amount_source",
+        "general_audit_id.computation_ids",
+        "general_audit_id.computation_ids.computation_item_id",
+        "general_audit_id.computation_ids.extrapolation_amount",
+        "general_audit_id.computation_ids.home_amount",
+        "state",
     )
     def _compute_base(self):
+        """Take the base amount from the General Audit computation.
+
+        A worksheet that waits for approval or is done keeps its stored
+        values.
+        """
         Computation = self.env["general_audit.computation"]
         for document in self:
+            if document.state in ["confirm", "done"]:
+                document.general_audit_computation_id = (
+                    document.general_audit_computation_id
+                )
+                document.base_computation_amount = document.base_computation_amount
+                continue
+
             general_audit_computation_id = False
             base_computation_amount = 0.0
             if (

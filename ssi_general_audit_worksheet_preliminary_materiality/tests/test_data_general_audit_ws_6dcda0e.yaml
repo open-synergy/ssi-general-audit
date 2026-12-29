@@ -1464,3 +1464,391 @@ scenarios:
           state:
             type: "value"
             expected: "draft"
+
+  - name: "6dcda0e - Figures follow their sources while not locked"
+    steps:
+      - step: "Create worksheet"
+        action: "create"
+        model: "general_audit_ws_6dcda0e"
+        save_as: "worksheet"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type_6dcda0e.id"
+          worksheet_d9d2b44_id: "REC: ws_d9d2b44.id"
+          materiality_type: "pm"
+        as_user: "base.user_admin"
+
+      - step: "Initial threshold"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          base:
+            type: "value"
+            expected: 25000.0
+
+      - step: "Change the audit figure"
+        action: "write"
+        target: "computation"
+        values:
+          extrapolation_amount: 1500000.0
+        as_user: "base.user_admin"
+
+      - step: "Base amount follows"
+        action: "assert"
+        target: "ws_d9d2b44"
+        refresh: true
+        asserts:
+          base_computation_amount:
+            type: "value"
+            expected: 1500000.0
+          overall_materiality:
+            type: "value"
+            expected: 75000.0
+          performance_materiality:
+            type: "value"
+            expected: 37500.0
+          tolerable_misstatement:
+            type: "value"
+            expected: 3750.0
+
+      - step: "Threshold follows"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          base:
+            type: "value"
+            expected: 37500.0
+
+      - step: "Change the overall percentage"
+        action: "write"
+        target: "ws_d9d2b44"
+        values:
+          overall_materiality_percentage: 10.0
+        as_user: "base.user_admin"
+
+      - step: "Threshold follows the percentage"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          base:
+            type: "value"
+            expected: 75000.0
+
+      - step: "Use another amount"
+        action: "write"
+        target: "ws_d9d2b44"
+        values:
+          other_amount_ok: true
+          other_base_amount: 500000.0
+        as_user: "base.user_admin"
+
+      - step: "Change the audit figure again"
+        action: "write"
+        target: "computation"
+        values:
+          extrapolation_amount: 2000000.0
+        as_user: "base.user_admin"
+
+      - step: "Other amount is kept"
+        action: "assert"
+        target: "ws_d9d2b44"
+        refresh: true
+        asserts:
+          base_computation_amount:
+            type: "value"
+            expected: 500000.0
+
+  - name: "6dcda0e - Locked figures survive source changes and reload"
+    steps:
+      - step: "Get conclusion of d9d2b44"
+        action: "ref"
+        xml_id: "ssi_general_audit_worksheet_preliminary_materiality.general_audit_worksheet_conclusion_36_e8b65c56"
+        save_as: "conclusion_d9d2b44"
+
+      - step: "Create type_one"
+        action: "create"
+        model: "client_account_type"
+        save_as: "type_one"
+        values:
+          name: "Test Type one"
+          code: "/"
+          group_id: "REC: account_group.id"
+          python_code: "result = 250.0"
+        as_user: "base.user_admin"
+
+      - step: "Create account_one"
+        action: "create"
+        model: "client_account"
+        save_as: "account_one"
+        values:
+          name: "Test Account one"
+          code: "/"
+          partner_id: "REC: client.id"
+          type_id: "REC: type_one.id"
+        as_user: "base.user_admin"
+
+      - step: "Create type_two"
+        action: "create"
+        model: "client_account_type"
+        save_as: "type_two"
+        values:
+          name: "Test Type two"
+          code: "/"
+          group_id: "REC: account_group.id"
+          python_code: "result = 250.0"
+        as_user: "base.user_admin"
+
+      - step: "Create account_two"
+        action: "create"
+        model: "client_account"
+        save_as: "account_two"
+        values:
+          name: "Test Account two"
+          code: "/"
+          partner_id: "REC: client.id"
+          type_id: "REC: type_two.id"
+        as_user: "base.user_admin"
+
+      - step: "Create mapping"
+        action: "create"
+        model: "client_account_mapping"
+        save_as: "mapping"
+        values:
+          general_audit_id: "REC: audit.id"
+        as_user: "base.user_admin"
+
+      - step: "Create line_one"
+        action: "create"
+        model: "client_account_mapping.detail"
+        save_as: "line_one"
+        values:
+          mapping_id: "REC: mapping.id"
+          account_id: "REC: account_one.id"
+          type_id: "REC: type_one.id"
+        as_user: "base.user_admin"
+
+      - step: "action_reload_standard_account on audit"
+        action: "call"
+        target: "audit"
+        method: "action_reload_standard_account"
+        as_user: "base.user_admin"
+
+      - step: "Create worksheet"
+        action: "create"
+        model: "general_audit_ws_6dcda0e"
+        save_as: "worksheet"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type_6dcda0e.id"
+          worksheet_d9d2b44_id: "REC: ws_d9d2b44.id"
+          materiality_type: "pm"
+        as_user: "base.user_admin"
+
+      - step: "action_open on worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet open"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "action_reload_materiality_mapping on worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_reload_materiality_mapping"
+        as_user: "base.user_admin"
+
+      - step: "One mapping line"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          materiality_mapping_ids:
+            type: "o2m"
+            check: "count"
+            expected_count: 1
+
+      - step: "Fill conclusion of ws_d9d2b44"
+        action: "write"
+        target: "ws_d9d2b44"
+        values:
+          conclusion_id: "REC: conclusion_d9d2b44.id"
+          conclusion: "Adequately determined."
+        as_user: "base.user_admin"
+
+      - step: "action_confirm on ws_d9d2b44"
+        action: "call"
+        target: "ws_d9d2b44"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+
+      - step: "Assert ws_d9d2b44 waiting for approval"
+        action: "assert"
+        target: "ws_d9d2b44"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "action_approve_approval on ws_d9d2b44"
+        action: "call"
+        target: "ws_d9d2b44"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+
+      - step: "Assert ws_d9d2b44 done"
+        action: "assert"
+        target: "ws_d9d2b44"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+
+      - step: "Fill conclusion of worksheet"
+        action: "write"
+        target: "worksheet"
+        values:
+          conclusion_id: "REC: conclusion_6dcda0e.id"
+          conclusion: "Adequately determined."
+        as_user: "base.user_admin"
+
+      - step: "action_confirm on worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet waiting for approval"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "action_approve_approval on worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+
+      - step: "Assert worksheet done"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+
+      - step: "Change the audit figure"
+        action: "write"
+        target: "computation"
+        values:
+          extrapolation_amount: 1500000.0
+        as_user: "base.user_admin"
+
+      - step: "Create line_two"
+        action: "create"
+        model: "client_account_mapping.detail"
+        save_as: "line_two"
+        values:
+          mapping_id: "REC: mapping.id"
+          account_id: "REC: account_two.id"
+          type_id: "REC: type_two.id"
+        as_user: "base.user_admin"
+
+      - step: "action_reload_standard_account on audit"
+        action: "call"
+        target: "audit"
+        method: "action_reload_standard_account"
+        as_user: "base.user_admin"
+
+      - step: "Locked base amount"
+        action: "assert"
+        target: "ws_d9d2b44"
+        refresh: true
+        asserts:
+          base_computation_amount:
+            type: "value"
+            expected: 1000000.0
+          overall_materiality:
+            type: "value"
+            expected: 50000.0
+
+      - step: "Locked threshold"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          base:
+            type: "value"
+            expected: 25000.0
+          base_amount_source:
+            type: "value"
+            expected: "extrapolation"
+
+      - step: "No line added to the locked worksheet"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          materiality_mapping_ids:
+            type: "o2m"
+            check: "count"
+            expected_count: 1
+
+      - step: "Remove line_one"
+        action: "unlink"
+        target: "line_one"
+        as_user: "base.user_admin"
+
+      - step: "action_reload_standard_account on audit"
+        action: "call"
+        target: "audit"
+        method: "action_reload_standard_account"
+        expect_error:
+          type: "UserError"
+          message_contains: "cannot be removed"
+        as_user: "base.user_admin"
+
+      - step: "Line survives"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          materiality_mapping_ids:
+            type: "o2m"
+            check: "count"
+            expected_count: 1
+
+      - step: "Reload of the specific materiality is refused on a locked worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_reload_materiality_mapping"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+        as_user: "base.user_admin"
+
+      - step: "Reload of the materiality computation is refused on a locked worksheet"
+        action: "call"
+        target: "ws_d9d2b44"
+        method: "action_reload_worksheet_6dcda0e_id"
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+        as_user: "base.user_admin"
