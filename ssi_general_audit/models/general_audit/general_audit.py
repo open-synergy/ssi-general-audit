@@ -1432,11 +1432,76 @@ Solution: Only add accounts of the client of the audit
             standard_detail._compute_adjustment_audited_balance()
             standard_detail._compute_average()
 
+    def _check_locked_standard_detail(self):
+        """Reject a reload that would drop types used by locked worksheets.
+
+        A worksheet is locked while it waits for approval or is done.
+        Nothing is changed by this check.
+
+        :return: nothing
+        :raises UserError: when an account type that left the account
+            mapping still has lines in a locked worksheet
+        """
+        self.ensure_one()
+        type_ids = self.account_mapping_id.mapped("detail_ids").type_id
+        if not type_ids:
+            return
+
+        removed = self.standard_detail_ids.filtered(lambda d: d.type_id not in type_ids)
+        problems = []
+        for model_name in [
+            "general_audit_ws_b32655a.vertical_horizontal_analysis",
+            "general_audit_ws_6dcda0e_materiality_mapping",
+            "general_audit_ws_a418d89.detail",
+            "general_audit_ws_d66d87a.detail",
+        ]:
+            if model_name not in self.env:
+                continue
+            lines = self.env[model_name].search(
+                [
+                    ("standard_detail_id", "in", removed.ids),
+                    ("worksheet_id.state", "in", ["confirm", "done"]),
+                ]
+            )
+            for line in lines:
+                problems.append(
+                    "- %s is used by worksheet %s"
+                    % (
+                        line.standard_detail_id.type_id.display_name,
+                        line.worksheet_id.display_name,
+                    )
+                )
+
+        if problems:
+            error_message = (
+                _(
+                    """
+Context: Reload standard account of general audit
+Database ID: %s
+Problem: Some account types cannot be removed:
+%s
+Solution: Cancel or restart the worksheets listed above first
+"""
+                )
+                % (self.id, "\n".join(problems))
+            )
+            raise UserError(error_message)
+
     def _reload_standard_account(self):
+        """Rebuild the standard details from the account mapping.
+
+        Lines of worksheets that wait for approval or are done are
+        neither removed nor added.
+
+        :return: nothing
+        :raises UserError: when a removed account type is still used by
+            a locked worksheet
+        """
         self.ensure_one()
         StandardDetail = self.env["general_audit.standard_detail"]
 
         if self.account_mapping_id:
+            self._check_locked_standard_detail()
             sd_ids = self.standard_detail_ids.ids
 
             # Hapus semua dependent records — pola sama seperti TB
@@ -1448,7 +1513,10 @@ Solution: Only add accounts of the client of the audit
             ]:
                 if model_name in self.env:
                     self.env[model_name].search(
-                        [("standard_detail_id", "in", sd_ids)]
+                        [
+                            ("standard_detail_id", "in", sd_ids),
+                            ("worksheet_id.state", "not in", ["confirm", "done"]),
+                        ]
                     ).unlink()
 
             acc_mapping_type_ids = self.account_mapping_id.mapped("detail_ids").type_id
@@ -1497,10 +1565,14 @@ Solution: Only add accounts of the client of the audit
                 if "general_audit_ws_b32655a" in self.env:
                     self.env["general_audit_ws_b32655a"].search(
                         [("general_audit_id", "=", self.id)]
+                    ).filtered(
+                        lambda w: w.state not in ["confirm", "done"]
                     ).action_reload_analysis_ids()
                 if "general_audit_ws_6dcda0e" in self.env:
                     self.env["general_audit_ws_6dcda0e"].search(
                         [("general_audit_id", "=", self.id)]
+                    ).filtered(
+                        lambda w: w.state not in ["confirm", "done"]
                     ).action_reload_materiality_mapping()
 
             self._reload_group_account()
