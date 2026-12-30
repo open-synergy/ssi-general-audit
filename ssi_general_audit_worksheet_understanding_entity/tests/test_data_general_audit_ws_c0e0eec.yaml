@@ -519,3 +519,26 @@ scenarios:
           state:
             type: "value"
             expected: "draft"
+
+  # ------------------------------------------------------------------
+  # TCWG spelling on the fraud factor detail
+  # ------------------------------------------------------------------
+  - name: "Label field tcgw tereja TCWG"
+    steps:
+      - step: "Find field tcgw"
+        action: "search"
+        model: "ir.model.fields"
+        domain:
+          - ["model", "=", "general_audit_ws_c0e0eec.detail"]
+          - ["name", "=", "tcgw"]
+        save_as: "field_tcgw"
+        limit: 1
+
+      - step: "Assert label"
+        action: "assert"
+        target: "field_tcgw"
+        refresh: true
+        asserts:
+          field_description:
+            type: "value"
+            expected: "TCWG"

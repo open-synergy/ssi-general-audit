@@ -48,7 +48,7 @@ Worksheets Covered
 - **WS: Going Concern — Preliminary (c0d0898)** — RA.150.8: Preliminary assessment of
   going concern indicators at the planning stage (ISA 570).
 - **WS: Fraud Factor Analysis (c0e0eec)** — Fraud risk indicator assessment structured
-  around the fraud triangle (ISA 240): TCGW, management, and other evidence.
+  around the fraud triangle (ISA 240): TCWG, management, and other evidence.
 
 Key Features
 ============
