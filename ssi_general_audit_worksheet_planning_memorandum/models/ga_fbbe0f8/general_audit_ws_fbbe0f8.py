@@ -68,34 +68,66 @@ class GeneralAuditWSfbbe0f8(models.Model):
         "note",
     ]
 
+    @api.depends(
+        "general_audit_id",
+        "general_audit_id.financial_accounting_standard_id",
+        "general_audit_id.other_report_ids",
+        "general_audit_id.expert_type_ids",
+    )
+    def _compute_general_audit_data(self):
+        """Copy the engagement data from the General Audit.
+
+        Follows the source while the worksheet is draft or open and
+        keeps the stored values afterwards.
+        """
+        for record in self:
+            financial_accounting_standard_id = record.financial_accounting_standard_id
+            other_report_ids = record.other_report_ids.ids
+            expert_type_ids = record.expert_type_ids.ids
+            if record.state in record._get_following_states():
+                financial_accounting_standard_id = (
+                    record.general_audit_id.financial_accounting_standard_id
+                )
+                other_report_ids = record.general_audit_id.other_report_ids.ids
+                expert_type_ids = record.general_audit_id.expert_type_ids.ids
+            record.financial_accounting_standard_id = financial_accounting_standard_id
+            record.other_report_ids = other_report_ids
+            record.expert_type_ids = expert_type_ids
+
     financial_accounting_standard_id = fields.Many2one(
-        related="general_audit_id.financial_accounting_standard_id",
-        compute_sudo=True,
+        string="Financial Accounting Standard",
+        comodel_name="accountant.financial_accounting_standard",
+        compute="_compute_general_audit_data",
         store=True,
+        compute_sudo=True,
         help=(
             "Taken from the audit engagement (General Audit) this "
             "memorandum belongs to."
         ),
     )
     other_report_ids = fields.Many2many(
-        related="general_audit_id.other_report_ids",
-        compute_sudo=True,
+        string="Other Reports",
+        comodel_name="general_audit_other_report",
         relation="rel_ga_ws_fbbe0f8_2_ga_other_report",
         column1="ws_fbbe0f8_id",
         column2="other_report_id",
+        compute="_compute_general_audit_data",
         store=True,
+        compute_sudo=True,
         help=(
             "Taken from the audit engagement (General Audit) this "
             "memorandum belongs to."
         ),
     )
     expert_type_ids = fields.Many2many(
-        related="general_audit_id.expert_type_ids",
-        compute_sudo=True,
+        string="Expert Needed",
+        comodel_name="general_audit_expert_type",
         relation="rel_ga_ws_fbbe0f8_2_ga_expert_type",
         column1="ws_fbbe0f8_id",
         column2="expert_type_id",
+        compute="_compute_general_audit_data",
         store=True,
+        compute_sudo=True,
         help=(
             "Taken from the audit engagement (General Audit) this "
             "memorandum belongs to."
@@ -219,28 +251,92 @@ class GeneralAuditWSfbbe0f8(models.Model):
     label_mgmt = fields.Char(
         string="Management",
     )
+
+    @api.depends(
+        "link_10_id",
+        "link_10_id.mgmt_communication_planning_date",
+        "link_10_id.mgmt_communication_date",
+        "link_10_id.mgmt_communication_reporting_date",
+        "link_10_id.tcwg_communication_planning_date",
+        "link_10_id.tcwg_communication_date",
+        "link_10_id.tcwg_communication_reporting_date",
+        "link_10_id.ia_communication_planning_date",
+        "link_10_id.ia_communication_date",
+        "link_10_id.ia_communication_reporting_date",
+    )
+    def _compute_external_communication_date(self):
+        """Copy the communication dates from RA.330.
+
+        Follows the source while the worksheet is draft or open and
+        keeps the stored values afterwards.
+        """
+        for record in self:
+            mgmt_communication_planning_date = record.mgmt_communication_planning_date
+            mgmt_communication_date = record.mgmt_communication_date
+            mgmt_communication_reporting_date = record.mgmt_communication_reporting_date
+            tcwg_communication_planning_date = record.tcwg_communication_planning_date
+            tcwg_communication_date = record.tcwg_communication_date
+            tcwg_communication_reporting_date = record.tcwg_communication_reporting_date
+            ia_communication_planning_date = record.ia_communication_planning_date
+            ia_communication_date = record.ia_communication_date
+            ia_communication_reporting_date = record.ia_communication_reporting_date
+            if record.state in record._get_following_states():
+                mgmt_communication_planning_date = (
+                    record.link_10_id.mgmt_communication_planning_date
+                )
+                mgmt_communication_date = record.link_10_id.mgmt_communication_date
+                mgmt_communication_reporting_date = (
+                    record.link_10_id.mgmt_communication_reporting_date
+                )
+                tcwg_communication_planning_date = (
+                    record.link_10_id.tcwg_communication_planning_date
+                )
+                tcwg_communication_date = record.link_10_id.tcwg_communication_date
+                tcwg_communication_reporting_date = (
+                    record.link_10_id.tcwg_communication_reporting_date
+                )
+                ia_communication_planning_date = (
+                    record.link_10_id.ia_communication_planning_date
+                )
+                ia_communication_date = record.link_10_id.ia_communication_date
+                ia_communication_reporting_date = (
+                    record.link_10_id.ia_communication_reporting_date
+                )
+            record.mgmt_communication_planning_date = mgmt_communication_planning_date
+            record.mgmt_communication_date = mgmt_communication_date
+            record.mgmt_communication_reporting_date = mgmt_communication_reporting_date
+            record.tcwg_communication_planning_date = tcwg_communication_planning_date
+            record.tcwg_communication_date = tcwg_communication_date
+            record.tcwg_communication_reporting_date = tcwg_communication_reporting_date
+            record.ia_communication_planning_date = ia_communication_planning_date
+            record.ia_communication_date = ia_communication_date
+            record.ia_communication_reporting_date = ia_communication_reporting_date
+
     mgmt_communication_planning_date = fields.Date(
-        related="link_10_id.mgmt_communication_planning_date",
-        compute_sudo=True,
+        string="Date of Management Communication Planning",
+        compute="_compute_external_communication_date",
         store=True,
+        compute_sudo=True,
         help=(
             "Taken from the 'External Communication' worksheet, field 'Date "
             "of Management Communication Planning'."
         ),
     )
     mgmt_communication_date = fields.Date(
-        related="link_10_id.mgmt_communication_date",
-        compute_sudo=True,
+        string="Date of Management Communication",
+        compute="_compute_external_communication_date",
         store=True,
+        compute_sudo=True,
         help=(
             "Taken from the 'External Communication' worksheet, field 'Date "
             "of Management Communication'."
         ),
     )
     mgmt_communication_reporting_date = fields.Date(
-        related="link_10_id.mgmt_communication_reporting_date",
-        compute_sudo=True,
+        string="Date of Management Communication Reporting",
+        compute="_compute_external_communication_date",
         store=True,
+        compute_sudo=True,
         help=(
             "Taken from the 'External Communication' worksheet, field 'Date "
             "of Management Communication Reporting'."
@@ -250,27 +346,30 @@ class GeneralAuditWSfbbe0f8(models.Model):
         string="TCWG",
     )
     tcwg_communication_planning_date = fields.Date(
-        related="link_10_id.tcwg_communication_planning_date",
-        compute_sudo=True,
+        string="Date of TCWG Communication Planning",
+        compute="_compute_external_communication_date",
         store=True,
+        compute_sudo=True,
         help=(
             "Taken from the 'External Communication' worksheet, field 'Date "
             "of TCWG Communication Planning'."
         ),
     )
     tcwg_communication_date = fields.Date(
-        related="link_10_id.tcwg_communication_date",
-        compute_sudo=True,
+        string="Date of TCWG Communication",
+        compute="_compute_external_communication_date",
         store=True,
+        compute_sudo=True,
         help=(
             "Taken from the 'External Communication' worksheet, field 'Date "
             "of TCWG Communication'."
         ),
     )
     tcwg_communication_reporting_date = fields.Date(
-        related="link_10_id.tcwg_communication_reporting_date",
-        compute_sudo=True,
+        string="Date of TCWG Communication Reporting",
+        compute="_compute_external_communication_date",
         store=True,
+        compute_sudo=True,
         help=(
             "Taken from the 'External Communication' worksheet, field 'Date "
             "of TCWG Communication Reporting'."
@@ -280,55 +379,90 @@ class GeneralAuditWSfbbe0f8(models.Model):
         string="Internal Auditor",
     )
     ia_communication_planning_date = fields.Date(
-        related="link_10_id.ia_communication_planning_date",
-        compute_sudo=True,
+        string="Date of IA Communication Planning",
+        compute="_compute_external_communication_date",
         store=True,
+        compute_sudo=True,
         help=(
             "Taken from the 'External Communication' worksheet, field 'Date "
             "of IA Communication Planning'."
         ),
     )
     ia_communication_date = fields.Date(
-        related="link_10_id.ia_communication_date",
-        compute_sudo=True,
+        string="Date of IA Communication",
+        compute="_compute_external_communication_date",
         store=True,
+        compute_sudo=True,
         help=(
             "Taken from the 'External Communication' worksheet, field 'Date "
             "of IA Communication'."
         ),
     )
     ia_communication_reporting_date = fields.Date(
-        related="link_10_id.ia_communication_reporting_date",
-        compute_sudo=True,
+        string="Date of IA Communication Reporting",
+        compute="_compute_external_communication_date",
         store=True,
+        compute_sudo=True,
         help=(
             "Taken from the 'External Communication' worksheet, field 'Date "
             "of IA Communication Reporting'."
         ),
     )
     label_shedule_meeting_team = fields.Char()
+
+    @api.depends(
+        "link_6_id",
+        "link_6_id.communication_planning_date",
+        "link_6_id.communication_date",
+        "link_6_id.communication_reporting_date",
+    )
+    def _compute_team_communication_date(self):
+        """Copy the team communication dates from PE.160.
+
+        Follows the source while the worksheet is draft or open and
+        keeps the stored values afterwards.
+        """
+        for record in self:
+            communication_planning_date = record.communication_planning_date
+            communication_date = record.communication_date
+            communication_reporting_date = record.communication_reporting_date
+            if record.state in record._get_following_states():
+                communication_planning_date = (
+                    record.link_6_id.communication_planning_date
+                )
+                communication_date = record.link_6_id.communication_date
+                communication_reporting_date = (
+                    record.link_6_id.communication_reporting_date
+                )
+            record.communication_planning_date = communication_planning_date
+            record.communication_date = communication_date
+            record.communication_reporting_date = communication_reporting_date
+
     communication_planning_date = fields.Date(
-        related="link_6_id.communication_planning_date",
-        compute_sudo=True,
+        string="Communication Planning Date",
+        compute="_compute_team_communication_date",
         store=True,
+        compute_sudo=True,
         help=(
             "Taken from the 'Team Communication - Pre-Engagement' "
             "worksheet, field 'Communication Planning Date'."
         ),
     )
     communication_date = fields.Date(
-        related="link_6_id.communication_date",
-        compute_sudo=True,
+        string="Communication Date",
+        compute="_compute_team_communication_date",
         store=True,
+        compute_sudo=True,
         help=(
             "Taken from the 'Team Communication - Pre-Engagement' "
             "worksheet, field 'Communication Date'."
         ),
     )
     communication_reporting_date = fields.Date(
-        related="link_6_id.communication_reporting_date",
-        compute_sudo=True,
+        string="Communication Reporting Date",
+        compute="_compute_team_communication_date",
         store=True,
+        compute_sudo=True,
         help=(
             "Taken from the 'Team Communication - Pre-Engagement' "
             "worksheet, field 'Communication Reporting Date'."
@@ -931,14 +1065,43 @@ class GeneralAuditWSfbbe0f8(models.Model):
         ),
     )
 
+    @api.depends(
+        "link_13_id",
+        "link_13_id.allocation_total_hour_id",
+        "link_13_id.budget_plan_status",
+    )
+    def _compute_working_plan_data(self):
+        """Copy the hour allocation and budget status from PE.120.
+
+        Follows the source while the worksheet is draft or open and
+        keeps the stored values afterwards.
+        """
+        for record in self:
+            allocation_total_hour_id = record.allocation_total_hour_id
+            budget_plan_status = record.budget_plan_status
+            if record.state in record._get_following_states():
+                allocation_total_hour_id = record.link_13_id.allocation_total_hour_id
+                budget_plan_status = record.link_13_id.budget_plan_status
+            record.allocation_total_hour_id = allocation_total_hour_id
+            record.budget_plan_status = budget_plan_status
+
     allocation_total_hour_id = fields.Many2one(
-        related="link_13_id.allocation_total_hour_id",
+        string="Total Hour",
+        comodel_name="allocation_total_hour",
+        compute="_compute_working_plan_data",
         store=True,
+        compute_sudo=True,
         help=("Taken from the 'Audit Working Plan' worksheet, field 'Total " "Hour'."),
     )
     budget_plan_status = fields.Selection(
-        related="link_13_id.budget_plan_status",
+        string="Budget Plan Status",
+        selection=[
+            ("prepared", "Prepared"),
+            ("not_prepared", "Not Prepared"),
+        ],
+        compute="_compute_working_plan_data",
         store=True,
+        compute_sudo=True,
         help=(
             "Taken from the 'Audit Working Plan' worksheet, field 'Budget "
             "Plan Status'."
@@ -947,6 +1110,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Understanding of The Business Environment
     # LINK - 1 bdcdfc5 (RA.150.5)
+
     @api.depends(
         "general_audit_id",
     )
@@ -977,6 +1141,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Business Cycle Summaries
     # LINK - 2 a604795 (RA.150.3)
+
     @api.depends(
         "general_audit_id",
     )
@@ -1007,6 +1172,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Materiality Computation
     # LINK - 3 d9d2b44 (RA.130.1)
+
     @api.depends(
         "general_audit_id",
     )
@@ -1037,6 +1203,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Specific Materiality
     # LINK - 4 6dcda0e (RA.130.2)
+
     @api.depends(
         "general_audit_id",
     )
@@ -1067,6 +1234,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Inherent Risk - Financial Statement Level
     # LINK - 5 c16abd7 (RA.210.1)
+
     @api.depends(
         "general_audit_id",
     )
@@ -1107,6 +1275,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Team Communication Pre-Engagement
     # LINK - 6 437fc8f (PE.160)
+
     @api.depends(
         "general_audit_id",
     )
@@ -1147,6 +1316,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Main Business Activity Process
     # LINK - 7 ae11f7e (RA.150.3)
+
     @api.depends(
         "general_audit_id",
     )
@@ -1187,6 +1357,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Control Risk - Entity Level
     # LINK - 8 b59b886 (RA.220.1)
+
     @api.depends(
         "general_audit_id",
     )
@@ -1228,6 +1399,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
     # Competency, availability, and
     # independency of assignment team
     # LINK - 9 b9d8a5c (PE.110.3)
+
     @api.depends(
         "general_audit_id",
     )
@@ -1267,6 +1439,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # External Communication
     # LINK - 10 ae48e68 (RA.330)
+
     @api.depends(
         "general_audit_id",
     )
@@ -1307,6 +1480,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Control Risk - Cycle Level
     # LINK - 11 eabdaad (RA.220.2)
+
     @api.depends(
         "general_audit_id",
     )
@@ -1337,6 +1511,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Significant Account
     # LINK - 12 eabdaad (RA.220.3)
+
     @api.depends(
         "general_audit_id",
     )
@@ -1367,6 +1542,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Audit Working Plan
     # LINK - 13 cbbbaf4 (PE.120)
+
     @api.depends(
         "general_audit_id",
     )
@@ -1407,6 +1583,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Data Collection
     # LINK - 14 f5a3cee (RA.500)
+
     @api.depends(
         "general_audit_id",
     )
@@ -1517,6 +1694,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Acceptance and Continuance of Client Relationships Analysis
     # LINK - 15 806c4e1
+
     @api.depends(
         "general_audit_id",
     )
@@ -1556,6 +1734,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Previous Financial Reporting Issues
     # LINK - 16 369c5a5
+
     @api.depends(
         "general_audit_id",
     )
@@ -1594,6 +1773,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Management Integrity
     # LINK - 17 f5e7049
+
     @api.depends(
         "general_audit_id",
     )
@@ -1632,6 +1812,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Communication with Previous Auditor
     # LINK - 18 0427d28
+
     @api.depends(
         "general_audit_id",
     )
@@ -1670,6 +1851,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Engagement Letter
     # LINK - 19 d8aaebc
+
     @api.depends(
         "general_audit_id",
     )
@@ -1709,6 +1891,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Assignment Letter
     # LINK - 20 c435bcd
+
     @api.depends(
         "general_audit_id",
     )
@@ -1748,6 +1931,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Independence Statement
     # LINK - 21 09253fe
+
     @api.depends(
         "general_audit_id",
     )
@@ -1788,6 +1972,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Client Assistance Package
     # LINK - 22 abd82ed
+
     @api.depends(
         "general_audit_id",
     )
@@ -1828,6 +2013,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Trial Balance
     # LINK - 23 a033cc6
+
     @api.depends(
         "general_audit_id",
     )
@@ -1866,6 +2052,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Preliminary Analytic Procedure
     # LINK - 24 c8740d4
+
     @api.depends(
         "general_audit_id",
     )
@@ -1906,6 +2093,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Preliminary Analytic Procedure - Vertical & Horizontal Analysis
     # LINK - 25 b32655a
+
     @api.depends(
         "general_audit_id",
     )
@@ -1945,6 +2133,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Preliminary Analytic Procedure - Ratio Analysis
     # LINK - 26 d4289e4
+
     @api.depends(
         "general_audit_id",
     )
@@ -1983,6 +2172,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # General Information and Legal Aspect
     # LINK - 27 ddf034c
+
     @api.depends(
         "general_audit_id",
     )
@@ -2055,6 +2245,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Structure Organization and Responsibility
     # LINK - 28 e78a3c6
+
     @api.depends(
         "general_audit_id",
     )
@@ -2095,6 +2286,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Understanding of Relevant Regulation
     # LINK - 29 a13a30e
+
     @api.depends(
         "general_audit_id",
     )
@@ -2135,6 +2327,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Going Concern Analysis
     # LINK - 30 c0d0898
+
     @api.depends(
         "general_audit_id",
     )
@@ -2175,6 +2368,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Understanding of Preparation of Financial Statement
     # LINK - 31 f6a227
+
     @api.depends(
         "general_audit_id",
     )
@@ -2215,6 +2409,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Fraud Factor Analysis
     # LINK - 32 c0e0eec
+
     @api.depends(
         "general_audit_id",
     )
@@ -2255,6 +2450,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Inherent Risk - Account Level
     # LINK - 33 a418d89
+
     @api.depends(
         "general_audit_id",
     )
@@ -2295,6 +2491,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # ROMM
     # LINK - 34 de417a6
+
     @api.depends(
         "general_audit_id",
     )
@@ -2333,6 +2530,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # ROMM - Financial Statement Level
     # LINK - 35 c165170
+
     @api.depends(
         "general_audit_id",
     )
@@ -2373,6 +2571,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # ROMM - Account Level
     # LINK - 36 d66d87a
+
     @api.depends(
         "general_audit_id",
     )
@@ -2413,6 +2612,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Team Communication - Risk Assessment
     # LINK - 37 b1f820c
+
     @api.depends(
         "general_audit_id",
     )
@@ -2453,6 +2653,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Communication with Management
     # LINK - 38 b3ff42f
+
     @api.depends(
         "general_audit_id",
     )
@@ -2493,6 +2694,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Communication with TCWG
     # LINK - 39 c94e287
+
     @api.depends(
         "general_audit_id",
     )
@@ -2533,6 +2735,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Use of Internal Auditor's Work Result
     # LINK - 40 d133f46
+
     @api.depends(
         "general_audit_id",
     )
@@ -2786,6 +2989,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Preliminary Materiality
     # LINK - 41 1d9338d
+
     @api.depends(
         "general_audit_id",
     )
@@ -2826,6 +3030,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Understanding of The Entity
     # LINK - 42 f87b2e1
+
     @api.depends(
         "general_audit_id",
     )
@@ -2866,6 +3071,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Inherent Risk
     # LINK - 43 bfb6dae
+
     @api.depends(
         "general_audit_id",
     )
@@ -2906,6 +3112,7 @@ class GeneralAuditWSfbbe0f8(models.Model):
 
     # Control Risk
     # LINK - 44 a58e29c
+
     @api.depends(
         "general_audit_id",
     )
