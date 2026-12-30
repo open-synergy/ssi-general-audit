@@ -2,7 +2,8 @@
 # Copyright 2025 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
 
-from odoo import fields, models
+from odoo import _, fields, models
+from odoo.exceptions import UserError
 
 
 class GeneralAuditWSae48e68(models.Model):
@@ -86,3 +87,55 @@ class GeneralAuditWSae48e68(models.Model):
         string="Date of IA Communication Reporting",
         help="Date when the communication reporting to Internal Audit was conducted.",
     )
+
+    def _get_communication_date_fields(self):
+        """Return the communication date fields locked after approval.
+
+        :return: field names of the nine communication dates
+        :rtype: list
+        """
+        return [
+            "mgmt_communication_planning_date",
+            "mgmt_communication_date",
+            "mgmt_communication_reporting_date",
+            "tcwg_communication_planning_date",
+            "tcwg_communication_date",
+            "tcwg_communication_reporting_date",
+            "ia_communication_planning_date",
+            "ia_communication_date",
+            "ia_communication_reporting_date",
+        ]
+
+    def _check_communication_date_unlocked(self):
+        """Refuse to change the communication dates of a locked worksheet.
+
+        The view locks the fields, but they are still reachable through
+        RPC or from a form that was not refreshed.
+
+        :raises UserError: when a worksheet is waiting for approval or done
+        """
+        for record in self.sudo():
+            if record.state in ("confirm", "done"):
+                error_message = """
+Context: Change external communication dates
+Database ID: %s
+Problem: Worksheet %s is waiting for approval or done
+Solution: Cancel and restart the worksheet first
+""" % (
+                    record.id,
+                    record.name,
+                )
+                raise UserError(_(error_message))
+
+    def write(self, values):
+        """Write the values unless they change locked communication dates.
+
+        :param dict values: values to write
+        :return: result of the parent ``write``
+        :rtype: bool
+        :raises UserError: when a locked worksheet gets a new date
+        """
+        if set(self._get_communication_date_fields()) & set(values):
+            self._check_communication_date_unlocked()
+        _super = super(GeneralAuditWSae48e68, self)
+        return _super.write(values)

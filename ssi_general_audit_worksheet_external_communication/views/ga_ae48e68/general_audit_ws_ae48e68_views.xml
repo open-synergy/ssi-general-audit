@@ -51,14 +51,17 @@
                                 <field
                                     name="mgmt_communication_planning_date"
                                     string="Planning"
+                                    attrs="{'readonly': [('state', 'in', ('confirm', 'done'))]}"
                                 />
                                 <field
                                     name="mgmt_communication_date"
                                     string="Execution"
+                                    attrs="{'readonly': [('state', 'in', ('confirm', 'done'))]}"
                                 />
                                 <field
                                     name="mgmt_communication_reporting_date"
                                     string="Reporting"
+                                    attrs="{'readonly': [('state', 'in', ('confirm', 'done'))]}"
                                 />
                             </group>
                             <group
@@ -70,28 +73,34 @@
                                 <field
                                     name="ia_communication_planning_date"
                                     string="Planning"
+                                    attrs="{'readonly': [('state', 'in', ('confirm', 'done'))]}"
                                 />
                                 <field
                                     name="ia_communication_date"
                                     string="Execution"
+                                    attrs="{'readonly': [('state', 'in', ('confirm', 'done'))]}"
                                 />
                                 <field
                                     name="ia_communication_reporting_date"
                                     string="Reporting"
+                                    attrs="{'readonly': [('state', 'in', ('confirm', 'done'))]}"
                                 />
                             </group>
                             <group name="tcwg" string="TCWG" colspan="1" cols="2">
                                 <field
                                     name="tcwg_communication_planning_date"
                                     string="Planning"
+                                    attrs="{'readonly': [('state', 'in', ('confirm', 'done'))]}"
                                 />
                                 <field
                                     name="tcwg_communication_date"
                                     string="Execution"
+                                    attrs="{'readonly': [('state', 'in', ('confirm', 'done'))]}"
                                 />
                                 <field
                                     name="tcwg_communication_reporting_date"
                                     string="Reporting"
+                                    attrs="{'readonly': [('state', 'in', ('confirm', 'done'))]}"
                                 />
                             </group>
                         </group>

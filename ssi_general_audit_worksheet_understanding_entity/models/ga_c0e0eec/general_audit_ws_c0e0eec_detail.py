@@ -12,7 +12,7 @@ class GeneralAuditWSC0E0EECDetail(models.Model):
     are drawn from the fraud triangle (incentives/pressures, opportunities,
     attitudes/rationalizations) per ISA 240 / SA 240. For each indicator,
     the auditor documents observations from three angles:
-    - TCGW (Those Charged With Governance)
+    - TCWG (Those Charged With Governance)
     - Management
     - Other sources
 
@@ -57,7 +57,7 @@ class GeneralAuditWSC0E0EECDetail(models.Model):
         help="Fraud factor category derived from the selected indicator.",
     )
     tcgw = fields.Text(
-        string="TCGW",
+        string="TCWG",
         help=(
             "Observations related to Those Charged With Governance (TCWG), including "
             "communications and responses."

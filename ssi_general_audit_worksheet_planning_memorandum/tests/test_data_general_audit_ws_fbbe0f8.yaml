@@ -4072,3 +4072,91 @@ scenarios:
               - "REC: primary_1"
               - "REC: primary_2"
               - "REC: primary_3"
+
+  # ------------------------------------------------------------------
+  # Copied dates freeze outside draft and open
+  # ------------------------------------------------------------------
+  - name: "External communication dates freeze after open"
+    steps:
+      - step: "Create worksheet ae48e68"
+        action: "create"
+        model: "general_audit_ws_ae48e68"
+        save_as: "ws_ext"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type_ae48e68.id"
+          mgmt_communication_date: 2026-03-05
+
+      - step: "Open worksheet ae48e68"
+        action: "call"
+        target: "ws_ext"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Invalidate cache after opening ae48e68"
+        action: "call"
+        target: "ws_ext"
+        method: "invalidate_cache"
+
+      - step: "Create memorandum"
+        action: "create"
+        model: "general_audit_ws_fbbe0f8"
+        save_as: "memo"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type_fbbe0f8.id"
+
+      - step: "Open memorandum"
+        action: "call"
+        target: "memo"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Invalidate cache after opening memorandum"
+        action: "call"
+        target: "memo"
+        method: "invalidate_cache"
+
+      - step: "Change the source date while On Progress"
+        action: "write"
+        target: "ws_ext"
+        as_user: "base.user_admin"
+        values:
+          mgmt_communication_date: 2026-04-01
+
+      - step: "On Progress memorandum follows the source"
+        action: "assert"
+        target: "memo"
+        refresh: true
+        asserts:
+          mgmt_communication_date:
+            type: "value"
+            expected: 2026-04-01
+
+      - step: "Move the memorandum to done (snapshot)"
+        action: "write"
+        target: "memo"
+        as_user: "base.user_admin"
+        values:
+          state: "done"
+
+      - step: "Change the source date again"
+        action: "write"
+        target: "ws_ext"
+        as_user: "base.user_admin"
+        values:
+          mgmt_communication_date: 2026-05-05
+
+      - step: "Done memorandum keeps its value"
+        action: "assert"
+        target: "memo"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+          mgmt_communication_date:
+            type: "value"
+            expected: 2026-04-01
