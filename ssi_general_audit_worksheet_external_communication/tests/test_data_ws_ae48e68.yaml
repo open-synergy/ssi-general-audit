@@ -643,3 +643,109 @@ scenarios:
           - ["item_id", "=", "REC: item.id"]
         save_as: "line_after_unlink"
         expect_count: 0
+
+  # ------------------------------------------------------------------
+  # Communication dates are locked from Waiting for Approval
+  # ------------------------------------------------------------------
+  - name: "Workflow ae48e68 - tanggal komunikasi terkunci sejak confirm"
+    steps:
+      - step: "Create worksheet ae48e68"
+        action: "create"
+        model: "general_audit_ws_ae48e68"
+        save_as: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type_ae48e68.id"
+
+      - step: "Open worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+
+      - step: "Invalidate cache after opening worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "invalidate_cache"
+
+      - step: "On Progress: date is saved"
+        action: "write"
+        target: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          mgmt_communication_date: 2026-02-10
+
+      - step: "Fill required conclusion fields before confirm"
+        action: "write"
+        target: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          conclusion_id: "REC: conclusion_adequate.id"
+          conclusion: "Locked date scenario."
+
+      - step: "Confirm worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+
+      - step: "Invalidate cache after confirming worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "invalidate_cache"
+
+      - step: "Waiting for Approval: date change is refused"
+        action: "write"
+        target: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          mgmt_communication_date: 2026-05-05
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+
+      - step: "Waiting for Approval: date is unchanged"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+          mgmt_communication_date:
+            type: "value"
+            expected: 2026-02-10
+
+      - step: "Approve worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+
+      - step: "Invalidate cache after approving worksheet"
+        action: "call"
+        target: "worksheet"
+        method: "invalidate_cache"
+
+      - step: "Done: date change is refused"
+        action: "write"
+        target: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          tcwg_communication_date: 2026-05-05
+        expect_error:
+          type: "UserError"
+          message_contains: "waiting for approval or done"
+
+      - step: "Done: date is unchanged"
+        action: "assert"
+        target: "worksheet"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+          tcwg_communication_date:
+            type: "value"
+            expected: false
