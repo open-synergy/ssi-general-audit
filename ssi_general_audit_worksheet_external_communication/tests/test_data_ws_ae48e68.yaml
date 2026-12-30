@@ -749,3 +749,40 @@ scenarios:
           tcwg_communication_date:
             type: "value"
             expected: false
+
+  # ------------------------------------------------------------------
+  # Significant findings checklist item wording
+  # ------------------------------------------------------------------
+  - name: "Butir checklist significant findings terbaca wajar"
+    steps:
+      - step: "Get item_mgmt"
+        action: "ref"
+        xml_id: "ssi_general_audit_worksheet_external_communication.general_audit_ws_b3ff42f_item_13_0c8d3efb"
+        save_as: "item_mgmt"
+
+      - step: "Assert item_mgmt name"
+        action: "assert"
+        target: "item_mgmt"
+        refresh: true
+        asserts:
+          name:
+            type: "value"
+            expected:
+              "Further Communications Required to Supplement the Audit Evidence
+              Obtained, Relating to Significant Findings During the Audit"
+
+      - step: "Get item_tcwg"
+        action: "ref"
+        xml_id: "ssi_general_audit_worksheet_external_communication.general_audit_ws_c94e287_item_13_0c8d3efb"
+        save_as: "item_tcwg"
+
+      - step: "Assert item_tcwg name"
+        action: "assert"
+        target: "item_tcwg"
+        refresh: true
+        asserts:
+          name:
+            type: "value"
+            expected:
+              "Further Communications Required to Supplement the Audit Evidence
+              Obtained, Relating to Significant Findings During the Audit"
