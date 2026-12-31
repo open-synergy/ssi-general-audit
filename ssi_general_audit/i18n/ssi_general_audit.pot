@@ -14,6 +14,30 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: ssi_general_audit
+#: code:addons/ssi_general_audit/models/employee/general_audit_employee_certification.py:0
+#, python-format
+msgid ""
+"\n"
+"                Context: Record audit certification\n"
+"                Database ID: %s\n"
+"                Problem: Date End is earlier than Date Start\n"
+"                Solution: Set Date End on or after Date Start\n"
+"                "
+msgstr ""
+
+#. module: ssi_general_audit
+#: code:addons/ssi_general_audit/wizards/general_audit_employee_certification_attachment_upload.py:0
+#, python-format
+msgid ""
+"\n"
+"                Context: Upload a certification file\n"
+"                Database ID: %s\n"
+"                Problem: The window was not opened from a saved certification\n"
+"                Solution: Save the employee, then use the upload button again\n"
+"                "
+msgstr ""
+
+#. module: ssi_general_audit
 #: code:addons/ssi_general_audit/models/client_trial_balance/client_trial_balance.py:0
 #, python-format
 msgid ""
@@ -1095,6 +1119,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_client_relevant_account_type__active
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_business_environment__active
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_closing_type__active
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__active
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence__active
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_relevant_regulation__active
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_standard_audit__active
@@ -1315,6 +1340,11 @@ msgstr ""
 #. module: ssi_general_audit
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.general_audit_view_form
 msgid "Additional Worksheet(s)"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__note
+msgid "Additional information about this certification."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -1700,8 +1730,19 @@ msgid "Attachment Count"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__attachment_ids
+msgid "Attachments"
+msgstr ""
+
+#. module: ssi_general_audit
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.general_audit_worksheet_summary_view_search
 msgid "Audit"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_hr_employee__audit_certification_ids
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.hr_employee_view_form
+msgid "Audit Certifications"
 msgstr ""
 
 #. module: ssi_general_audit
@@ -1775,6 +1816,11 @@ msgstr ""
 #: model:ir.ui.menu,name:ssi_general_audit.menu_configuration_awp
 #: model:ir.ui.menu,name:ssi_general_audit.menu_general_audit_working_plan
 msgid "Audit Working Plan"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_hr_employee__audit_certification_ids
+msgid "Audit certifications held by this employee."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -2150,6 +2196,7 @@ msgstr ""
 
 #. module: ssi_general_audit
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.add_client_account_view_form
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.general_audit_employee_certification_attachment_upload_view_form
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.import_adjustment_entry_detail_view_form
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.import_client_account_view_form
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.import_trial_balance_detail_view_form
@@ -2220,6 +2267,21 @@ msgid "Category to which this worksheet type belongs."
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__form_attachment_ids
+msgid "Certificate Files"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__name
+msgid "Certification"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__certification_number
+msgid "Certification Number"
+msgstr ""
+
+#. module: ssi_general_audit
 #: model:client_relevant_account_type,name:ssi_general_audit.client_relevant_account_type_42_e87dd269
 msgid ""
 "Changes in Existing Decommissioning, Restoration and Similar Liabilities"
@@ -2260,6 +2322,11 @@ msgstr ""
 #. module: ssi_general_audit
 #: model:ir.model.fields,help:ssi_general_audit.field_mixin_checklist__checklist_ids
 msgid "Checklist values generated from master items for this document."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__location
+msgid "City or place where the certification was obtained."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -2960,6 +3027,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_closing_type_mapping__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_computation__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_detail__create_uid
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__create_uid
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification_attachment_upload__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_detail__create_uid
@@ -3013,6 +3082,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_closing_type_mapping__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_computation__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_detail__create_date
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__create_date
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification_attachment_upload__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_detail__create_date
@@ -3209,6 +3280,7 @@ msgid "Date"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__date_end
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__date_end
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_account_mapping_view_search
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_trial_balance_view_search
@@ -3217,6 +3289,7 @@ msgid "Date End"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__date_start
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__date_start
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_account_mapping_view_search
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_trial_balance_view_search
@@ -3492,6 +3565,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_conclusion_line_mixin__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_conclusion_mixin__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_detail__display_name
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__display_name
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification_attachment_upload__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_adjustment__display_name
@@ -3642,6 +3717,7 @@ msgstr ""
 
 #. module: ssi_general_audit
 #: model:ir.model,name:ssi_general_audit.model_hr_employee
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__employee_id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__employee_id
 msgid "Employee"
 msgstr ""
@@ -3654,6 +3730,11 @@ msgstr ""
 #. module: ssi_general_audit
 #: model:ir.model.fields,help:ssi_general_audit.field_general_audit_worksheet_control__user_id
 msgid "Employee responsible for preparing the worksheet."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__employee_id
+msgid "Employee who holds this certification."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -3871,6 +3952,11 @@ msgid "Experience (years)"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__expire
+msgid "Expire"
+msgstr ""
+
+#. module: ssi_general_audit
 #: model:client_relevant_account_type,name:ssi_general_audit.client_relevant_account_type_4_24657c72
 msgid "Exploration and Evaluation of Mineral Resources Mining"
 msgstr ""
@@ -4011,6 +4097,17 @@ msgid ""
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification_attachment_upload__attachment_ids
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.general_audit_employee_certification_attachment_upload_view_form
+msgid "Files"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification_attachment_upload__attachment_ids
+msgid "Files to attach to the certification."
+msgstr ""
+
+#. module: ssi_general_audit
 #: model:ir.ui.menu,name:ssi_general_audit.menu_general_audit_final_materiality
 msgid "Final Analysis"
 msgstr ""
@@ -4129,6 +4226,11 @@ msgstr ""
 #. module: ssi_general_audit
 #: model:ir.model.fields,help:ssi_general_audit.field_client_account__date_start
 msgid "First day the account is valid. Empty means no lower limit."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__date_start
+msgid "First day the certification is valid."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -4353,6 +4455,16 @@ msgstr ""
 #. module: ssi_general_audit
 #: model:ir.model,name:ssi_general_audit.model_general_audit_conclusion_mixin
 msgid "General Audit Conclusion Mixin"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model,name:ssi_general_audit.model_general_audit_employee_certification
+msgid "General Audit Employee Certification"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model,name:ssi_general_audit.model_general_audit_employee_certification_attachment_upload
+msgid "General Audit Employee Certification - Upload Attachment"
 msgstr ""
 
 #. module: ssi_general_audit
@@ -4589,6 +4701,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_conclusion_line_mixin__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_conclusion_mixin__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_detail__id
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__id
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification_attachment_upload__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_adjustment__id
@@ -4786,6 +4900,11 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_general_audit.field_team_role__message_has_error
 #: model:ir.model.fields,help:ssi_general_audit.field_trial_balance_computation_item__message_has_error
 msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__expire
+msgid "If checked, this certification has an expiry date."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -5297,6 +5416,11 @@ msgid "Is Follower"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__issuer_id
+msgid "Issued By"
+msgstr ""
+
+#. module: ssi_general_audit
 #: model:client_relevant_account_type,name:ssi_general_audit.client_relevant_account_type_79_612f24c5
 msgid "Istishna Accounting"
 msgstr ""
@@ -5409,6 +5533,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_conclusion_line_mixin____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_conclusion_mixin____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_detail____last_update
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification____last_update
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification_attachment_upload____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_adjustment____last_update
@@ -5471,6 +5597,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_closing_type_mapping__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_computation__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_detail__write_uid
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__write_uid
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification_attachment_upload__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_detail__write_uid
@@ -5524,6 +5652,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_closing_type_mapping__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_computation__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_detail__write_date
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__write_date
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification_attachment_upload__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_group_detail__write_date
@@ -5563,6 +5693,11 @@ msgstr ""
 msgid ""
 "Last day the accounts are valid, this day included. It cannot be before the "
 "Valid From of an account."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__date_end
+msgid "Last day the certification is valid."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -5718,6 +5853,7 @@ msgid "Load Client Accounts"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__location
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__location
 msgid "Location"
 msgstr ""
@@ -6091,6 +6227,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__name
 msgid "Name"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__name
+msgid "Name of the certification."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -6477,6 +6618,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit__note
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_business_environment__note
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_closing_type__note
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__note
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_experience__note
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_evidence__note
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_relevant_regulation__note
@@ -6700,6 +6842,11 @@ msgid "Number of worksheets created for this type."
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__certification_number
+msgid "Number printed on the certificate."
+msgstr ""
+
+#. module: ssi_general_audit
 #: model:client_account_type,name:ssi_general_audit.client_account_type_59_a927c8bb
 msgid "OCI - will not recassified to PL"
 msgstr ""
@@ -6722,6 +6869,11 @@ msgstr ""
 #. module: ssi_general_audit
 #: model:ir.model.fields,help:ssi_general_audit.field_general_audit_conclusion_line_mixin__worksheet_ids
 msgid "Open or done worksheets of this type in the same audit."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__form_attachment_ids
+msgid "Open or remove the files of the certificate."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -6979,6 +7131,11 @@ msgstr ""
 #. module: ssi_general_audit
 #: model:ir.model.fields,help:ssi_general_audit.field_client_account__sequence
 msgid "Ordering within the client's chart of accounts."
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__issuer_id
+msgid "Organization that issued this certification."
 msgstr ""
 
 #. module: ssi_general_audit
@@ -7969,6 +8126,11 @@ msgid "Sales, accounts receivable and cash receipts"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__attachment_ids
+msgid "Scans or files of the certificate."
+msgstr ""
+
+#. module: ssi_general_audit
 #: model:checklist.option,name:ssi_general_audit.checklist_option_selected
 msgid "Selected"
 msgstr ""
@@ -8304,6 +8466,11 @@ msgstr ""
 #. module: ssi_general_audit
 #: model:client_relevant_account_type,name:ssi_general_audit.client_relevant_account_type_50_5d2f8c30
 msgid "Stripping costs in the production phase of a surface mine"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.general_audit_employee_certification_attachment_upload_view_form
+msgid "Submit"
 msgstr ""
 
 #. module: ssi_general_audit
@@ -8991,6 +9158,11 @@ msgid "Uncertainty over income tax treatments"
 msgstr ""
 
 #. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__active
+msgid "Uncheck to hide this certification without deleting it."
+msgstr ""
+
+#. module: ssi_general_audit
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_adjustment_entry_view_search
 msgid "Uncorrected"
 msgstr ""
@@ -9111,6 +9283,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__message_unread_counter
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__message_unread_counter
 msgid "Unread Messages Counter"
+msgstr ""
+
+#. module: ssi_general_audit
+#: model:ir.actions.act_window,name:ssi_general_audit.general_audit_employee_certification_attachment_upload_action
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.hr_employee_view_form
+msgid "Upload Attachment"
 msgstr ""
 
 #. module: ssi_general_audit
@@ -9468,6 +9646,7 @@ msgstr ""
 
 #. module: ssi_general_audit
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.add_client_account_view_form
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.general_audit_employee_certification_attachment_upload_view_form
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.import_client_account_view_form
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.import_trial_balance_detail_view_form
 msgid "or"
