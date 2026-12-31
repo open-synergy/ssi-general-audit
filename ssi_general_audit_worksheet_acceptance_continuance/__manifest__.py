@@ -82,6 +82,7 @@
         "data/policy_template/general_audit_ws_b9d8a5c.xml",
         "data/approval_template/general_audit_ws_b9d8a5c.xml",
         "views/ga_b9d8a5c/general_audit_ws_b9d8a5c_views.xml",
+        "views/ga_b9d8a5c/general_audit_ws_b9d8a5c_personnel_views.xml",
         "views/ga_b9d8a5c/general_audit_ws_b9d8a5c_competency_item_views.xml",
         "views/ga_b9d8a5c/general_audit_ws_b9d8a5c_availability_item_views.xml",
         "views/ga_b9d8a5c/general_audit_ws_b9d8a5c_independency_item_views.xml",

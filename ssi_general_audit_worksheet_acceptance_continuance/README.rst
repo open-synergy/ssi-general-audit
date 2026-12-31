@@ -126,6 +126,7 @@ Work Instruction
 * `Create - Competency, Availability and Independency Of Assignment Team <docs/general_audit_ws_b9d8a5c/index.html>`_
 * `Populate Personnel - Competency, Availability and Independency Of Assignment Team <docs/general_audit_ws_b9d8a5c/index.html>`_
 * `Create Analysis Summary - Competency, Availability and Independency Of Assignment Team <docs/general_audit_ws_b9d8a5c/index.html>`_
+* `Select Audit Certification - Competency, Availability and Independency Of Assignment Team <docs/general_audit_ws_b9d8a5c/index.html>`_
 * `Create - Communication With Previous Auditor <docs/general_audit_ws_0427d28/index.html>`_
 * `Populate Checklist - Communication With Previous Auditor <docs/general_audit_ws_0427d28/index.html>`_
 

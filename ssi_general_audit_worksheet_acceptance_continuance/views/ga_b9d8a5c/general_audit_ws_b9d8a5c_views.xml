@@ -75,12 +75,17 @@
                                 <field name="job_id" />
                                 <field name="year_experience" force_save="1" />
                                 <field
-                                    name="competency_attachment_ids"
+                                    name="audit_certification_ids"
                                     widget="many2many_tags"
+                                    readonly="1"
+                                    force_save="1"
                                 />
-                                <field
-                                    name="time_availability_attachment_ids"
-                                    widget="many2many_tags"
+                                <button
+                                    name="action_select_audit_certification"
+                                    string="Select Certification"
+                                    type="object"
+                                    class="btn-secondary"
+                                    attrs="{'invisible': [('state', '!=', 'open')]}"
                                 />
                                 <field name="proposed" />
                                 <field name="state" invisible="1" />
