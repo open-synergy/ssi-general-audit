@@ -1,0 +1,82 @@
+<?xml version="1.0" ?>
+<!-- Copyright 2026 OpenSynergy Indonesia
+     Copyright 2026 PT. Simetri Sinergi Indonesia
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html). -->
+<odoo>
+
+    <!-- Default form of the model; the certification dialog below has a
+         higher priority number so it is only used when referenced. -->
+    <record id="general_audit_ws_b9d8a5c_personnel_view_form" model="ir.ui.view">
+        <field name="name">general_audit_ws_b9d8a5c.personnel form</field>
+        <field name="model">general_audit_ws_b9d8a5c.personnel</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group name="personnel_group_1">
+                            <field name="worksheet_id" />
+                            <field name="sequence" />
+                            <field name="employee_id" />
+                            <field name="job_id" />
+                        </group>
+                        <group name="personnel_group_2">
+                            <field name="year_experience" force_save="1" />
+                            <field name="proposed" />
+                            <field
+                                name="audit_certification_ids"
+                                widget="many2many_tags"
+                            />
+                            <field name="state" invisible="1" />
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record
+        id="general_audit_ws_b9d8a5c_personnel_view_form_certification"
+        model="ir.ui.view"
+    >
+        <field
+            name="name"
+        >general_audit_ws_b9d8a5c.personnel select certification</field>
+        <field name="model">general_audit_ws_b9d8a5c.personnel</field>
+        <field name="priority" eval="99" />
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="employee_id" invisible="1" />
+                        <field name="state" invisible="1" />
+                        <field
+                            name="audit_certification_ids"
+                            widget="audit_certification_checkboxes"
+                            attrs="{'readonly': [('state', '!=', 'open')]}"
+                        />
+                    </group>
+                </sheet>
+                <footer>
+                    <button
+                        string="Save"
+                        special="save"
+                        class="btn-primary"
+                        attrs="{'invisible': [('state', '!=', 'open')]}"
+                    />
+                    <button
+                        string="Cancel"
+                        special="cancel"
+                        attrs="{'invisible': [('state', '!=', 'open')]}"
+                    />
+                    <button
+                        string="Close"
+                        special="cancel"
+                        class="btn-primary"
+                        attrs="{'invisible': [('state', '=', 'open')]}"
+                    />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

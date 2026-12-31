@@ -2,7 +2,8 @@
 # Copyright 2025 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl-3.0-standalone.html).
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class GeneralAuditWSb9d8a5cPersonnel(models.Model):
@@ -11,8 +12,8 @@ class GeneralAuditWSb9d8a5cPersonnel(models.Model):
     Records each employee being considered for inclusion in the engagement
     team within the ``general_audit_ws_b9d8a5c`` worksheet. Each line
     captures the candidate's job role, years of experience, whether they
-    are formally proposed as a team member, and supporting evidence
-    attachments for competency verification.
+    are formally proposed as a team member, and the audit certifications of
+    the employee that support the competency verification.
 
     Only employees with ``audit_ok = True`` can be selected. This dataset
     forms the basis for the competency, availability, and independency
@@ -78,24 +79,14 @@ class GeneralAuditWSb9d8a5cPersonnel(models.Model):
         ],
         default="no",
     )
-    competency_attachment_ids = fields.Many2many(
-        string="Competency Attachments",
-        comodel_name="ir.attachment",
-        relation="rel_ga_b9d8a5c_personnel_2_competency",
+    audit_certification_ids = fields.Many2many(
+        string="Audit Certifications",
+        comodel_name="general_audit_employee_certification",
+        relation="rel_ga_b9d8a5c_personnel_2_certification",
         column1="b9d8a5c_personnel_id",
-        column2="attachment_id",
-        domain="[('res_model', '=', 'general_audit_ws_b9d8a5c'), "
-        "('res_id', '=', worksheet_id)]",
-    )
-
-    time_availability_attachment_ids = fields.Many2many(
-        string="Time Availability Attachments",
-        comodel_name="ir.attachment",
-        relation="rel_ga_b9d8a5c_personnel_2_time_availability",
-        column1="b9d8a5c_personnel_id",
-        column2="attachment_id",
-        domain="[('res_model', '=', 'general_audit_ws_b9d8a5c'), "
-        "('res_id', '=', worksheet_id)]",
+        column2="certification_id",
+        domain="[('employee_id', '=', employee_id)]",
+        help="Certifications of the employee that support the competency.",
     )
 
     state = fields.Selection(
@@ -122,3 +113,59 @@ class GeneralAuditWSb9d8a5cPersonnel(models.Model):
         no experience data, so it can be typed manually.
         """
         self.year_experience = self.employee_id.sudo().audit_experience_year
+
+    @api.onchange(
+        "employee_id",
+    )
+    def onchange_audit_certification_ids(self):
+        """Empty the certifications when the employee changes."""
+        self.audit_certification_ids = False
+
+    @api.constrains(
+        "employee_id",
+        "audit_certification_ids",
+    )
+    def _constrains_audit_certification_ids(self):
+        """Reject a certification that belongs to another employee.
+
+        :raises ValidationError: if a selected certification is not held by
+            the employee of the line
+        """
+        for record in self.sudo():
+            certifications = record.audit_certification_ids
+            if any(c.employee_id != record.employee_id for c in certifications):
+                error_message = _(
+                    """
+                Context: Select audit certification
+                Database ID: %s
+                Problem: Certification belongs to another employee
+                Solution: Select certifications of the employee on this line
+                """
+                )
+                raise ValidationError(error_message % record.id)
+
+    def action_select_audit_certification(self):
+        """Open this line in a dialog of its audit certifications.
+
+        The certifications can only be ticked while the worksheet is open;
+        their files can be downloaded in any status.
+
+        :return: window action of this line, shown in a dialog
+        """
+        self.ensure_one()
+        name = _("Audit Certifications")
+        if self.state == "open":
+            name = _("Select Certifications")
+        view = self.env.ref(
+            "ssi_general_audit_worksheet_acceptance_continuance."
+            "general_audit_ws_b9d8a5c_personnel_view_form_certification"
+        )
+        return {
+            "name": name,
+            "type": "ir.actions.act_window",
+            "res_model": self._name,
+            "res_id": self.id,
+            "view_mode": "form",
+            "views": [(view.id, "form")],
+            "target": "new",
+        }

@@ -12,6 +12,8 @@ from odoo.tools import mute_logger
 
 @tagged("post_install", "-at_install")
 class TestGeneralAuditWsb9d8a5c(YamlTransactionCase):
+    """Unit tests for worksheet ``general_audit_ws_b9d8a5c``."""
+
     def test_general_audit_ws_b9d8a5c(self):
         """Run the declarative YAML scenarios for worksheet b9d8a5c."""
         self.run_yaml_scenario("test_data_ws_b9d8a5c.yaml")
@@ -206,6 +208,40 @@ class TestGeneralAuditWsb9d8a5c(YamlTransactionCase):
                 kept_ids[model_name],
                 "%s must keep the row with the smallest id" % model_name,
             )
+
+    # ------------------------------------------------------------------
+    # action_select_audit_certification
+    # ------------------------------------------------------------------
+    def test_action_select_audit_certification(self):
+        """Python only -- trigger P1 (L-01: ``action: call`` drops the
+        return value of the method).
+
+        The action must open the personnel line itself in a dialog.
+        """
+        worksheet = self._create_worksheet()
+        job = self.env["hr.job"].sudo().create({"name": "Audit Senior - cert"})
+        employee = (
+            self.env["hr.employee"]
+            .sudo()
+            .create({"name": "Test Auditor Certification", "audit_ok": True})
+        )
+        line = (
+            self.env["general_audit_ws_b9d8a5c.personnel"]
+            .sudo()
+            .create(
+                {
+                    "worksheet_id": worksheet.id,
+                    "employee_id": employee.id,
+                    "job_id": job.id,
+                }
+            )
+        )
+
+        action = line.action_select_audit_certification()
+
+        self.assertEqual(action["res_model"], line._name)
+        self.assertEqual(action["res_id"], line.id)
+        self.assertEqual(action["target"], "new")
 
     # ------------------------------------------------------------------
     # _sql_constraints UNIQUE(worksheet_id, employee_id)

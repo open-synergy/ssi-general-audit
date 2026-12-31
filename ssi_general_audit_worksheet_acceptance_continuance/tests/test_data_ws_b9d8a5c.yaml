@@ -1313,3 +1313,216 @@ scenarios:
           state:
             type: "value"
             expected: "draft"
+
+  # ------------------------------------------------------------------
+  # audit_certification_ids - general_audit_ws_b9d8a5c.personnel
+  # ------------------------------------------------------------------
+  - name: "Personnel b9d8a5c - Select two certifications of the employee"
+    steps:
+      - step: "Create worksheet b9d8a5c"
+        action: "create"
+        model: "general_audit_ws_b9d8a5c"
+        save_as: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type.id"
+
+      - step: "Create auditor employee"
+        action: "create"
+        model: "hr.employee"
+        save_as: "employee"
+        values:
+          name: "Test Certified Auditor A"
+          job_id: "REC: job.id"
+          audit_ok: true
+
+      - step: "Create first certification"
+        action: "create"
+        model: "general_audit_employee_certification"
+        save_as: "certification_1"
+        values:
+          employee_id: "REC: employee.id"
+          name: "Certification One A"
+
+      - step: "Create second certification"
+        action: "create"
+        model: "general_audit_employee_certification"
+        save_as: "certification_2"
+        values:
+          employee_id: "REC: employee.id"
+          name: "Certification Two A"
+
+      - step: "Create personnel line"
+        action: "create"
+        model: "general_audit_ws_b9d8a5c.personnel"
+        save_as: "personnel_line"
+        values:
+          worksheet_id: "REC: worksheet.id"
+          employee_id: "REC: employee.id"
+          job_id: "REC: job.id"
+
+      - step: "Select both certifications"
+        action: "write"
+        target: "personnel_line"
+        values:
+          audit_certification_ids:
+            - [
+                6,
+                0,
+                "EVAL: [registry['certification_1'].id, registry['certification_2'].id]",
+              ]
+
+      - step: "Assert both certifications are saved"
+        action: "assert"
+        target: "personnel_line"
+        refresh: true
+        asserts:
+          audit_certification_ids:
+            type: "m2m"
+            check: "count"
+            expected_count: 2
+
+  - name: "Personnel b9d8a5c - Certification of another employee is rejected"
+    steps:
+      - step: "Create worksheet b9d8a5c"
+        action: "create"
+        model: "general_audit_ws_b9d8a5c"
+        save_as: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type.id"
+
+      - step: "Create auditor employee"
+        action: "create"
+        model: "hr.employee"
+        save_as: "employee"
+        values:
+          name: "Test Certified Auditor B"
+          job_id: "REC: job.id"
+          audit_ok: true
+
+      - step: "Create first certification"
+        action: "create"
+        model: "general_audit_employee_certification"
+        save_as: "certification_1"
+        values:
+          employee_id: "REC: employee.id"
+          name: "Certification One B"
+
+      - step: "Create second certification"
+        action: "create"
+        model: "general_audit_employee_certification"
+        save_as: "certification_2"
+        values:
+          employee_id: "REC: employee.id"
+          name: "Certification Two B"
+
+      - step: "Create personnel line"
+        action: "create"
+        model: "general_audit_ws_b9d8a5c.personnel"
+        save_as: "personnel_line"
+        values:
+          worksheet_id: "REC: worksheet.id"
+          employee_id: "REC: employee.id"
+          job_id: "REC: job.id"
+
+      - step: "Create another auditor employee"
+        action: "create"
+        model: "hr.employee"
+        save_as: "other_employee"
+        values:
+          name: "Test Certified Auditor Other"
+          audit_ok: true
+
+      - step: "Create certification of the other employee"
+        action: "create"
+        model: "general_audit_employee_certification"
+        save_as: "other_certification"
+        values:
+          employee_id: "REC: other_employee.id"
+          name: "Certification Of Another Employee"
+
+      - step: "Selecting the other certification is rejected"
+        action: "write"
+        target: "personnel_line"
+        values:
+          audit_certification_ids:
+            - [6, 0, "EVAL: [registry['other_certification'].id]"]
+        expect_error:
+          type: "ValidationError"
+          message_contains: "belongs to another employee"
+
+  - name: "Personnel b9d8a5c - Onchange employee_id empties certifications"
+    steps:
+      - step: "Create worksheet b9d8a5c"
+        action: "create"
+        model: "general_audit_ws_b9d8a5c"
+        save_as: "worksheet"
+        as_user: "base.user_admin"
+        values:
+          general_audit_id: "REC: audit.id"
+          type_id: "REC: ws_type.id"
+
+      - step: "Create auditor employee"
+        action: "create"
+        model: "hr.employee"
+        save_as: "employee"
+        values:
+          name: "Test Certified Auditor C"
+          job_id: "REC: job.id"
+          audit_ok: true
+
+      - step: "Create first certification"
+        action: "create"
+        model: "general_audit_employee_certification"
+        save_as: "certification_1"
+        values:
+          employee_id: "REC: employee.id"
+          name: "Certification One C"
+
+      - step: "Create second certification"
+        action: "create"
+        model: "general_audit_employee_certification"
+        save_as: "certification_2"
+        values:
+          employee_id: "REC: employee.id"
+          name: "Certification Two C"
+
+      - step: "Create personnel line"
+        action: "create"
+        model: "general_audit_ws_b9d8a5c.personnel"
+        save_as: "personnel_line"
+        values:
+          worksheet_id: "REC: worksheet.id"
+          employee_id: "REC: employee.id"
+          job_id: "REC: job.id"
+
+      - step: "Select one certification"
+        action: "write"
+        target: "personnel_line"
+        values:
+          audit_certification_ids:
+            - [6, 0, "EVAL: [registry['certification_1'].id]"]
+
+      - step: "Create replacement auditor employee"
+        action: "create"
+        model: "hr.employee"
+        save_as: "other_employee"
+        values:
+          name: "Test Certified Auditor Replacement"
+          job_id: "REC: job.id"
+          audit_ok: true
+
+      - step: "Change the employee on the form"
+        action: "form"
+        target: "personnel_line"
+        values:
+          employee_id: "REC: other_employee"
+        asserts:
+          audit_certification_ids:
+            type: "m2m"
+            check: "count"
+            expected_count: 0
+        save: false
