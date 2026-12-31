@@ -22,15 +22,14 @@
    Independency Of Assignment Team** menu.
 2. Open the worksheet to work on.
 3. Open the **List of KAP Personnel** tab.
-4. Click the **Select Certification** button on the row of the employee. The button is
-   only visible while the status is **On Progress**.
-5. In the dialog, click **Add a line**. Only the certifications of the employee on the
-   row are offered.
-   - **Certification**: tick the certifications to use, then click **Select**.
+4. Click the **Select Certifications** button (certificate icon) on the row of the
+   employee. The button is only visible while the status is **On Progress**.
+5. In the dialog, tick the certifications to use. Only the certifications of the
+   employee on the row are listed.
+   - **Audit Certifications**: tick one or more certifications.
 6. Click **Save**.
 
 ## Post-Condition
 
 - The **Audit Certifications** column of the row shows the selected certifications.
-- The files of a certification can be opened from the dialog.
 - Changing the employee of a row removes the selected certifications.

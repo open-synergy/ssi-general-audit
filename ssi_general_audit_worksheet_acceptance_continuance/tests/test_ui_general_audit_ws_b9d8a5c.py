@@ -52,6 +52,12 @@ class TestUiGeneralAuditWsB9d8a5c(HttpSavepointCase):
         cls.env["general_audit_employee_certification"].create(
             {"employee_id": employee.id, "name": "Tour Audit Certificate"}
         )
+        other_employee = cls.env["hr.employee"].create(
+            {"name": "Tour Other Auditor", "audit_ok": True}
+        )
+        cls.env["general_audit_employee_certification"].create(
+            {"employee_id": other_employee.id, "name": "Tour Foreign Certificate"}
+        )
         cls.env["general_audit_ws_b9d8a5c.personnel"].create(
             {
                 "worksheet_id": worksheet.id,

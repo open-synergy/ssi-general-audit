@@ -150,37 +150,29 @@ odoo.define(
                     extra_trigger: ".o_form_view",
                 },
 
-                // Flow 4 - Click Select Certification on the personnel row.
+                // Flow 4 - Click Select Certifications on the personnel row.
                 {
-                    content: "Click Select Certification",
+                    content: "Click Select Certifications",
                     trigger:
                         ".o_data_row:contains(Tour Certified Auditor) " +
                         "button[name='action_select_audit_certification']",
                 },
 
-                // Flow 5 - Add a line, tick the certification, Select.
-                {
-                    content: "Add a certification",
-                    trigger:
-                        ".o_field_widget[name='audit_certification_ids'] " +
-                        ".o_field_x2many_list_row_add a",
-                },
+                // Flow 5 - Tick the certification; the certification of another
+                // employee must not be listed.
                 {
                     content: "Tick the certification",
                     trigger:
-                        ".o_data_row:contains(Tour Audit Certificate) " +
-                        ".o_list_record_selector input",
-                },
-                {
-                    content: "Confirm the selection",
-                    trigger: ".modal-footer .o_select_button",
+                        ".o_field_widget[name='audit_certification_ids']" +
+                        ":not(:contains(Tour Foreign Certificate)) " +
+                        "label:contains(Tour Audit Certificate)",
                 },
 
                 // Flow 6 - Save the dialog.
                 {
                     content: "Save the dialog",
                     trigger: ".modal-footer button.btn-primary:contains(Save)",
-                    extra_trigger: ".o_data_row:contains(Tour Audit Certificate)",
+                    extra_trigger: ".modal .custom-control-input:checked",
                 },
 
                 // Post-Condition - the row shows the certification.

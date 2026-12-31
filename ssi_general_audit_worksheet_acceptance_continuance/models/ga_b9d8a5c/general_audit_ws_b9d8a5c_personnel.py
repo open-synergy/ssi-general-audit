@@ -155,7 +155,7 @@ class GeneralAuditWSb9d8a5cPersonnel(models.Model):
             "general_audit_ws_b9d8a5c_personnel_view_form_certification"
         )
         return {
-            "name": _("Select Certification"),
+            "name": _("Select Certifications"),
             "type": "ir.actions.act_window",
             "res_model": self._name,
             "res_id": self.id,
