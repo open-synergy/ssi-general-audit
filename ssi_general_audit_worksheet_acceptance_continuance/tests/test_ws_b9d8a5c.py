@@ -12,6 +12,8 @@ from odoo.tools import mute_logger
 
 @tagged("post_install", "-at_install")
 class TestGeneralAuditWsb9d8a5c(YamlTransactionCase):
+    """Unit tests for worksheet ``general_audit_ws_b9d8a5c``."""
+
     def test_general_audit_ws_b9d8a5c(self):
         """Run the declarative YAML scenarios for worksheet b9d8a5c."""
         self.run_yaml_scenario("test_data_ws_b9d8a5c.yaml")

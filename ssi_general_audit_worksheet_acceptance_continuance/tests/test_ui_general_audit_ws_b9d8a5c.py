@@ -15,11 +15,13 @@ class TestUiGeneralAuditWsB9d8a5c(HttpSavepointCase):
 
     @classmethod
     def setUpClass(cls):
-        """Create an open General Audit for the Create tour.
+        """Create the fixtures of the tours.
 
         The Create tour selects the audit by its fixed number
-        ``TOUR-B9D8A5C-GA`` and creates its own worksheet against it, so the
-        audit must not have a ``general_audit_ws_b9d8a5c`` worksheet yet.
+        ``TOUR-B9D8A5C-GA`` and creates its own worksheet against it, so that
+        audit must not have a ``general_audit_ws_b9d8a5c`` worksheet yet. The
+        Select Audit Certification tour uses a second audit with an open
+        worksheet, one personnel line and one certification of the employee.
         """
         super().setUpClass()
         cls.audit = create_open_general_audit(cls.env, "TOUR-B9D8A5C-GA")
