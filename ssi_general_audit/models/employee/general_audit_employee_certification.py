@@ -73,6 +73,16 @@ class GeneralAuditEmployeeCertification(models.Model):
         column2="attachment_id",
         help="Scans or files of the certificate.",
     )
+    # The employee tree shows attachment_ids as tags, which only loads the
+    # file names. The popup form needs its own field to load the file type
+    # too, otherwise the file widget crashes.
+    form_attachment_ids = fields.Many2many(
+        string="Certificate Files",
+        comodel_name="ir.attachment",
+        related="attachment_ids",
+        readonly=False,
+        help="Open or remove the files of the certificate.",
+    )
 
     @api.constrains("date_start", "date_end")
     def _constrains_date_end(self):

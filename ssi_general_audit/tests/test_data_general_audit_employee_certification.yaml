@@ -187,6 +187,22 @@ scenarios:
         expect_error:
           type: AccessError
         values: {}
+      - step: Remove the old file from the popup form
+        action: write
+        target: certification
+        as_user: hr_officer
+        values:
+          form_attachment_ids:
+            - - 3
+              - "REC: old_file.id"
+      - step: Assert only the new file is left
+        action: assert
+        target: certification
+        asserts:
+          attachment_ids:
+            type: m2m
+            check: count
+            expected: 1
   - name: Date end earlier than date start is rejected
     steps:
       - step: Record a certification that ends before it starts
