@@ -93,7 +93,20 @@
                             <field name="location" />
                             <field name="date_start" />
                             <field name="date_end" />
-                            <field name="attachment_ids" widget="many2many_binary" />
+                            <field
+                                name="attachment_ids"
+                                widget="many2many_tags"
+                                readonly="1"
+                            />
+                            <field name="id" invisible="1" />
+                            <button
+                                name="%(general_audit_employee_certification_attachment_upload_action)d"
+                                type="action"
+                                title="Upload Attachment"
+                                icon="fa-upload"
+                                groups="hr.group_hr_user"
+                                attrs="{'invisible': [('id', '=', False)]}"
+                            />
                         </tree>
                         <form>
                             <group name="certification_group_1">

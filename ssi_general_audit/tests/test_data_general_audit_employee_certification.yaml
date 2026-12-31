@@ -109,6 +109,84 @@ scenarios:
           - - name
             - raw
         as_user: plain_user
+  - name: Upload wizard adds files without removing the existing ones
+    steps:
+      - step: Upload the first file before the certification exists
+        action: create
+        model: ir.attachment
+        save_as: old_file
+        as_user: hr_officer
+        values:
+          name: certificate-old.txt
+          raw: old certificate
+          res_model: general_audit_employee_certification
+          res_id: 0
+      - step: Record the certification
+        action: create
+        model: general_audit_employee_certification
+        save_as: certification
+        as_user: hr_officer
+        values:
+          employee_id: "REC: employee.id"
+          name: Certified Public Accountant
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: old_file.id"
+      - step: Upload a new file in the upload window
+        action: create
+        model: ir.attachment
+        save_as: new_file
+        as_user: hr_officer
+        values:
+          name: certificate-new.txt
+          raw: new certificate
+          res_model: general_audit_employee_certification_attachment_upload
+          res_id: 0
+      - step: Submit the upload window
+        action: wizard
+        model: general_audit_employee_certification_attachment_upload
+        target: certification
+        as_user: hr_officer
+        values:
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: new_file.id"
+        method: action_submit
+      - step: Assert both files are on the certification
+        action: assert
+        target: certification
+        asserts:
+          attachment_ids:
+            type: m2m
+            check: count
+            expected: 2
+      - step: Assert the new file is linked to the certification
+        action: assert
+        target: new_file
+        asserts:
+          res_model:
+            type: value
+            expected: general_audit_employee_certification
+          res_id:
+            type: value
+            expected: "REC: certification.id"
+      - step: Internal user reads the new file
+        action: call
+        target: new_file
+        method: read
+        args:
+          - - name
+            - raw
+        as_user: plain_user
+      - step: Internal user cannot open the upload window
+        action: create
+        model: general_audit_employee_certification_attachment_upload
+        as_user: plain_user
+        expect_error:
+          type: AccessError
+        values: {}
   - name: Date end earlier than date start is rejected
     steps:
       - step: Record a certification that ends before it starts

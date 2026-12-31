@@ -9,4 +9,5 @@ from . import (
     add_client_account,
     add_client_account_line,
     set_client_account_valid_to,
+    general_audit_employee_certification_attachment_upload,
 )

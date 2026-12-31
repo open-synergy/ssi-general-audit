@@ -87,15 +87,18 @@ class GeneralAuditEmployeeCertification(models.Model):
                 and record.date_end
                 and record.date_end < record.date_start
             ):
-                error_message = """
+                error_message = (
+                    _(
+                        """
                 Context: Record audit certification
                 Database ID: %s
                 Problem: Date End is earlier than Date Start
                 Solution: Set Date End on or after Date Start
-                """ % (
-                    record.id
+                """
+                    )
+                    % (record.id)
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.model_create_multi
     def create(self, vals_list):

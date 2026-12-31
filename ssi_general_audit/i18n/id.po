@@ -1743,6 +1743,7 @@ msgstr "Dapat Memulai"
 #. module: ssi_general_audit
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.import_client_account_view_form
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.import_trial_balance_detail_view_form
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.general_audit_employee_certification_attachment_upload_view_form
 msgid "Cancel"
 msgstr "Batal"
 
@@ -2380,6 +2381,7 @@ msgstr "Kr."
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__create_uid
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification_attachment_upload__create_uid
 msgid "Created by"
 msgstr "Dibuat oleh"
 
@@ -2424,6 +2426,7 @@ msgstr "Dibuat oleh"
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__create_date
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification_attachment_upload__create_date
 msgid "Created on"
 msgstr "Dibuat pada"
 
@@ -2860,6 +2863,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__display_name
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification_attachment_upload__display_name
 msgid "Display Name"
 msgstr "Nama Tampilan"
 
@@ -3765,6 +3769,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__id
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification_attachment_upload__id
 msgid "ID"
 msgstr "ID"
 
@@ -4438,6 +4443,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification____last_update
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification_attachment_upload____last_update
 msgid "Last Modified on"
 msgstr "Terakhir diubah pada"
 
@@ -4482,6 +4488,7 @@ msgstr "Terakhir diubah pada"
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__write_uid
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification_attachment_upload__write_uid
 msgid "Last Updated by"
 msgstr "Terakhir diperbarui oleh"
 
@@ -4526,6 +4533,7 @@ msgstr "Terakhir diperbarui oleh"
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__write_date
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification_attachment_upload__write_date
 msgid "Last Updated on"
 msgstr "Terakhir diperbarui pada"
 
@@ -7969,6 +7977,7 @@ msgstr ""
 #. module: ssi_general_audit
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.import_client_account_view_form
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.import_trial_balance_detail_view_form
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.general_audit_employee_certification_attachment_upload_view_form
 msgid "or"
 msgstr "atau"
 
@@ -8340,6 +8349,51 @@ msgstr ""
 "                Masalah: Tanggal Akhir lebih awal daripada Tanggal Mulai\n"
 "                Solusi: Isi Tanggal Akhir sama atau setelah Tanggal Mulai\n"
 "                "
+
+#. module: ssi_general_audit
+#: code:addons/ssi_general_audit/wizards/general_audit_employee_certification_attachment_upload.py:0
+#, python-format
+msgid ""
+"\n"
+"                Context: Upload a certification file\n"
+"                Database ID: %s\n"
+"                Problem: The window was not opened from a saved certification\n"
+"                Solution: Save the employee, then use the upload button again\n"
+"                "
+msgstr ""
+"\n"
+"                Konteks: Mengunggah berkas sertifikasi\n"
+"                ID Database: %s\n"
+"                Masalah: Jendela tidak dibuka dari sertifikasi yang sudah tersimpan\n"
+"                Solusi: Simpan karyawan, lalu gunakan lagi tombol unggah\n"
+"                "
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification_attachment_upload__attachment_ids
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.general_audit_employee_certification_attachment_upload_view_form
+msgid "Files"
+msgstr "Berkas"
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification_attachment_upload__attachment_ids
+msgid "Files to attach to the certification."
+msgstr "Berkas yang dilampirkan ke sertifikasi."
+
+#. module: ssi_general_audit
+#: model:ir.model,name:ssi_general_audit.model_general_audit_employee_certification_attachment_upload
+msgid "General Audit Employee Certification - Upload Attachment"
+msgstr "Sertifikasi Audit Karyawan - Unggah Lampiran"
+
+#. module: ssi_general_audit
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.general_audit_employee_certification_attachment_upload_view_form
+msgid "Submit"
+msgstr "Kirim"
+
+#. module: ssi_general_audit
+#: model:ir.actions.act_window,name:ssi_general_audit.general_audit_employee_certification_attachment_upload_action
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.hr_employee_view_form
+msgid "Upload Attachment"
+msgstr "Unggah Lampiran"
 
 #~ msgid "Assigned Attachments"
 #~ msgstr "Lampiran yang Ditugaskan"
