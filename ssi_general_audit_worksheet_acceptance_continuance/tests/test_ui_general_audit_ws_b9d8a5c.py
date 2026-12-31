@@ -21,7 +21,8 @@ class TestUiGeneralAuditWsB9d8a5c(HttpSavepointCase):
         ``TOUR-B9D8A5C-GA`` and creates its own worksheet against it, so that
         audit must not have a ``general_audit_ws_b9d8a5c`` worksheet yet. The
         Select Audit Certification tour uses a second audit with an open
-        worksheet, one personnel line and one certification of the employee.
+        worksheet, one personnel line and one certification of the employee that
+        has a file.
         """
         super().setUpClass()
         cls.audit = create_open_general_audit(cls.env, "TOUR-B9D8A5C-GA")
@@ -50,7 +51,13 @@ class TestUiGeneralAuditWsB9d8a5c(HttpSavepointCase):
             }
         )
         cls.env["general_audit_employee_certification"].create(
-            {"employee_id": employee.id, "name": "Tour Audit Certificate"}
+            {
+                "employee_id": employee.id,
+                "name": "Tour Audit Certificate",
+                "attachment_ids": [
+                    (0, 0, {"name": "certificate.txt", "datas": b"dG91cg=="})
+                ],
+            }
         )
         other_employee = cls.env["hr.employee"].create(
             {"name": "Tour Other Auditor", "audit_ok": True}

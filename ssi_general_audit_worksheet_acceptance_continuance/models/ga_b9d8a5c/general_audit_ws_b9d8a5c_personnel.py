@@ -145,17 +145,23 @@ class GeneralAuditWSb9d8a5cPersonnel(models.Model):
                 raise ValidationError(error_message % record.id)
 
     def action_select_audit_certification(self):
-        """Open this line in a dialog to select its audit certifications.
+        """Open this line in a dialog of its audit certifications.
+
+        The certifications can only be ticked while the worksheet is open;
+        their files can be downloaded in any status.
 
         :return: window action of this line, shown in a dialog
         """
         self.ensure_one()
+        name = _("Audit Certifications")
+        if self.state == "open":
+            name = _("Select Certifications")
         view = self.env.ref(
             "ssi_general_audit_worksheet_acceptance_continuance."
             "general_audit_ws_b9d8a5c_personnel_view_form_certification"
         )
         return {
-            "name": _("Select Certifications"),
+            "name": name,
             "type": "ir.actions.act_window",
             "res_model": self._name,
             "res_id": self.id,

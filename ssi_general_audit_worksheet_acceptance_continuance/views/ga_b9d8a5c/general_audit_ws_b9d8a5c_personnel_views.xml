@@ -48,15 +48,32 @@
                 <sheet>
                     <group>
                         <field name="employee_id" invisible="1" />
+                        <field name="state" invisible="1" />
                         <field
                             name="audit_certification_ids"
-                            widget="many2many_checkboxes"
+                            widget="audit_certification_checkboxes"
+                            attrs="{'readonly': [('state', '!=', 'open')]}"
                         />
                     </group>
                 </sheet>
                 <footer>
-                    <button string="Save" special="save" class="btn-primary" />
-                    <button string="Cancel" special="cancel" />
+                    <button
+                        string="Save"
+                        special="save"
+                        class="btn-primary"
+                        attrs="{'invisible': [('state', '!=', 'open')]}"
+                    />
+                    <button
+                        string="Cancel"
+                        special="cancel"
+                        attrs="{'invisible': [('state', '!=', 'open')]}"
+                    />
+                    <button
+                        string="Close"
+                        special="cancel"
+                        class="btn-primary"
+                        attrs="{'invisible': [('state', '=', 'open')]}"
+                    />
                 </footer>
             </form>
         </field>

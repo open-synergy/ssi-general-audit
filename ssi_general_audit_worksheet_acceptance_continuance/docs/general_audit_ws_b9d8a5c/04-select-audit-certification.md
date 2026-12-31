@@ -23,13 +23,18 @@
 2. Open the worksheet to work on.
 3. Open the **List of KAP Personnel** tab.
 4. Click the **Select Certifications** button (certificate icon) on the row of the
-   employee. The button is only visible while the status is **On Progress**.
+   employee.
 5. In the dialog, tick the certifications to use. Only the certifications of the
    employee on the row are listed.
    - **Audit Certifications**: tick one or more certifications.
+   - To check a certificate, click its file name under the certification to download it.
 6. Click **Save**.
 
 ## Post-Condition
 
 - The **Audit Certifications** column of the row shows the selected certifications.
 - Changing the employee of a row removes the selected certifications.
+- After the status is no longer **On Progress**, the certificate button is shown on rows
+  with a selected certification. It opens the same dialog to download the files; the
+  certifications cannot be ticked.
+- Files are read from the employee data. Only HR uploads, replaces, or removes them.

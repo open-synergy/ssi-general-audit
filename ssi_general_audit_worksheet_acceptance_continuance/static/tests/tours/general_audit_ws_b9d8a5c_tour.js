@@ -158,6 +158,18 @@ odoo.define(
                         "button[name='action_select_audit_certification']",
                 },
 
+                // Flow 5 - The file of the certification can be downloaded from
+                // the dialog.
+                {
+                    content: "The certificate file is linked",
+                    trigger:
+                        ".o_field_widget[name='audit_certification_ids'] " +
+                        ".o_certification_files a[href*='/web/content']",
+                    run: function () {
+                        // Assertion only; do not trigger the default click action.
+                    },
+                },
+
                 // Flow 5 - Tick the certification; the certification of another
                 // employee must not be listed.
                 {

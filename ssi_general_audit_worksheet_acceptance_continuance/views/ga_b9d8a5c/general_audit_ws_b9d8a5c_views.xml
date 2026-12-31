@@ -86,7 +86,7 @@
                                     icon="fa-certificate fa-lg"
                                     title="Select Certifications"
                                     class="btn-secondary px-2 py-2"
-                                    attrs="{'invisible': [('state', '!=', 'open')]}"
+                                    attrs="{'invisible': ['&amp;', ('state', '!=', 'open'), ('audit_certification_ids', '=', [])]}"
                                 />
                                 <field name="proposed" />
                                 <field name="state" invisible="1" />
