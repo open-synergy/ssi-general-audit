@@ -161,7 +161,7 @@ scenarios:
           attachment_ids:
             type: m2m
             check: count
-            expected: 2
+            expected_count: 2
       - step: Assert the new file is linked to the certification
         action: assert
         target: new_file
@@ -202,7 +202,7 @@ scenarios:
           attachment_ids:
             type: m2m
             check: count
-            expected: 1
+            expected_count: 1
   - name: Date end earlier than date start is rejected
     steps:
       - step: Record a certification that ends before it starts
