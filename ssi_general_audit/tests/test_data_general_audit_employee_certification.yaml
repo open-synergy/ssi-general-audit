@@ -1,0 +1,135 @@
+options:
+  auto_refresh: true
+setup:
+  steps:
+    - action: create
+      model: hr.employee
+      save_as: employee
+      step: Create employee
+      values:
+        name: Test Employee - Audit Certification
+    - action: create
+      model: res.users
+      save_as: hr_officer
+      step: Create HR officer
+      values:
+        name: Certification HR Officer
+        login: "EVAL: 'certification_hr_%s' % datetime.now().timestamp()"
+        groups_id:
+          - - 6
+            - 0
+            - - "REF: base.group_user"
+              - "REF: hr.group_hr_user"
+    - action: create
+      model: res.users
+      save_as: plain_user
+      step: Create internal user
+      values:
+        name: Certification Internal User
+        login: "EVAL: 'certification_user_%s' % datetime.now().timestamp()"
+        groups_id:
+          - - 6
+            - 0
+            - - "REF: base.group_user"
+scenarios:
+  - name: Attachment of a certification is readable by other internal users
+    steps:
+      - step: Upload the first file before the certification exists
+        action: create
+        model: ir.attachment
+        save_as: attachment_1
+        as_user: hr_officer
+        values:
+          name: certificate-1.txt
+          raw: certificate 1
+          res_model: general_audit_employee_certification
+          res_id: 0
+      - step: Record the certification
+        action: create
+        model: general_audit_employee_certification
+        save_as: certification
+        as_user: hr_officer
+        values:
+          employee_id: "REC: employee.id"
+          name: Certified Public Accountant
+          date_start: 2020-01-01
+          date_end: 2025-12-31
+          attachment_ids:
+            - - 6
+              - 0
+              - - "REC: attachment_1.id"
+      - step: Assert the first file is linked to the certification
+        action: assert
+        target: attachment_1
+        asserts:
+          res_model:
+            type: value
+            expected: general_audit_employee_certification
+          res_id:
+            type: value
+            expected: "REC: certification.id"
+      - step: Upload a second file
+        action: create
+        model: ir.attachment
+        save_as: attachment_2
+        as_user: hr_officer
+        values:
+          name: certificate-2.txt
+          raw: certificate 2
+          res_model: general_audit_employee_certification
+          res_id: 0
+      - step: Add the second file to the certification
+        action: write
+        target: certification
+        as_user: hr_officer
+        values:
+          attachment_ids:
+            - - 4
+              - "REC: attachment_2.id"
+      - step: Assert the second file is linked to the certification
+        action: assert
+        target: attachment_2
+        asserts:
+          res_id:
+            type: value
+            expected: "REC: certification.id"
+      - step: Internal user reads the first file
+        action: call
+        target: attachment_1
+        method: read
+        args:
+          - - name
+            - raw
+        as_user: plain_user
+      - step: Internal user reads the second file
+        action: call
+        target: attachment_2
+        method: read
+        args:
+          - - name
+            - raw
+        as_user: plain_user
+  - name: Date end earlier than date start is rejected
+    steps:
+      - step: Record a certification that ends before it starts
+        action: create
+        model: general_audit_employee_certification
+        expect_error:
+          type: ValidationError
+          message_contains: Date End is earlier than Date Start
+        values:
+          employee_id: "REC: employee.id"
+          name: Certified Public Accountant
+          date_start: 2020-01-02
+          date_end: 2020-01-01
+  - name: Non HR user cannot record a certification
+    steps:
+      - step: Internal user records a certification
+        action: create
+        model: general_audit_employee_certification
+        as_user: plain_user
+        expect_error:
+          type: AccessError
+        values:
+          employee_id: "REC: employee.id"
+          name: Certified Public Accountant

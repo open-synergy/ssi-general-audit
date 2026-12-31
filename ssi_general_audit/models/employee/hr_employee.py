@@ -29,6 +29,12 @@ class HrEmployee(models.Model):
         inverse_name="employee_id",
         help="Periods of general audit work experience of this employee.",
     )
+    audit_certification_ids = fields.One2many(
+        string="Audit Certifications",
+        comodel_name="general_audit_employee_certification",
+        inverse_name="employee_id",
+        help="Audit certifications held by this employee.",
+    )
     audit_experience_year = fields.Integer(
         string="Experience (years)",
         compute="_compute_audit_experience_year",

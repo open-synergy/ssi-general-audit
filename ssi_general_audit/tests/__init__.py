@@ -30,3 +30,4 @@ from . import test_general_audit_closing_amount
 from . import test_worksheet_type_conclusion_source
 from . import test_general_audit_employee_experience
 from . import test_set_client_account_valid_to
+from . import test_general_audit_employee_certification

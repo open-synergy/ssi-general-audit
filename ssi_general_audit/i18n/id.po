@@ -809,6 +809,7 @@ msgstr "Perlu Tindakan"
 #: model:ir.model.fields,field_description:ssi_general_audit.field_mixin_checklist_item__active
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__active
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__active
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__active
 msgid "Active"
 msgstr "Aktif"
 
@@ -2378,6 +2379,7 @@ msgstr "Kr."
 #: model:ir.model.fields,field_description:ssi_general_audit.field_import_trial_balance_detail__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__create_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__create_uid
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__create_uid
 msgid "Created by"
 msgstr "Dibuat oleh"
 
@@ -2421,6 +2423,7 @@ msgstr "Dibuat oleh"
 #: model:ir.model.fields,field_description:ssi_general_audit.field_import_trial_balance_detail__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__create_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__create_date
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__create_date
 msgid "Created on"
 msgstr "Dibuat pada"
 
@@ -2575,11 +2578,13 @@ msgstr "Tanggal"
 
 #. module: ssi_general_audit
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_trial_balance_view_tree
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__date_end
 msgid "Date End"
 msgstr "Tanggal Akhir"
 
 #. module: ssi_general_audit
 #: model_terms:ir.ui.view,arch_db:ssi_general_audit.client_trial_balance_view_tree
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__date_start
 msgid "Date Start"
 msgstr "Tanggal Mulai"
 
@@ -2854,6 +2859,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_res_company__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__display_name
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__display_name
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__display_name
 msgid "Display Name"
 msgstr "Nama Tampilan"
 
@@ -2972,6 +2978,7 @@ msgstr ""
 
 #. module: ssi_general_audit
 #: model:ir.model,name:ssi_general_audit.model_hr_employee
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__employee_id
 msgid "Employee"
 msgstr "Karyawan"
 
@@ -3757,6 +3764,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_res_company__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__id
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__id
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__id
 msgid "ID"
 msgstr "ID"
 
@@ -4429,6 +4437,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_general_audit.field_res_company____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role____last_update
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item____last_update
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification____last_update
 msgid "Last Modified on"
 msgstr "Terakhir diubah pada"
 
@@ -4472,6 +4481,7 @@ msgstr "Terakhir diubah pada"
 #: model:ir.model.fields,field_description:ssi_general_audit.field_import_trial_balance_detail__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__write_uid
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__write_uid
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__write_uid
 msgid "Last Updated by"
 msgstr "Terakhir diperbarui oleh"
 
@@ -4515,6 +4525,7 @@ msgstr "Terakhir diperbarui oleh"
 #: model:ir.model.fields,field_description:ssi_general_audit.field_import_trial_balance_detail__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__write_date
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__write_date
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__write_date
 msgid "Last Updated on"
 msgstr "Terakhir diperbarui pada"
 
@@ -5396,6 +5407,7 @@ msgstr "Bukan penyajian kembali"
 #: model:ir.model.fields,field_description:ssi_general_audit.field_mixin_checklist_item__note
 #: model:ir.model.fields,field_description:ssi_general_audit.field_team_role__note
 #: model:ir.model.fields,field_description:ssi_general_audit.field_trial_balance_computation_item__note
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__note
 msgid "Note"
 msgstr "Catatan"
 
@@ -8209,6 +8221,125 @@ msgstr "Salah Saji Judgmental"
 #: model:ir.model.fields.selection,name:ssi_general_audit.selection__client_adjustment_entry_detail__misstatement_type__projected
 msgid "Projected Misstatement"
 msgstr "Salah Saji Proyeksi"
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__note
+msgid "Additional information about this certification."
+msgstr "Informasi tambahan mengenai sertifikasi ini."
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__attachment_ids
+msgid "Attachments"
+msgstr "Lampiran"
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_hr_employee__audit_certification_ids
+#: model_terms:ir.ui.view,arch_db:ssi_general_audit.hr_employee_view_form
+msgid "Audit Certifications"
+msgstr "Sertifikasi Audit"
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_hr_employee__audit_certification_ids
+msgid "Audit certifications held by this employee."
+msgstr "Sertifikasi audit yang dimiliki karyawan ini."
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__name
+msgid "Certification"
+msgstr "Sertifikasi"
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__certification_number
+msgid "Certification Number"
+msgstr "Nomor Sertifikasi"
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__location
+msgid "City or place where the certification was obtained."
+msgstr "Kota atau tempat sertifikasi diperoleh."
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__employee_id
+msgid "Employee who holds this certification."
+msgstr "Karyawan pemegang sertifikasi ini."
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__expire
+msgid "Expire"
+msgstr "Kedaluwarsa"
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__date_start
+msgid "First day the certification is valid."
+msgstr "Hari pertama sertifikasi berlaku."
+
+#. module: ssi_general_audit
+#: model:ir.model,name:ssi_general_audit.model_general_audit_employee_certification
+msgid "General Audit Employee Certification"
+msgstr "Sertifikasi Audit Karyawan"
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__expire
+msgid "If checked, this certification has an expiry date."
+msgstr "Jika dicentang, sertifikasi ini memiliki tanggal kedaluwarsa."
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__issuer_id
+msgid "Issued By"
+msgstr "Diterbitkan Oleh"
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__date_end
+msgid "Last day the certification is valid."
+msgstr "Hari terakhir sertifikasi berlaku."
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,field_description:ssi_general_audit.field_general_audit_employee_certification__location
+msgid "Location"
+msgstr "Lokasi"
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__name
+msgid "Name of the certification."
+msgstr "Nama sertifikasi."
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__certification_number
+msgid "Number printed on the certificate."
+msgstr "Nomor yang tercetak pada sertifikat."
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__issuer_id
+msgid "Organization that issued this certification."
+msgstr "Organisasi yang menerbitkan sertifikasi ini."
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__attachment_ids
+msgid "Scans or files of the certificate."
+msgstr "Pindaian atau berkas sertifikat."
+
+#. module: ssi_general_audit
+#: model:ir.model.fields,help:ssi_general_audit.field_general_audit_employee_certification__active
+msgid "Uncheck to hide this certification without deleting it."
+msgstr "Hapus centang untuk menyembunyikan sertifikasi ini tanpa menghapusnya."
+
+#. module: ssi_general_audit
+#: code:addons/ssi_general_audit/models/employee/general_audit_employee_certification.py:0
+#, python-format
+msgid ""
+"\n"
+"                Context: Record audit certification\n"
+"                Database ID: %s\n"
+"                Problem: Date End is earlier than Date Start\n"
+"                Solution: Set Date End on or after Date Start\n"
+"                "
+msgstr ""
+"\n"
+"                Konteks: Mencatat sertifikasi audit\n"
+"                ID Database: %s\n"
+"                Masalah: Tanggal Akhir lebih awal daripada Tanggal Mulai\n"
+"                Solusi: Isi Tanggal Akhir sama atau setelah Tanggal Mulai\n"
+"                "
 
 #~ msgid "Assigned Attachments"
 #~ msgstr "Lampiran yang Ditugaskan"

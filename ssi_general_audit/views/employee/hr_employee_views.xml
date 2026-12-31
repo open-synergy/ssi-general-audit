@@ -81,6 +81,52 @@
                             </group>
                         </form>
                     </field>
+                    <separator
+                        name="audit_certification"
+                        string="Audit Certifications"
+                    />
+                    <field name="audit_certification_ids">
+                        <tree>
+                            <field name="name" />
+                            <field name="certification_number" />
+                            <field name="issuer_id" />
+                            <field name="location" />
+                            <field name="date_start" />
+                            <field name="date_end" />
+                            <field name="attachment_ids" widget="many2many_binary" />
+                        </tree>
+                        <form>
+                            <group name="certification_group_1">
+                                <group>
+                                    <field name="name" />
+                                    <field name="certification_number" />
+                                    <field
+                                        name="issuer_id"
+                                        context="{'default_is_company': True}"
+                                    />
+                                    <field name="location" />
+                                </group>
+                                <group>
+                                    <field name="expire" />
+                                    <field name="date_start" />
+                                    <field
+                                        name="date_end"
+                                        attrs="{'invisible': [('expire', '=', False)], 'required': [('expire', '=', True)]}"
+                                    />
+                                    <field name="active" />
+                                </group>
+                            </group>
+                            <group name="certification_attachment">
+                                <field
+                                    name="attachment_ids"
+                                    widget="many2many_binary"
+                                />
+                            </group>
+                            <group name="certification_note">
+                                <field name="note" />
+                            </group>
+                        </form>
+                    </field>
                 </page>
             </xpath>
         </field>
